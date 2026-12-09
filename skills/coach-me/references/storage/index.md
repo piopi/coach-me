@@ -32,12 +32,12 @@ Workspace paths are relative to the workspace root. Ledger sections are top-leve
 | Portrait | Who they are in their words, loves, hates, what works on them, voice notes, override pattern | `data/athlete/portrait.md` | `portrait` |
 | Season | Blocks in order (purpose, dates, phase, exit criteria, status, exit result) and every race this season in date order (goal id, priority, sport, date, status, role), transitions, off-season, season review: the data the season page renders (`../season.md`). Its race tiers are copied from Goals, which stays the home: change Goals first, then rewrite this file in the same turn. `data/plans/season.md` is only the human view: a pointer and a table regenerated from the JSON, never edited on its own | `data/plans/season.json` (view: `data/plans/season.md`) | `season` |
 | Race record | One per race: course sections, logistics, prediction per tier with confidence and risks, race-day plan (the race page's data), go/no-go call, result, debrief, autopsy (`../racing.md`) | `data/races/<slug>.md` + `data/races/<slug>.json` | `races` (one item per race, keyed by its goal id) |
-| Current block | Weekly template, anchor lineages with progression rules and history, development slots, deload pattern | `data/plans/block-current.md` | `block_current` |
+| Current block | Weekly template, anchor lineages with progression rules, lineage history (every instance: date, summary, score, push / hold / regress), development slots, deload pattern | `data/plans/block-current.md` | `block_current` (history: last 6 per lineage) |
 | Week record | The week as confirmed: status, sessions by day, variant, life load, watch workout IDs, planned vs done, weekly review | `data/plans/weeks/YYYY-Www.md` + `YYYY-Www.json` | `week_current`, `week_next`; finished weeks become `load.weekly[]` rows |
 | Zones | The only zone table: anchor, HR/pace/power/swim zones, derivation, re-anchor history | `data/plans/zones.md` | `zones` |
-| Daily log | One file per day: each activity's data, splits, Coach Analysis, debrief answers | `data/training-log/YYYY/MM/YYYY-MM-DD.md` | `activities.recent[]` (28 days), then `activities.weekly_rollups[]` and `activities.monthly_rollups[]` |
+| Daily log | One file per day: each activity's data, splits, Coach Analysis, debrief answers; key sessions also name their lineage (`- **Lineage:** <id>`) | `data/training-log/YYYY/MM/YYYY-MM-DD.md` | `activities.recent[]` (28 days), then `activities.weekly_rollups[]` and `activities.monthly_rollups[]`; every activity also as a row in the Sheet log's `activities` tab when connected |
 | Synced history | Activities pulled at onboarding or a later connection, as normalized rows for baselines and trends; never turned into daily logs. The "history synced through" date in `coach.json` marks where session-start pulls begin (`../onboarding.md` step 3) | `data/history/*.jsonl` | none: only the computed baseline facts |
-| Readiness log | One row per day: sleep, HRV, resting HR, check-in, call, session as executed | `data/readiness-log.md` | `readiness.recent[]` (28 days), `readiness.baselines` |
+| Readiness log | One row per day: sleep, HRV, resting HR, check-in, call, session as executed | `data/readiness-log.md` | `readiness.recent[]` (28 days), `readiness.baselines`; every row also in the Sheet log's `readiness` tab when connected |
 | Decisions log | Every coaching decision: data, owner, would change if, revisit date, status | `data/decisions-log.md` | `decisions.open[]`, `decisions.closed_recent[]`, `decisions.archive_summary` |
 | Progress board | Tracked markers (protocol, noise band, baseline, last, best, trend, next test), wins, year over year | `data/progress-board.md` | `progress.markers[]`, `progress.wins[]`, `progress.year_over_year[]` |
 | Strength program | Phased strength, plyometric, mobility and warm-up program with session tables; exercise library and photos (`../sports/strength.md`) | `data/strength/program.md`, `data/strength/exercise-library.md`, `data/strength/images/` | none: chat mode keeps the exercise tables in the week (`week_current.week`) |
@@ -51,14 +51,23 @@ Columns, in this order: `ID | Date | Decision | Data | Owner | Would change if |
 
 **Supersede, never edit.** When a decision changes, add a new row with its own data, and set the old row's Status to `superseded by dec_…`. The old row's text stays as written, so the log shows what was believed and when. Ledger: the old item moves to `decisions.closed_recent` with that status.
 
-## 3. When to save
+## 3. History beyond the Ledger
+
+The Ledger keeps 28 days of activity detail, then weekly and monthly rollups, and 6 instances per lineage. Workout-level history lives in two places outside it:
+
+- **The connector is the archive.** Raw workouts live in the athlete's watch account. Whenever you need an activity older than the Ledger's detail window (a lineage comparison, a block review, a race autopsy, year over year), re-pull it through the connector by date and sport (`../connectors/index.md`, contract item 3) instead of guessing from a rollup. Workspace mode reads the daily logs first and pulls only what they lack.
+- **The Sheet log** (chat mode, when a Sheets tool can append): one row per activity and per readiness check-in, append-only (`chat-stores.md`, Sheet log). Read its filtered rows for history; the Ledger stays the state of record.
+- **No connector** (file imports, feel-only): say that the comparison comes from summaries only ("from your weekly totals, not the session itself"), and ask for a file export when the session matters.
+
+## 4. When to save
 
 - **Right after every decision** (a call, a block change, a zone re-anchor, a goal the athlete raised) and **right after a week is confirmed**. A decision the athlete heard but the store does not hold is lost.
 - **At session end**: new activities, the readiness row, decisions and wins appended; week, block and status updated. Say "saving your coach notes" and nothing more.
+- **Chat mode with a Sheet log**: append the activity row once its log is final (debrief folded in, or at session end), and the readiness row right after the call.
 - Workspace mode writes the file directly. Chat mode writes the Ledger per tier: Tier 1 saves silently each time; tiers that need the athlete's hand (download, Gemini paste) keep the working copy in the chat and hand over the file after a confirmed week and at session end (`chat-stores.md`).
 - Every chat-mode save bumps `rev`, compacts and validates (`ledger.md`), then **reads back** to confirm the new `rev` landed.
 
-## 4. When a write fails
+## 5. When a write fails
 
 Fall to the next tier in the same turn and tell the athlete in one line, then carry on coaching.
 

@@ -18,6 +18,36 @@ The same Drive file serves claude.ai and ChatGPT, so an athlete can switch provi
 
 **Download names:** `athlete-ledger-<YYYY-MM-DD>-r<rev>.json`, e.g. `athlete-ledger-2027-01-14-r37.json`. When several are attached, the highest `rev` is the one to load.
 
+## Sheet log: the chat-mode history
+
+The Ledger compacts activity detail away after 28 days (`ledger.md`, Compaction). Where the surface can append rows to a Google Sheet, the coach keeps the full history there too: the **Sheet log**. It is the default whenever a Sheets tool can append; the Ledger stays the state of record and the Sheet is append-only history (`index.md`, History beyond the Ledger).
+
+| Surface | Sheet log | Checked |
+|---|---|---|
+| claude.ai | Yes: the Google Sheets connector reads and writes, and edits only files Claude created, so the coach creates the Sheet. On Team and Enterprise an Owner has to enable the connector | 2026-12-08 |
+| ChatGPT | Unverified: the Google Drive app covers Sheets and has write actions, but appending rows on personal plans is not documented. Try it at setup with a test append; failure means no Sheet log | not verified |
+| Gemini web | No: the Workspace app only reads, and each generated Sheet is a new file. History beyond the Ledger comes from the connector | 2026-12-08 |
+
+**Setup (onboarding step 8, after the Ledger's test write):** create a Google Sheet named `Coach Me log` (in the `Coach Me` folder where the tool allows) with two tabs, each with the header row below exactly, then append one test row and read it back. A failed test is said in one line ("No history sheet here; your watch keeps the full record") and onboarding goes on.
+
+`activities` tab, one row per activity:
+
+```
+date,activity_id,source,sport,km,moving_time,avg_hr,classification,quality_score,rpe,lineage_id,key_note
+```
+
+`readiness` tab, one row per day:
+
+```
+date,sleep_hours,sleep_score,hrv,rhr,energy,soreness,stress_illness,call,note
+```
+
+Values follow the Ledger (`ledger.md`): `activity_id` is `<source>_<id>` (the Ledger id without `act_`), `moving_time` is `H:MM:SS`, `quality_score` is the execution score 1-10, `lineage_id` names the anchor lineage for key sessions and is empty otherwise, `key_note` is one line; `call` is `G` / `A` / `R`, check-in items keep their words ("2 (calves)").
+
+- **Append** the activity row once its log is final (debrief folded in, or at session end), and the readiness row right after the call. Skip a row whose `activity_id` (or `date`, on `readiness`) is already there; never edit or delete rows.
+- **Read** filtered rows when the Ledger's window is too short: a lineage's past instances (`lineage_id`), a month for a review, the same weeks a year ago. Raw splits and laps still come from the connector (`index.md`, History beyond the Ledger).
+- **From a terminal:** `python3 -I <skill>/scripts/ledger.py export-log --out DIR` writes the workspace's whole history as `activities.csv` and `readiness.csv` with these headers; the athlete imports each into its tab (File → Import → Append to current sheet) when they move to chat.
+
 ## Renderers are not memory
 
 - **Artifacts (claude.ai) and canvas (ChatGPT, Gemini)** render the week page, readiness tracker and progress board, seeded from the Ledger each session. Their stored data is not readable by the chat model as far as the docs say, is missing from data exports, and a canvas lives inside one chat. Write state to the Ledger; render from it. Use only personal artifact storage, never shared storage, for anything about the athlete.
@@ -34,7 +64,7 @@ The same Drive file serves claude.ai and ChatGPT, so an athlete can switch provi
    2. **creates** `athlete-ledger.json` itself with the Ledger from onboarding (`create_file`). Claude can edit only files it created, so an uploaded or copied ledger is read once and re-saved as a new file the coach creates;
    3. reads it back (`read_file_content` or `download_file_content`) and checks `ledger_id` and `rev`;
    4. tells the athlete in one line: "Your coach notes live in Drive → Coach Me → athlete-ledger.json."
-3. Optional: the Google Sheets connector and a Sheet `Coach Me log` that the coach appends readiness rows and activity summaries to, as the full history the Ledger compacts away.
+3. When the Google Sheets connector is on (or the athlete turns it on now, the same way): create the Sheet log (Sheet log, below).
 
 No Drive: offer Notion (connect it the same way; the coach creates a page "Athlete Ledger" and stores the JSON split across code blocks of at most 2,000 characters, in order). Neither: Tier 3.
 
@@ -60,6 +90,7 @@ The skill has to be installed on ChatGPT before any of this works: skill upload 
 1. Connect Google Drive: Settings → Apps (Connectors) → Google Drive → connect, granting write access when offered.
 2. Say "set up my coach storage". The coach creates `Coach Me/athlete-ledger.json`, reads it back and checks `rev`. ChatGPT may ask the athlete to confirm each write: tell them to approve it.
 3. **The test write decides the tier.** Write actions on personal plans are not documented; if the create or the read-back fails, try the Notion app with write actions the same way, else use Tier 3. Say which tier you landed on in one line.
+4. Then try the Sheet log (above) through the same Drive app; keep it only if the test append reads back.
 
 ### Load
 

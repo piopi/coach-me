@@ -134,7 +134,7 @@ Setup for each is in [connectors](skills/coach-me/references/connectors/index.md
 
 ![Where your data lives](docs/features/your-data.png)
 
-Nothing goes through a server of ours, and no passwords or keys are stored.
+Your full workout history stays in your watch account, and in the chat apps also in a Google Sheet log when you connect Google Sheets. Nothing goes through a server of ours, and no passwords or keys are stored.
 
 ## Contributing
 

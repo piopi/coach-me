@@ -558,14 +558,33 @@ def sync_season_json(ws, goals):
     return True
 
 
+LINEAGE_HISTORY_HEADERS = ["Lineage", "Date", "Summary", "Score", "Decision"]
+LINEAGE_HISTORY_KEEP = 6  # instances per lineage in the Ledger; the workspace table keeps them all
+DECISIONS_PHR = ("push", "hold", "regress")
+
+
+def read_lineage_history(text):
+    """{lineage id: [instances in file order]} from the block's Lineage history table."""
+    out = {}
+    for r in table(text, "Lineage"):
+        if not (r.get("Lineage") and r.get("Date") and r.get("Summary")):
+            continue
+        dec = (r.get("Decision") or "").strip().lower()
+        out.setdefault(r["Lineage"], []).append({"date": r["Date"], "summary": r["Summary"], "score": num(r.get("Score")),
+                                                 "decision": dec if dec in DECISIONS_PHR else None})
+    return out
+
+
 def read_block(ws):
     t = read(ws.path("block"))
     b = bullets(t)
+    hist = read_lineage_history(t)
     return {"_updated_at": mtime_iso(ws.path("block")), "id": none_if_empty(b.get("ID")), "name": none_if_empty(b.get("Block")),
             "start": none_if_empty(b.get("Start")), "end": none_if_empty(b.get("End")), "purpose": none_if_empty(b.get("Purpose")),
             "weekly_template": [{"day": r["Day"], "session": r["Session"]} for r in table(t, "Day") if r.get("Day") and r.get("Session")],
             "anchor_lineages": [{"id": r["ID"], "name": r["Name"], "rule": none_if_empty(r.get("Rule")),
-                                 "last": none_if_empty(r.get("Last")), "best": none_if_empty(r.get("Best"))}
+                                 "last": none_if_empty(r.get("Last")), "best": none_if_empty(r.get("Best")),
+                                 "history": hist.get(r["ID"], [])}
                                 for r in table(t, "ID") if r.get("ID") and r.get("Name")],
             "deload_pattern": none_if_empty(b.get("Deload pattern"))}
 
@@ -772,8 +791,9 @@ def normalize_readiness(rows):
     return rows
 
 
-def read_readiness(ws, as_of):
-    cutoff = (as_of - dt.timedelta(days=RECENT_DAYS)).isoformat()
+def read_readiness(ws, as_of, days=RECENT_DAYS):
+    """readiness section: rows of the last `days` days up to as_of (days=None: every row up to as_of)."""
+    cutoff = (as_of - dt.timedelta(days=days)).isoformat() if days is not None else ""
     text = read(ws.path("readiness"))
     rows = []
     sleep_col = sleep_header(wsl.read_table(text, "Date")[0])
@@ -1091,6 +1111,7 @@ def write_workspace(ws, L, config_extra=None):
     t = put_table(t, ["ID", "Name", "Rule", "Last", "Best"], [{"ID": x["id"], "Name": x["name"], "Rule": x.get("rule") or "",
                                                                 "Last": x.get("last") or "", "Best": x.get("best") or ""}
                                                                for x in bc.get("anchor_lineages", [])])
+    t = put_lineage_history(t, bc.get("anchor_lineages", []))
     w.put(ws.path("block"), t)
 
     for slot in ("week_current", "week_next"):
@@ -1199,6 +1220,31 @@ def write_workspace(ws, L, config_extra=None):
     w.put(ws.root / wsl.CONFIG, json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
     ws.config = cfg
     return w.changed
+
+
+def put_lineage_history(text, lineages):
+    """Union the Ledger's lineage instances into the block's history table: rows already in the workspace stay
+    (the Ledger keeps only the last few), a Ledger row replaces the workspace row of the same lineage and date,
+    and the table is kept in date order. No table and nothing to write leaves the text as it is."""
+    headers, existing = wsl.read_table(text, "Lineage")
+    rows = {(r.get("Lineage"), r.get("Date")): r for r in existing if r.get("Lineage") and r.get("Date")}
+    order = [k for k in rows]
+    for lin in lineages:
+        for h in lin.get("history", []):
+            key = (lin["id"], h["date"])
+            if key not in rows:
+                order.append(key)
+            rows[key] = {"Lineage": lin["id"], "Date": h["date"], "Summary": h["summary"],
+                         "Score": fmt_num(h.get("score")), "Decision": h.get("decision") or ""}
+    if not headers and not rows:
+        return text
+    order.sort(key=lambda k: k[1])  # stable: same-day rows keep their order
+    body = [rows[k] for k in order]
+    if headers:
+        return put_table(text, LINEAGE_HISTORY_HEADERS, body)
+    marker = re.search(r"^## Exit criteria", text, re.M)
+    block = "## Lineage history\n\n" + wsl.write_table(LINEAGE_HISTORY_HEADERS, body) + "\n\n"
+    return text[:marker.start()] + block + text[marker.start():] if marker else text.rstrip("\n") + "\n\n" + block.rstrip("\n") + "\n"
 
 
 def write_season_json(ws, w, L):

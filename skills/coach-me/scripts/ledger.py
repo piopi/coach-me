@@ -5,6 +5,7 @@
     python3 -I scripts/ledger.py import FILE [--force]
     python3 -I scripts/ledger.py validate FILE
     python3 -I scripts/ledger.py compact FILE [--as-of YYYY-MM-DD]
+    python3 -I scripts/ledger.py export-log --out DIR [--as-of YYYY-MM-DD]
 
 export   builds the Ledger from the workspace (one home per fact, references/storage/index.md),
          compacts and validates it, bumps rev in coach.json and writes
@@ -24,12 +25,17 @@ import   validates FILE, merges it into the workspace (straight update or fork m
 validate checks FILE against schemas/athlete-ledger.schema.json, the week shape, unique ids, rev
          order, secrets and the size cap; prints each problem with its JSON path.
 compact  runs the compaction pass in place (target 40 KB minified, hard cap 60 KB).
+export-log writes the workspace's full history as DIR/activities.csv (every daily-log activity) and
+         DIR/readiness.csv (every readiness row), with the Sheet log's exact headers
+         (references/storage/chat-stores.md, Sheet log), so an athlete moving to chat can import
+         their whole history into the Sheet. Writes nothing else and leaves rev alone.
 
 The workspace is found from --workspace, $COACH_WORKSPACE or the nearest coach.json above cwd.
 Exit codes: 0 ok, 1 problems (invalid, over the cap, refused import), 2 usage or no workspace.
 """
 import argparse
 import copy
+import csv
 import datetime as dt
 import json
 import re
@@ -175,6 +181,16 @@ def compact(L, as_of):
         D["archive_summary"] = f"{D['archive_summary']} {note}" if D.get("archive_summary") else note
         done.append(f"archived {len(gone)} closed decisions")
 
+    trimmed = 0
+    for lin in (L.get("block_current") or {}).get("anchor_lineages", []):
+        hist = sorted(lin.get("history", []), key=lambda h: h["date"])
+        if len(hist) > lm.LINEAGE_HISTORY_KEEP:
+            trimmed += len(hist) - lm.LINEAGE_HISTORY_KEEP
+        if "history" in lin:
+            lin["history"] = hist[-lm.LINEAGE_HISTORY_KEEP:]
+    if trimmed:
+        done.append(f"kept the last {lm.LINEAGE_HISTORY_KEEP} instances per lineage ({trimmed} older ones stay in the block file)")
+
     L["zones"]["reanchor_history"] = L["zones"]["reanchor_history"][-5:]
     L["progress"]["wins"] = L["progress"]["wins"][-20:]
     L["conflicts"] = L["conflicts"][-10:]
@@ -270,6 +286,66 @@ def cmd_export(ws, out, as_of, sync=True):
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
     print(f"{path} (rev {L['rev']}, {size(L)} bytes minified)")
+    return 0
+
+
+# ---------- export-log ----------
+
+# The Sheet log's columns. Their one home is references/storage/chat-stores.md (Sheet log); tests/test_ledger.py
+# fails when the two drift.
+ACTIVITY_LOG_HEADERS = ["date", "activity_id", "source", "sport", "km", "moving_time", "avg_hr", "classification",
+                        "quality_score", "rpe", "lineage_id", "key_note"]
+READINESS_LOG_HEADERS = ["date", "sleep_hours", "sleep_score", "hrv", "rhr", "energy", "soreness", "stress_illness",
+                         "call", "note"]
+
+
+def activity_log_rows(ws, as_of):
+    entries = [e for e in wsl.all_entries(ws) if e["activity_id"] and e["date"] and e["date"] <= as_of.isoformat()]
+    per_day = {}
+    for e in entries:
+        per_day[e["date"]] = per_day.get(e["date"], 0) + 1
+    by_date = {}  # a lineage instance on a day with one activity names that activity's lineage
+    for lid, hist in lm.read_lineage_history(lm.read(ws.path("block"))).items():
+        for h in hist:
+            by_date.setdefault(h["date"], set()).add(lid)
+    rows = []
+    for e in sorted(entries, key=lambda e: (e["date"], e["activity_id"])):
+        lineage = e.get("lineage")
+        if not lineage and per_day[e["date"]] == 1 and len(by_date.get(e["date"], ())) == 1:
+            lineage = next(iter(by_date[e["date"]]))
+        rows.append({"date": e["date"], "activity_id": e["activity_id"], "source": e["source"], "sport": e["sport"] or "other",
+                     "km": lm.fmt_g(e["distance_km"]) if e["distance_km"] is not None else "",
+                     "moving_time": wsl.seconds_to_clock(e["moving_s"]) if e["moving_s"] is not None else "",
+                     "avg_hr": e["avg_hr"] if e["avg_hr"] is not None else "", "classification": e["classification"] or "",
+                     "quality_score": lm.fmt_g(e["score"]) if e["score"] is not None else "",
+                     "rpe": lm.fmt_g(e["rpe"]) if e["rpe"] is not None else "", "lineage_id": lineage or "",
+                     "key_note": lm.key_note(e["analysis"]) or ""})
+    return rows
+
+
+def readiness_log_rows(ws, as_of):
+    rows = []
+    for r in lm.read_readiness(ws, as_of, days=None)["recent"]:
+        ctx = r.get("context") or {}
+        out = {"date": r["date"], "call": r.get("call") or "", "note": r.get("note") or ""}
+        for k in ("sleep_hours", "sleep_score", "hrv", "rhr"):  # measurements: the number only, so the Sheet can filter
+            out[k] = lm.fmt_num(r.get(k)) if r.get(k) is not None else ""
+        for k in lm.CHECKIN_KEYS:  # check-in items keep their words ("2 (calves)")
+            out[k] = lm.join_cell(r.get(k), ctx.get(k))
+        rows.append(out)
+    return rows
+
+
+def cmd_export_log(ws, out_dir, as_of):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for name, headers, rows in (("activities.csv", ACTIVITY_LOG_HEADERS, activity_log_rows(ws, as_of)),
+                                ("readiness.csv", READINESS_LOG_HEADERS, readiness_log_rows(ws, as_of))):
+        with open(out / name, "w", newline="", encoding="utf-8") as f:
+            wr = csv.DictWriter(f, fieldnames=headers)
+            wr.writeheader()
+            wr.writerows(rows)
+        print(f"{out / name} ({len(rows)} rows)")
     return 0
 
 
@@ -439,9 +515,9 @@ def cmd_import(ws, file, force, as_of):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 2)[2],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["export", "import", "validate", "compact"])
+    ap.add_argument("command", choices=["export", "import", "validate", "compact", "export-log"])
     ap.add_argument("file", nargs="?", help="Ledger file (import, validate, compact)")
-    ap.add_argument("--out", help="export: output file")
+    ap.add_argument("--out", help="export: output file; export-log: output folder (required)")
     ap.add_argument("--as-of", help="reference date for windows (default: today in the athlete's timezone)")
     ap.add_argument("--force", action="store_true", help="import: accept a Ledger with another ledger_id")
     ap.add_argument("--no-sync", action="store_true",
@@ -488,6 +564,11 @@ def main(argv=None):
     as_of = as_of or ws.today()
     if a.command == "export":
         return cmd_export(ws, a.out, as_of, sync=not a.no_sync)
+    if a.command == "export-log":
+        if not a.out:
+            print("error: export-log needs --out DIR", file=sys.stderr)
+            return 2
+        return cmd_export_log(ws, a.out, as_of)
     return cmd_import(ws, a.file, a.force, as_of)
 
 

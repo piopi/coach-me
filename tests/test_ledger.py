@@ -1,10 +1,11 @@
+import csv
 import datetime as dt
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import AS_OF, make_workspace, run
+from helpers import AS_OF, SKILL, make_workspace, run
 
 import ledger
 
@@ -264,6 +265,85 @@ class LedgerTest(unittest.TestCase):
         r = run("ledger.py", "export", "--as-of", AS_OF, "--out", out, cwd=self.a)
         self.assertIn("synced: race tiers", r.stderr)
         self.assertEqual(json.loads(sj.read_text())["races"][0]["target"], "1:50:00")
+
+
+class ExportLog(unittest.TestCase):
+    """ledger.py export-log: the workspace's full history as the Sheet log's two CSVs (chat-stores.md, Sheet log)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.a = make_workspace(self.root / "a")
+        blk = self.a / "data/plans/block-current.md"
+        blk.write_text(blk.read_text().replace(
+            "| Lineage | Date | Summary | Score | Decision |\n|---|---|---|---|---|\n",
+            "| Lineage | Date | Summary | Score | Decision |\n|---|---|---|---|---|\n"
+            "| thr | 2027-01-12 | 3x8 @ 4:58, last-rep HR 168 | 8 | push |\n", 1))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def export_log(self):
+        out = self.root / "log"
+        r = run("ledger.py", "export-log", "--out", out, "--as-of", AS_OF, cwd=self.a)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        read = lambda name: list(csv.reader((out / name).read_text(encoding="utf-8").splitlines()))
+        return r, read("activities.csv"), read("readiness.csv")
+
+    def test_headers_match_the_doc(self):
+        doc = (SKILL / "references/storage/chat-stores.md").read_text().splitlines()
+        self.assertIn(",".join(ledger.ACTIVITY_LOG_HEADERS), doc)
+        self.assertIn(",".join(ledger.READINESS_LOG_HEADERS), doc)
+
+    def test_full_history_with_exact_headers(self):
+        r, acts, rdy = self.export_log()
+        self.assertEqual(acts[0], ledger.ACTIVITY_LOG_HEADERS)
+        self.assertEqual(rdy[0], ledger.READINESS_LOG_HEADERS)
+        logs = list((self.a / "data/training-log").rglob("*.md"))
+        n_workouts = sum(p.read_text().count("## Workout:") for p in logs if p.name[0].isdigit())
+        self.assertEqual(len(acts) - 1, n_workouts)  # every logged activity, not only the Ledger's 28 days
+        self.assertGreater(n_workouts, 40)
+        self.assertEqual(len(rdy) - 1, 35)  # every readiness row
+        self.assertIn("activities.csv (", r.stdout)
+        rows = [dict(zip(acts[0], x)) for x in acts[1:]]
+        self.assertEqual([x["date"] for x in rows], sorted(x["date"] for x in rows))
+        self.assertEqual({x["source"] for x in rows}, {"strava"})
+        self.assertTrue(all(x["activity_id"].startswith("strava_") for x in rows))
+        self.assertEqual({x["sport"] for x in rows}, {"run", "strength"})
+        tue = next(x for x in rows if x["date"] == "2027-01-12")
+        self.assertEqual((tue["km"], tue["moving_time"], tue["avg_hr"], tue["quality_score"], tue["lineage_id"]),
+                         ("8", "0:49:20", "145", "8", "thr"))  # lineage from the block's history row of that day
+        self.assertEqual(sum(1 for x in rows if x["lineage_id"]), 1)
+        days = [dict(zip(rdy[0], x)) for x in rdy[1:]]
+        self.assertEqual(days[-1]["date"], AS_OF.isoformat())
+        self.assertIn(days[-1]["call"], ("G", "A"))
+
+    def test_lineage_bullet_and_no_side_effects(self):
+        log = self.a / "data/training-log/2027/01/2027-01-19.md"
+        log.write_text(log.read_text().replace("- **Avg HR:** 145 bpm\n", "- **Avg HR:** 145 bpm\n- **Lineage:** thr\n", 1))
+        before = {p: p.read_bytes() for p in self.a.rglob("*") if p.is_file()}
+        _r, acts, _rdy = self.export_log()
+        rows = {x[0]: dict(zip(acts[0], x)) for x in acts[1:]}
+        self.assertEqual(rows["2027-01-19"]["lineage_id"], "thr")
+        self.assertEqual({p: p.read_bytes() for p in self.a.rglob("*") if p.is_file()}, before)
+
+    def test_needs_out(self):
+        r = run("ledger.py", "export-log", cwd=self.a)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--out", r.stderr)
+
+
+class LineageHistory(unittest.TestCase):
+    def test_compaction_keeps_last_six(self):
+        L = {"block_current": {"anchor_lineages": [{"id": "thr", "name": "Threshold", "history": [
+            {"date": f"2027-01-{d:02d}", "summary": f"rep set {d}", "score": 7, "decision": "push"} for d in range(9, 0, -1)]}]},
+             "activities": {"recent": [], "weekly_rollups": [], "monthly_rollups": []}, "load": {"weekly": []},
+             "readiness": {"recent": []}, "decisions": {"open": [], "closed_recent": []},
+             "zones": {"reanchor_history": []}, "progress": {"wins": []}, "conflicts": [], "season": {"blocks": []}}
+        done = ledger.compact(L, AS_OF)
+        hist = L["block_current"]["anchor_lineages"][0]["history"]
+        self.assertEqual([h["date"][-2:] for h in hist], ["04", "05", "06", "07", "08", "09"])
+        self.assertTrue(any("last 6 instances" in d for d in done), done)
 
 
 if __name__ == "__main__":

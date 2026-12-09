@@ -224,6 +224,13 @@ def make_rich_workspace(root):
     blk = add_rows(blk, "| ID | Name | Rule | Last | Best |\n|---|---|---|---|---|\n",
                    "| thr | Threshold reps | +2 min per rep while HR holds | 3 x 8 min @ 4:58 | 3 x 8 min @ 4:58 |\n"
                    "| long | Long run | +1 km a week, hold on calf flare | 16 km | 16 km |\n")
+    blk = add_rows(blk, "| Lineage | Date | Summary | Score | Decision |\n|---|---|---|---|---|\n",
+                   "| thr | 2026-12-29 | 3x6 @ 5:02, last-rep HR 166 | 7 | push |\n"
+                   "| long | 2027-01-03 | 14 km easy, HR drift 3% | 8 | push |\n"
+                   "| thr | 2027-01-05 | 3x7 @ 5:00, last-rep HR 167 | 8.5 | push |\n"
+                   "| long | 2027-01-10 | 16 km, calf tight at 13 km | 6 | hold |\n"
+                   "| thr | 2027-01-12 | 3x8 @ 4:58, last-rep HR 168 | 8 | hold |\n"
+                   "| thr | 2027-01-19 | 3x8 @ 4:58, felt flat after night shift | 5 | |\n")
     (d / "plans/block-current.md").write_text(blk)
     rl = (d / "readiness-log.md").read_text()
     (d / "readiness-log.md").write_text(rl + readiness_rows())
@@ -262,7 +269,7 @@ def make_rich_workspace(root):
             km = 16 if day.weekday() == 6 else 9.5
             write_log(root, day.isoformat(), log_entry("Threshold Run" if day.weekday() == 1 else "Easy Run", km, int(km * 360),
                                                      150, f"coros_{40000 + n}",
-                                                     extra="- **Quality score:** 8\n- **RPE:** 7" if day.weekday() == 1 else ""))
+                                                     extra="- **Quality score:** 8\n- **RPE:** 7\n- **Lineage:** thr" if day.weekday() == 1 else ""))
     return root
 
 
@@ -315,6 +322,12 @@ class RoundTrip(unittest.TestCase):
         self.assertEqual(L["zones"]["hr"][0], {"zone": "Z1 Recovery", "words": "very easy, could chat forever", "low": None, "high": 131})
         self.assertEqual(L["zones"]["hr"][-1]["low"], 173)
         self.assertEqual(L["portrait"]["notes"].splitlines()[0], "- Nurse on rotating shifts; trains before night shifts")
+        lin = {x["id"]: x for x in L["block_current"]["anchor_lineages"]}
+        self.assertEqual([h["date"] for h in lin["thr"]["history"]], ["2026-12-29", "2027-01-05", "2027-01-12", "2027-01-19"])
+        self.assertEqual(lin["thr"]["history"][1], {"date": "2027-01-05", "summary": "3x7 @ 5:00, last-rep HR 167", "score": 8.5,
+                                                    "decision": "push"})
+        self.assertEqual(lin["thr"]["history"][-1]["decision"], None)
+        self.assertEqual(len(lin["long"]["history"]), 2)
 
         res = self.import_(b, out)
         self.assertIn("straight update", res.stdout)

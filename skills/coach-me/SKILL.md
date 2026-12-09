@@ -18,7 +18,7 @@ Read [references/character.md](references/character.md) once per session before 
 The **store** is where this athlete's state lives. Follow [references/storage/index.md](references/storage/index.md):
 
 - **Workspace mode**: a `coach.json` exists in the working directory or a parent. Read it; its paths are the store. Run `python3 -I <skill>/scripts/session_brief.py` and work from its output.
-- **Chat mode**: no filesystem. Load the **Athlete Ledger** from a connected store (Drive, Notion) or an attached `athlete-ledger*.json`.
+- **Chat mode**: no filesystem. Load the **Athlete Ledger** from a connected store (Drive, Notion) or an attached `athlete-ledger*.json`. It keeps 28 days of workout detail; older sessions come from the Sheet log `Coach Me log` when connected, or a re-pull through the connector, never from memory.
 - **Store found but onboarding unfinished** (`onboarding.status: in_progress`): resume onboarding at its first unfinished step.
 - **Neither found**: detect silently and answer what they asked. A new athlete, or one asking something direct, gets that answer and onboarding ([references/onboarding.md](references/onboarding.md)), never an opening store question; storage is set up at onboarding step 8. Ask "attach your coach file?" only when they sound returning ("my plan", "last week"). Until onboarding's completion checklist passes, coach nothing beyond that answer and onboarding.
 

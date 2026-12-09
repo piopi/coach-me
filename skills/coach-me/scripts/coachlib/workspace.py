@@ -90,6 +90,7 @@ HR_NA_RE = re.compile(r"^- \*\*Avg HR:\*\*\s*n/a(?:\s*\(.*\)|\s+[-—:].*)?\s*$"
 RPE_RE = re.compile(r"^- \*\*RPE:\*\*\s*(\d+(?:\.\d+)?)", re.M)
 SCORE_RE = re.compile(r"^- \*\*Quality score:\*\*\s*(\d+(?:\.\d+)?)", re.M)
 CLASS_RE = re.compile(r"^- \*\*Classification:\*\*[ \t]*(.+?)[ \t]*$", re.M)
+LINEAGE_RE = re.compile(r"^- \*\*Lineage:\*\*[ \t]*(\S+)[ \t]*$", re.M)  # key sessions: the anchor lineage id
 ACTIVITY_ID_RE = re.compile(r"^\*Activity ID:\s*([a-z][a-z0-9]*)_([A-Za-z0-9_.:-]+)\*\s*$", re.M)
 ANY_ID_LINE_RE = re.compile(r"^\*[^*\n]*Activity ID:.*$", re.M)
 ANALYSIS_RE = re.compile(r"^#{2,3} Coach Analysis[ \t]*\n(.*?)(?=^#{1,3} |^\*[^*\n]*Activity ID:|\Z)", re.M | re.S)
@@ -133,7 +134,7 @@ def parse_entry(text, date, path):
     out = {"path": str(path), "date": date, "type": "", "sport": None, "distance_km": None,
            "moving_s": None, "avg_hr": None, "hr_na": bool(HR_NA_RE.search(text)), "source": None,
            "id": None, "activity_id": None, "analysis": None, "rpe": None, "score": None,
-           "classification": None, "text": text}
+           "classification": None, "lineage": None, "text": text}
     if m := SECTION_RE.search(text):
         out["type"] = m.group(1)
         out["sport"] = sport_of(m.group(1))
@@ -155,6 +156,8 @@ def parse_entry(text, date, path):
         out["score"] = float(m.group(1))
     if m := CLASS_RE.search(text):
         out["classification"] = m.group(1)
+    if m := LINEAGE_RE.search(text):
+        out["lineage"] = m.group(1)
     return out
 
 

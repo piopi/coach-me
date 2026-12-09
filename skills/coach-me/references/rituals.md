@@ -40,9 +40,11 @@ Never make the athlete ask "how was my session?" or "did you log my run?".
 2. **Write the daily log now, from the data**, before any debrief. Skip if an entry with the same activity ID exists. Its format and checks live with the store (workspace: `storage/workspace.md`, Daily log; chat: `activities.recent[]` in `storage/ledger.md`). Its **Coach Analysis** holds: what the session really was; quality score 1-10 for execution (Execution score, below); pace:HR assessment (drift, heat, illness, medication shift); the stimulus it built and how that serves the goal; one key observation.
 
    When HR looks off for the pace or effort, walk `science/hr-confounders.md`, size each contributor, and treat residuals under about 5 bpm as noise.
+
+   Chat mode with a Sheet log: append the activity's row once the log is final (`storage/chat-stores.md`, Sheet log).
 3. **Tell the athlete: verdict + coach talk, 3-5 lines.** What it really was, whether it hit, one number of proof (vs its lineage or last instance), what it changes next. Not a data dump; no questions first.
 4. **Then ask** only what the data can't show (the Activity debrief, below), batched. Fold the answers into the log and adjust the score if they change it.
-5. **Key sessions** (an anchor, a race, a test): add the post-session debrief: verdict vs targets and vs the last instance of the same lineage, surges or blocks hidden between laps, and the push/hold/regress call for next time (`planning.md`). Record the instance in the lineage history in the block.
+5. **Key sessions** (an anchor, a race, a test): add the post-session debrief: verdict vs targets and vs the last instance of the same lineage, surges or blocks hidden between laps, and the push/hold/regress call for next time (`planning.md`). Record the instance in the lineage history in the block (date, summary, score, call) and name the lineage in the log. An instance older than the store holds is re-pulled through the connector, never recalled (`storage/index.md`, History beyond the Ledger).
 6. **Self-prescribed or swapped sessions:** grade and fold in per `planning.md` section 10, and update the week record in the same turn.
 
 ### Execution score
@@ -128,6 +130,8 @@ In the deload week of each 4-week cycle, or when the progress board's next-test 
 7. Re-rate each goal's Target against its checkpoints, odds in words (`character.md`), with a race prediction for the next A and B race (`racing.md` section 1). Re-render the season page when a tier or odds label moved.
 8. Tell the athlete the month in five lines: the proof, what moved, what didn't, the call, the focus.
 
+Comparisons reaching past the store's window (the same test or month a year ago) come from the Sheet log or a re-pull through the connector; with neither, say they rest on summaries (`storage/index.md`, History beyond the Ledger).
+
 ## Zone re-anchor
 
 Every 2-3 weeks while a medication change or rapid weight change shifts HR. Run the fixed submax test under the same conditions each time (same route or treadmill, same time relative to the medication dose), update the zones, re-run the pace sanity check, and log the change with its reason.
@@ -136,7 +140,7 @@ Every 2-3 weeks while a medication change or rapid weight change shifts HR. Run 
 
 When the block's end date is reached, an exit criterion is hit or failed, or the block has to be cut (injury, illness, a race added or moved, a life change).
 
-1. Score each exit criterion: hit / partly / missed, with the data. Workspace: `trends.py distribution --by block` and `trends.py load` give the block's distribution and load.
+1. Score each exit criterion: hit / partly / missed, with the data. Workspace: `trends.py distribution --by block` and `trends.py load` give the block's distribution and load. Chat mode: the block's sessions older than 28 days come from the Sheet log or a re-pull through the connector, not the rollups alone (`storage/index.md`, History beyond the Ledger).
 2. Decide: **advance** to the next block, **extend** (name what more weeks will buy), **adjust** (name what changes and why), or **cut** (end it early and say why).
 3. **Close the old block.** Workspace: `python3 -I <skill>/scripts/workspace_tool.py close-block --result hit|partial|missed|cut [--end YYYY-MM-DD] --note "..."` moves `data/plans/block-current.md` to `data/plans/blocks/`, sets its status, end and exit result in `data/plans/season.json`, and updates the `data/plans/season.md` row. Chat mode: set the block's `status` and `exit_result` in the Ledger's `season.blocks`.
 4. **The next block starts today, never backdated.** When the end date passed and the athlete kept training, close the old block at its planned end (the default `--end`), score it with the weeks trained since, and start the new one today with the weeks left to its goal (`planning.md` section 2).
