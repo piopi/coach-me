@@ -7,7 +7,7 @@
       "name": "coach-me",
       "source": "./",
       "description": "Personal endurance coach: onboarding, daily readiness, weekly plans, activity review and race prep for running, trail, triathlon, cycling, swimming and strength.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ]
 }

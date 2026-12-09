@@ -1,6 +1,6 @@
 {
   "name": "coach-me",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Training coach for running, trail, triathlon, cycling, swimming and strength: reads your watch data, plans your weeks and syncs workouts to your watch.",
   "author": {
     "name": "piopi",
