@@ -1,6 +1,6 @@
 # Endurance coach on ChatGPT
 
-There is no Custom GPT. OpenAI retires Custom GPTs on 2026-12-11, and personal plans can no longer create them ([GPTs in ChatGPT](https://help.openai.com/en/articles/8554407-gpts-in-chatgpt)). Pick the route for your plan.
+How you install depends on your ChatGPT plan. (Custom GPTs aren't an option: OpenAI is [retiring them](https://help.openai.com/en/articles/8554407-gpts-in-chatgpt) on December 11, 2026.)
 
 Build the files first, from the repo root:
 
