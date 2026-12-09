@@ -6,6 +6,8 @@ Sections: 1 Hierarchy · 2 Blocks · 3 Weekly structure · 4 Sessions · 5 Ancho
 
 The method (`methods/index.md`) sets the intensity mix and signature sessions. This file sets how any method is laid out in time. **The plan follows the athlete**: each key session is set from the response to the last one.
 
+**Plan with what works for this athlete.** The card's What works for me (from `trends.py compliance` and `response`) places and doses sessions alongside the method. When a bullet and the method disagree ("misses Wednesday intervals" against a Wednesday VO2 slot), say so in one line and propose a time-boxed test: the change, the metric, the weeks, the date you will read it.
+
 ## 1. Hierarchy
 
 | Level | Holds | Lives in the store as |

@@ -9,7 +9,9 @@ _Avoid_: user (except when talking about the LLM chat product)
 
 **Athlete workspace**: the coaching folder on a terminal agent, where the scripts run on it. Created by onboarding; its config is `coach.json`.
 
-**Coach card**: `coach-card.md`, under about 60 lines: bio, preferences, setup (watch connector, storage location, units, timezone, method) and personal rules. Portable: pasted into any agent's standing instructions, it tells a fresh chat who the athlete is and where their folder lives.
+**Coach card**: `coach-card.md`, under about 60 lines: bio, preferences, setup (watch connector, storage location, units, timezone, method), personal rules and what works for me (dated patterns from their own data: days they complete, sessions they execute well, blocks that moved fitness). Portable: pasted into any agent's standing instructions, it tells a fresh chat who the athlete is and where their folder lives.
+
+**Training fingerprint**: how an athlete trains now, read from their history at onboarding (`history_baseline.py --fingerprint`): sessions per week by sport and type, usual days, long-session day, intensity split, and the closest method with a confidence word.
 
 **Memory check**: the first step of every session: read the card's Setup and confirm the watch connector and storage are reachable here before coaching.
 

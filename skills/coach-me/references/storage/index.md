@@ -19,7 +19,7 @@ The Ledger is no longer the chat store of record: it is the export and backup of
 
 The coach card's Setup says where everything should be. Check it before the first coaching reply; the session brief's MEMORY line does the file half in workspace mode.
 
-1. **Read the card** (`coach-card.md`): Bio, Preferences, Setup, Personal rules. No card (an older folder, or a Ledger without one): build it from the portrait, profile and `coach.json` this session (`python3 -I <skill>/scripts/workspace_tool.py card-sync` in workspace mode) and show it to the athlete.
+1. **Read the card** (`coach-card.md`): Bio, Preferences, Setup, Personal rules, What works for me. No card (an older folder, or a Ledger without one): build it from the portrait, profile and `coach.json` this session (`python3 -I <skill>/scripts/workspace_tool.py card-sync` in workspace mode) and show it to the athlete.
 2. **Verify each Setup item is reachable in this chat or agent**, by tool names, without asking:
    - the **watch connector** (its tools are loaded and a cheap read works);
    - the **storage location** (`local:` = the folder is here; `google-drive:coach-me/` and the like = that store's tool can list the folder);
@@ -35,6 +35,7 @@ The coach card's Setup says where everything should be. Check it before the firs
 - **Preferences**: coaching style, workouts they enjoy and when they're allowed, training days, dislikes ("hates track sessions").
 - **Setup**: watch connector, storage location (`<place>:<path>`, e.g. `google-drive:coach-me/`, `local:/Users/sam/coach-me/`), Sheet log (or `none`), units, timezone, method.
 - **Personal rules**: rules they asked for, each dated. They win over the skill's defaults, never over its hard rules.
+- **What works for me**: what their own data says works, one short bullet each ending with its evidence date ("Misses Wednesday sessions: keep Wednesday easy (compliance, 2027-03-01)"). Written at block reviews and monthly checkpoints from `trends.py compliance` and `response` (`../rituals.md`); a bullet the new data contradicts is rewritten or dropped. Training response lives here; what motivates them (the portrait's "what works on them") stays in the portrait.
 
 Rules for the card:
 
@@ -63,7 +64,7 @@ Paths are relative to the coaching folder's root, the same on every surface. Led
 
 | Record | Holds | Workspace path | Ledger section |
 |---|---|---|---|
-| Coach card | Bio, preferences (coaching style, workouts they enjoy and when, training days in words, dislikes), Setup (a mirror of `coach.json`), personal rules (Coach card, above) | `coach-card.md` | `card` (the file verbatim) |
+| Coach card | Bio, preferences (coaching style, workouts they enjoy and when, training days in words, dislikes), Setup (a mirror of `coach.json`), personal rules, what works for me (Coach card, above) | `coach-card.md` | `card` (the file verbatim) |
 | Athlete profile | First name, sports, experience, max HR, resting HR baseline, schedule and time budget | `data/athlete/profile.md` | `profile`, `schedule` |
 | Athlete status | Health now (illness, injury flags, conditions, medication that affects training if shared), weight, fatigue, current context | `data/athlete/status.md` | `health`, `profile.weight` |
 | Goals | Races and non-race goals: Dream / Target / Floor, dates, checkpoints, odds label | `data/athlete/goals.md` | `goals[]` |

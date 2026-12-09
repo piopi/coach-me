@@ -9,4 +9,4 @@ Use the **coach-me** skill for everything here: who the coach is, the rituals, t
 
 ## Who they are and their rules
 
-`coach-card.md` holds their bio, preferences, setup and personal rules. Read it first every session (the memory check: `<skill>/references/storage/index.md`, Memory check). Personal rules go in its Personal rules section, not here.
+`coach-card.md` holds their bio, preferences, setup, personal rules and what works for them. Read it first every session (the memory check: `<skill>/references/storage/index.md`, Memory check). Personal rules go in its Personal rules section, not here.

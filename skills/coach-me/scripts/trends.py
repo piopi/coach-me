@@ -6,6 +6,8 @@
     python3 -I scripts/trends.py load [--metric auto|trimp|hrtss|srpe] [--lthr BPM] [--sex m|f]
     python3 -I scripts/trends.py overreach
     python3 -I scripts/trends.py baseline [--json]
+    python3 -I scripts/trends.py compliance [--weeks 8]
+    python3 -I scripts/trends.py response
 
 Every subcommand prints markdown tables and ends with one "Verdict:" line. Every number is computed
 from the data; anything that can't be is printed "no data". Under 28 days of history (first
@@ -61,6 +63,23 @@ overreach     multi-week signals, each recent window vs the athlete's own baseli
 baseline      HRV and RHR baselines over the last 60 days (fewer when that's all there is; under
               14 nights: no baseline): mean, SD, SWC band, 7-day means vs the band. --json prints
               the Ledger's readiness.baselines object.
+compliance    planned vs done over the last --weeks week JSON files (workspace only): each planned
+              session against the daily logs of its week, typed in the workout library's categories
+              (history_baseline.py's FINGERPRINT_RULES): done; downgraded (done easier, a fallback tier
+              B-F in the log's "- **Fallback tier:**" line, or under 60% of the planned minutes);
+              moved (same type on another day of the week); swapped (another sport that day); harder;
+              skipped. Logged sessions not on the plan are "extra". Tables by session type and weekday,
+              the athlete's overrides (moved, swapped, harder, done as an easier type, extra). Completed
+              and on-the-day counts take a fallback tier or a shortened session, not an easier type.
+              Verdict: weekdays with 3+ planned sessions done on the day under half the time, types
+              completed under 60%, else the plan holds. Under 2 planned weeks or 6 sessions: "not enough history".
+response      per started block in season.json (the current one marked "so far", to --as-of): phase and
+              emphasis, hours, run km and sessions per week, moderate-or-harder %, CTL at start and end,
+              easy-run efficiency (metres per minute per heartbeat at or under LT1, last vs first 3
+              weeks), wins dated inside it, mean execution score, exit result, and each anchor lineage's
+              first and last instance (tests are lineages too). Then the mean execution score by session
+              type. Verdict: the block where fitness rose most, best and weakest executed types. No started
+              block: "not enough history".
 
 Exit codes: 0 printed, 1 the activities or readiness file has problems, 2 usage or no data source.
 """
@@ -882,8 +901,7 @@ def overreach(ctx, ls=None):
             detail.append(f"AMBER/RED {ar} of {len(calls)} days")
         res.append(("mood", low or many, "; ".join(detail)))
     # performance stall at the same load
-    def ef(a):
-        return (a["distance_km"] * 1000 / (a["duration_s"] / 60)) / a["avg_hr"]
+    ef = efficiency
     runs = [a for a in ctx.acts if a["family"] == "run" and a["distance_km"] and a["avg_hr"]
             and (not ctx.lt1 or a["avg_hr"] <= ctx.lt1)]
     rec = [ef(a) for a in runs if a["date"] > as_of - dt.timedelta(days=21)]
@@ -930,6 +948,342 @@ def cmd_overreach(ctx, a):
         out.append(f"| {s} | {'no data' if f is None else 'YES' if f else 'no'} | {d} |")
     out += ["", "HRV can also rise when an athlete is overreached (parasympathetic saturation): a jump above the band"
                 " with falling mood or efficiency counts as a clue too.", "", f"Verdict: {overreach_verdict(sig)[1]}"]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- what works: compliance and response
+# Session types come from history_baseline.py's FINGERPRINT_RULES (one home), applied to a planned session's
+# library id and title or to a logged entry's heading, classification and lineage.
+
+TYPE_RANK = {"cross": 0, "strength": 0, "easy": 1, "long": 2, "threshold": 3, "hills": 3, "vo2": 4, "race": 5}
+INTENSITY_TYPE = {"rest": "easy", "recovery": "easy", "easy": "easy", "steady": "threshold", "tempo": "threshold",
+                  "threshold": "threshold", "vo2": "vo2", "race": "race", "strength": "strength", "mobility": "cross"}
+CUT_SHORT = 0.6  # coach convention: done in under 60% of the planned minutes counts as downgraded
+TIER_RE = re.compile(r"^- \*\*(?:Fallback )?tier:\*\*\s*([A-F1-6])\b", re.M | re.I)
+MIN_COMPLIANCE = (2, 6)  # coach convention: at least 2 planned weeks and 6 planned sessions before reading patterns
+DAY_FLAG = (3, 0.5)      # coach convention: a weekday with 3+ planned sessions done on the day under half the time
+DAY_GOOD = (2, 0.8)      # ... and one done 80%+ of the time is a day they complete
+EFF_WEEKS = 3            # efficiency: first vs last 3 weeks of a block
+WEEKDAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def lt2_of(ctx):
+    z4 = [z for z in ctx.zones if z[0].upper().startswith("Z4B")] or [z for z in ctx.zones if z[0].upper().startswith("Z4")]
+    if z4 and z4[0][1]:
+        return z4[0][1]
+    if ctx.max_hr and ctx.rest_hr:
+        return round(ctx.rest_hr + hb.TEMPLATE_LT2_PCT_HRR * (ctx.max_hr - ctx.rest_hr))
+    return None
+
+
+def type_ctx(ctx):
+    lt2 = lt2_of(ctx)
+    ok = ctx.lt1 and lt2 and lt2 > ctx.lt1
+    return {"lt1": ctx.lt1 if ok else None, "lt2": lt2 if ok else None, "median_s": {}}
+
+
+def planned_type(s):
+    fam = hb.FAMILY.get(s.get("sport"), "other")
+    text = f"{s.get('id', '')} {s.get('title', '')}".lower().replace("-", " ")
+    t, by = hb.type_session({"name": text, "family": fam, "race": s.get("intensity") == "race", "laps": [],
+                             "duration_s": (s.get("duration_min") or 0) * 60, "avg_hr": None},
+                            {"lt1": None, "lt2": None, "median_s": {}})
+    if by == "default":
+        t = INTENSITY_TYPE.get(s.get("intensity"), "easy")
+    return fam, t
+
+
+def typed_entries(ctx):
+    """Logged entries with family, type, score and fallback tier."""
+    if getattr(ctx, "_typed", None) is not None:
+        return ctx._typed
+    tc, out = type_ctx(ctx), []
+    for e in wsl.all_entries(ctx.ws) if ctx.ws else []:
+        try:
+            date = dt.date.fromisoformat(e["date"])
+        except (TypeError, ValueError):
+            continue
+        if date > ctx.as_of:
+            continue
+        sport = e["sport"] or "other"
+        fam = hb.FAMILY.get(sport, "other")
+        name = " ".join(x for x in (e["type"], e["classification"], (e["lineage"] or "").replace("-", " ")) if x)
+        t, _by = hb.type_session({"name": name.lower(), "family": fam, "race": False, "laps": [],
+                                  "duration_s": e["moving_s"] or 0, "avg_hr": e["avg_hr"]}, tc)
+        m = TIER_RE.search(e["text"])
+        tier = None if not m else ("ABCDEF".index(m.group(1).upper()) + 1 if m.group(1).isalpha() else int(m.group(1)))
+        out.append({"date": date, "family": fam, "type": t, "score": e["score"], "tier": tier,
+                    "moving_s": e["moving_s"], "title": e["type"], "key": e["activity_id"] or e["path"] + e["type"]})
+    ctx._typed = out
+    return out
+
+
+def week_files(ctx, n):
+    if not ctx.ws:
+        raise DataError("compliance needs a workspace (the week JSON files and the daily logs)")
+    out = []
+    for p in sorted(ctx.ws.path("weeks").glob("[0-9][0-9][0-9][0-9]-W[0-9][0-9].json")):
+        try:
+            data = json.loads(p.read_text())
+            start = dt.date.fromisoformat(data["start_date"])
+        except (OSError, ValueError, KeyError, TypeError):
+            print(f"warning: {p.name}: unreadable week file, skipped", file=sys.stderr)
+            continue
+        if start <= ctx.as_of:
+            out.append((p.stem, start, data))
+    return out[-n:]
+
+
+def compliance(ctx, n):
+    """[{week, date, weekday, family, type, key, title, outcome, detail}] for every planned session up to as_of."""
+    ents = typed_entries(ctx)
+    rows = []
+    for wid, start, data in week_files(ctx, n):
+        dates = {start + dt.timedelta(days=i) for i in range(7)}
+        wk = [e for e in ents if e["date"] in dates]
+        used = set()
+        planned = []
+        for day in data.get("days", []):
+            try:
+                d = dt.date.fromisoformat(day["date"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            for s in day.get("sessions", []):
+                if s.get("sport") == "rest" or d > ctx.as_of:
+                    continue
+                if d == ctx.as_of and not any(e["date"] == d for e in wk) and not s.get("done"):
+                    continue  # today, not done yet: still pending
+                planned.append((d, s))
+        planned.sort(key=lambda x: (not x[1].get("key"), x[0]))  # key sessions claim their match first
+        for d, s in planned:
+            fam, pt = planned_type(s)
+            row = {"week": wid, "date": d, "weekday": WEEKDAY_NAMES[d.weekday()], "family": fam, "type": pt,
+                   "key": bool(s.get("key")), "title": s.get("title", s.get("id", "")), "detail": ""}
+            free = [e for e in wk if e["key"] not in used]
+            same = [e for e in free if e["date"] == d and e["family"] == fam]
+            same.sort(key=lambda e: e["type"] != pt)
+            if same:
+                e = same[0]
+                used.add(e["key"])
+                plan_s = (s.get("duration_min") or 0) * 60
+                if e["tier"] and e["tier"] >= 2:
+                    row["outcome"], row["detail"] = "downgraded", f"fallback tier {'ABCDEF'[e['tier'] - 1]}"
+                elif TYPE_RANK[e["type"]] < TYPE_RANK[pt]:
+                    row["outcome"], row["detail"] = "downgraded", f"done as {hb.CATEGORY_WORDS[e['type']]}"
+                elif TYPE_RANK[e["type"]] > TYPE_RANK[pt]:
+                    row["outcome"], row["detail"] = "harder", f"done as {hb.CATEGORY_WORDS[e['type']]}"
+                elif plan_s and e["moving_s"] and e["moving_s"] < CUT_SHORT * plan_s:
+                    row["outcome"], row["detail"] = "downgraded", f"cut short: {fmt_h(e['moving_s'])} of {fmt_h(plan_s)}"
+                else:
+                    row["outcome"] = "done"
+            elif [e for e in free if e["date"] == d]:
+                e = [e for e in free if e["date"] == d][0]
+                used.add(e["key"])
+                row["outcome"], row["detail"] = "swapped", f"{e['title'] or e['family']} instead"
+            else:
+                moved = [e for e in free if e["family"] == fam and e["type"] == pt]
+                if moved:
+                    e = min(moved, key=lambda e: abs((e["date"] - d).days))
+                    used.add(e["key"])
+                    row["outcome"], row["detail"] = "moved", f"to {WEEKDAY_NAMES[e['date'].weekday()]}"
+                elif s.get("done"):
+                    row["outcome"], row["detail"] = "done", "marked done, no log"
+                else:
+                    row["outcome"] = "skipped"
+            rows.append(row)
+        for e in wk:
+            if e["key"] not in used and e["date"] <= ctx.as_of:
+                rows.append({"week": wid, "date": e["date"], "weekday": WEEKDAY_NAMES[e["date"].weekday()], "family": e["family"],
+                             "type": e["type"], "key": False, "title": e["title"], "outcome": "extra", "detail": "not on the plan"})
+    return rows
+
+
+OUTCOMES = ["done", "downgraded", "moved", "swapped", "harder", "skipped"]
+
+
+def cmd_compliance(ctx, a):
+    rows = compliance(ctx, a.weeks)
+    plan = [r for r in rows if r["outcome"] != "extra"]
+    weeks = sorted({r["week"] for r in plan})
+    head = f"Compliance: planned vs done, {len(weeks)} planned week(s) to {ctx.as_of}"
+    if len(weeks) < MIN_COMPLIANCE[0] or len(plan) < MIN_COMPLIANCE[1]:
+        return (f"{head}\n\nVerdict: not enough history ({len(plan)} planned sessions in {len(weeks)} week(s); "
+                f"needs {MIN_COMPLIANCE[0]} weeks and {MIN_COMPLIANCE[1]} sessions)")
+    out = [head, "", "By session type", "| Type | Planned | " + " | ".join(o.capitalize() for o in OUTCOMES) + " | Completed % |",
+           "|---|---|" + "---|" * len(OUTCOMES) + "---|"]
+    def easier(r):
+        return r["outcome"] == "downgraded" and r["detail"].startswith("done as")
+
+    weak_types = []
+    for t in hb.CATEGORIES:
+        rs = [r for r in plan if r["type"] == t]
+        if not rs:
+            continue
+        c = {o: sum(1 for r in rs if r["outcome"] == o) for o in OUTCOMES}
+        pct = (len(rs) - c["skipped"] - c["swapped"] - sum(1 for r in rs if easier(r))) / len(rs) * 100
+        if len(rs) >= DAY_FLAG[0] and pct < 60:
+            weak_types.append((t, pct))
+        out.append(f"| {hb.CATEGORY_WORDS[t]} | {len(rs)} | " + " | ".join(str(c[o]) for o in OUTCOMES) + f" | {pct:.0f} |")
+    def on_day(r):  # a fallback tier or a shortened version still counts; done as an easier type does not
+        return r["outcome"] in ("done", "harder") or (r["outcome"] == "downgraded" and not easier(r))
+
+    out += ["", "By weekday (on the day = done as planned, harder, at a fallback tier or shortened, on the planned day)",
+            "| Day | Planned | Key on the day | On the day | Done easier | Moved away | Swapped | Skipped | On-day % |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    flags, good = [], []
+    for d in WEEKDAY_NAMES:
+        rs = [r for r in plan if r["weekday"] == d]
+        if not rs:
+            continue
+        on = sum(1 for r in rs if on_day(r))
+        key = [r for r in rs if r["key"]]
+        key_on = sum(1 for r in key if on_day(r))
+        pct = on / len(rs) * 100
+        if len(rs) >= DAY_FLAG[0] and on / len(rs) < DAY_FLAG[1]:
+            flags.append((d, on, len(rs)))
+        if len(rs) >= DAY_GOOD[0] and on / len(rs) >= DAY_GOOD[1]:
+            good.append(d)
+        out.append(f"| {d} | {len(rs)} | {f'{key_on} of {len(key)}' if key else '-'} | {on} | {sum(1 for r in rs if easier(r))} | "
+                   + " | ".join(str(sum(1 for r in rs if r['outcome'] == o)) for o in ("moved", "swapped", "skipped")) + f" | {pct:.0f} |")
+    over = [r for r in rows if r["outcome"] in ("moved", "swapped", "harder", "extra") or easier(r)]
+    out += ["", f"Athlete overrides (done differently from the plan): {len(over)}"]
+    out += [f"- {r['date']} {r['weekday']}: {r['title']} ({hb.CATEGORY_WORDS[r['type']]}): {r['outcome']}, {r['detail']}"
+            for r in over[-10:]] or ["- none"]
+    done = sum(1 for r in plan if r["outcome"] == "done")
+    parts = []
+    for d, on, n in flags:
+        parts.append(f"{d}: {on} of {n} done on the day -> keep {d} easy or free, key sessions on "
+                     + (", ".join(g for g in good if g != d) or "the days they complete"))
+    for t, pct in weak_types:
+        parts.append(f"{hb.CATEGORY_WORDS[t]} completed {pct:.0f}% -> check the dose or the day")
+    if not parts:
+        parts.append(f"the plan holds: {done} of {len(plan)} planned sessions done as written"
+                     + (f"; most reliable days {', '.join(good)}" if good else ""))
+    out += ["", "Verdict: " + "; ".join(parts)]
+    return "\n".join(out)
+
+
+def season_block_meta(ws):
+    try:
+        data = json.loads(ws.path("season_json").read_text())
+        return {b["id"]: b for b in data.get("blocks", []) if isinstance(b, dict) and "id" in b}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def lineage_history(ws):
+    """[(lineage, date, summary, score)] from block-current.md and every past block file."""
+    files = [ws.path("block")] + sorted((ws.path("block").parent / "blocks").glob("*.md"))
+    out = []
+    for p in files:
+        if not p.exists():
+            continue
+        for headers, rows in md_tables(p.read_text()):
+            low = [h.lower() for h in headers]
+            if not low or low[0] != "lineage" or "date" not in low:
+                continue
+            di, si = low.index("date"), low.index("summary") if "summary" in low else None
+            sc = low.index("score") if "score" in low else None
+            for r in rows:
+                r = r + [""] * (len(headers) - len(r))
+                try:
+                    d = dt.date.fromisoformat(r[di][:10])
+                except ValueError:
+                    continue
+                out.append((r[0], d, r[si] if si is not None else "", first_num(r[sc]) if sc is not None else None))
+    return sorted(set(out), key=lambda x: (x[1], x[0]))
+
+
+def wins(ws):
+    p = ws.path("progress")
+    if not p.exists():
+        return []
+    return [(dt.date.fromisoformat(m.group(1)), m.group(2).strip())
+            for m in re.finditer(r"^- (\d{4}-\d{2}-\d{2}):\s*(.+)$", p.read_text(), re.M)]
+
+
+def efficiency(a):
+    """Metres per minute per heartbeat: running efficiency at easy effort."""
+    return (a["distance_km"] * 1000 / (a["duration_s"] / 60)) / a["avg_hr"]
+
+
+def cmd_response(ctx, a):
+    if not ctx.ws:
+        raise DataError("response needs a workspace (season.json, block files, daily logs)")
+    meta = season_block_meta(ctx.ws)
+    blocks = [(bid, name if (st in ("done", "cut", "extended") or e < ctx.as_of) else f"{name} (so far)".strip(), st, s,
+               min(e, ctx.as_of)) for bid, name, st, s, e in season_blocks(ctx.ws) if st != "planned" and s <= ctx.as_of]
+    try:
+        ls = load_state(ctx)
+    except DataError:
+        ls = None
+    series = ls["series"] if ls else {}
+    lin, ws_wins, ents = lineage_history(ctx.ws), wins(ctx.ws), typed_entries(ctx)
+    out = [f"Response: what each block did, to {ctx.as_of}"]
+    results = []
+    if blocks:
+        out += ["", "| Block | Phase | Weeks | Hours/wk | Run km/wk | Sessions/wk | Mod+ % | CTL start -> end | Easy-run efficiency | Wins | Mean score | Exit |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for bid, name, status, s, e in blocks:
+        m = meta.get(bid, {})
+        wks = ((e - s).days + 1) / 7
+        acts = [x for x in ctx.acts if s <= x["date"] <= e]
+        mod = tot = 0.0
+        for x in acts:
+            for sec, h in hr_pairs(x):
+                tot += sec
+                mod += sec if ctx.lt1 and h > ctx.lt1 else 0
+        mod_pct = mod / tot * 100 if tot and ctx.lt1 else None
+        c0 = series.get(s - dt.timedelta(days=1)) or next((series[d] for d in sorted(series) if s <= d <= e), None)
+        c1 = series.get(e)
+        dctl = c1[1] - c0[1] if c0 and c1 else None
+        easy = [x for x in acts if x["family"] == "run" and x["distance_km"] and x["avg_hr"] and (not ctx.lt1 or x["avg_hr"] <= ctx.lt1)]
+        e0 = [efficiency(x) for x in easy if x["date"] < s + dt.timedelta(weeks=EFF_WEEKS)]
+        e1 = [efficiency(x) for x in easy if x["date"] > e - dt.timedelta(weeks=EFF_WEEKS)]
+        deff = (statistics.mean(e1) / statistics.mean(e0) - 1) * 100 if len(e0) >= 2 and len(e1) >= 2 and wks >= 2 * EFF_WEEKS else None
+        scores = [x["score"] for x in ents if s <= x["date"] <= e and x["score"] is not None]
+        nwins = sum(1 for d, _t in ws_wins if s <= d <= e)
+        phase = m.get("phase", "") + (f"/{m['emphasis']}" if m.get("emphasis") else "")
+        results.append({"name": f"{bid} {name}".strip(), "phase": phase, "hours": sum(x["duration_s"] for x in acts) / 3600 / wks,
+                        "mod": mod_pct, "dctl": dctl, "deff": deff})
+        out.append(f"| {bid} {name} | {phase or 'no data'} | {wks:.1f} | {sum(x['duration_s'] for x in acts) / 3600 / wks:.1f} | "
+                   f"{sum(x['distance_km'] or 0 for x in acts if x['family'] == 'run') / wks:.1f} | {len(acts) / wks:.1f} | {fmt(mod_pct, 0)} | "
+                   + (f"{c0[1]:.0f} -> {c1[1]:.0f} ({dctl:+.0f})" if dctl is not None else "no data") + " | "
+                   + (f"{deff:+.1f}%" if deff is not None else "no data") + f" | {nwins} | {fmt(mean(scores))} | {m.get('exit_result') or status or ''} |")
+        bl = [x for x in lin if s <= x[1] <= e]
+        for lid in sorted({x[0] for x in bl}):
+            xs = [x for x in bl if x[0] == lid]
+            sc = [x[3] for x in xs if x[3] is not None]
+            out.append(f"|  - {lid} | lineage | {len(xs)} done | {xs[0][2]} -> {xs[-1][2]} | | | | | | | {fmt(mean(sc))} | |")
+    if blocks:
+        out += ["", "Efficiency = metres per minute per heartbeat on easy runs (at or under LT1), last vs first "
+                    f"{EFF_WEEKS} weeks of the block; CTL from `trends.py load`'s metric. Lineage rows: first -> last instance in the block."]
+    by_type = defaultdict(list)
+    for x in ents:
+        if x["score"] is not None:
+            by_type[x["type"]].append(x["score"])
+    ranked = sorted(((statistics.mean(v), t, len(v)) for t, v in by_type.items() if len(v) >= 2), reverse=True)
+    out += ["", "Execution score by session type (all logged sessions with a score)", "| Type | Sessions | Mean score |", "|---|---|---|"]
+    out += [f"| {hb.CATEGORY_WORDS[t]} | {n} | {m_:.1f} |" for m_, t, n in ranked] or ["| no data | | |"]
+    parts = []
+    if not blocks:
+        parts.append("not enough history: no block started yet")
+    else:
+        key = "deff" if any(r["deff"] is not None for r in results) else "dctl"
+        have = [r for r in results if r[key] is not None]
+        if have:
+            best = max(have, key=lambda r: r[key])
+            parts.append(f"fitness rose most in {best['name']} ({best['phase'] or 'phase not set'}, {best['hours']:.1f} h/wk"
+                         + (f", mod+ {best['mod']:.0f}%" if best["mod"] is not None else "") + "): "
+                         + (f"easy-run efficiency {best['deff']:+.1f}%" if key == "deff" else f"CTL {best['dctl']:+.0f}"))
+        else:
+            parts.append(f"{len(blocks)} closed block(s) but no efficiency or load data to compare")
+    if len(ranked) >= 2:
+        parts.append(f"best execution on {hb.CATEGORY_WORDS[ranked[0][1]]} ({ranked[0][0]:.1f}, n={ranked[0][2]}), "
+                     f"weakest on {hb.CATEGORY_WORDS[ranked[-1][1]]} ({ranked[-1][0]:.1f}, n={ranked[-1][2]})")
+    elif not ranked:
+        parts.append("no execution scores yet")
+    out += ["", "Verdict: " + "; ".join(parts)]
     return "\n".join(out)
 
 
@@ -996,6 +1350,9 @@ def main(argv=None):
     sub.add_parser("overreach", parents=[common], help="multi-week HRV / RHR / mood / performance signals")
     p = sub.add_parser("baseline", parents=[common], help="60-day HRV and RHR baselines and SWC band")
     p.add_argument("--json", action="store_true", help="print the Ledger readiness.baselines object")
+    p = sub.add_parser("compliance", parents=[common], help="planned vs done by session type and weekday, athlete overrides")
+    p.add_argument("--weeks", type=int, default=8, help="planned weeks to read (default 8)")
+    sub.add_parser("response", parents=[common], help="per block: distribution, load, efficiency, lineages; execution by type")
     a = ap.parse_args(argv)
     for flag in ("as_of",):
         v = getattr(a, flag)
@@ -1014,7 +1371,8 @@ def main(argv=None):
     try:
         ctx = Ctx(a)
         cmd = {"weekly": cmd_weekly, "distribution": cmd_distribution, "load": cmd_load,
-               "overreach": cmd_overreach, "baseline": cmd_baseline}[a.cmd]
+               "overreach": cmd_overreach, "baseline": cmd_baseline,
+               "compliance": cmd_compliance, "response": cmd_response}[a.cmd]
         print(cmd(ctx, a))
     except DataError as e:
         msg = str(e)

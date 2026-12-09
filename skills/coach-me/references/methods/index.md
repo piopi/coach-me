@@ -5,11 +5,15 @@ Read when: choosing or switching a method: onboarding asks about method, the ath
 ## The pick
 
 1. **The athlete names a method** ("I follow Pfitz", "80/20", "Norwegian singles"): adopt it. Open its file, map its zone names onto the canonical zones (each file has the mapping), and tell the athlete in two plain lines what the method is and what their week will look like. Keep the coach's guardrails on top (hard rules, readiness, fallback tiers, single-run spike guard in `../planning.md`).
-2. **No method named, or "whatever works"**: use the default, `default-pyramidal.md`, adapted to their hours. Explain it in two plain lines, e.g. "Most of your running is easy and chatty, so you can do a lot of it. Twice a week we work hard, and every week has one long run you fuel like a race."
+2. **No method named, or "whatever works"**: the fingerprint's closest method when it is a solid or rough match (Choosing from the fingerprint, below), else the default, `default-pyramidal.md`, adapted to their hours. Explain it in two plain lines, e.g. "Most of your running is easy and chatty, so you can do a lot of it. Twice a week we work hard, and every week has one long run you fuel like a race."
 3. **The athlete half-names one** ("something like Hansons but fewer days"): adopt the named core, blend the rest from the default, and write the blend down in the block file so the next session runs the same plan.
 4. **Switching method** happens at a block review, never mid-block. Exception: injury, illness, or a life change that breaks the structure; then write the reason as a decision.
 
 Write the chosen method (and any blend) to the store the moment it is decided (`../storage/index.md`).
+
+## Choosing from the fingerprint
+
+The training fingerprint (`../onboarding.md` step 3: `history_baseline.py --fingerprint`) names the method closest to how they already train, with a confidence word. A named method still wins (pick 1), with its gap from the fingerprint stated; with no method named, a solid or rough fingerprint match that suits their goal beats the default. The first block starts near their habits and changes one or two things (`../onboarding.md` step 6 holds the rules).
 
 ## Named plans (a book schedule such as "18/55")
 

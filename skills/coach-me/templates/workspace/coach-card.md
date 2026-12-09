@@ -27,3 +27,7 @@ Who this athlete is and where their coaching folder lives, in under 60 lines. Pa
 ## Personal rules
 
 Rules this athlete asked for, each with the date they asked. They sit on top of the skill and win over its defaults, never over its hard rules.
+
+## What works for me
+
+What this athlete's own data says works, from `trends.py compliance` and `trends.py response` at block reviews and monthly checkpoints. One short bullet each, ending with its evidence date, e.g. "- Misses Wednesday sessions: keep Wednesday easy (compliance, 2027-03-01)". The coach plans with these.

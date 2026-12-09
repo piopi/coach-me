@@ -31,8 +31,9 @@ set          writes known coach.json keys (dotted), all or nothing; prints old -
              setup facts; setting connector.primary, storage.location, storage.sheet, athlete.units,
              athlete.timezone or method.name also rewrites that line of coach-card.md's Setup section.
 card-sync    makes coach-card.md agree with coach.json: creates it from the template when missing (Bio,
-             Preferences and Personal rules left for the coach to fill), then rewrites its Setup lines
-             from coach.json. Prints each line it changed.
+             Preferences, Personal rules and What works for me left for the coach to fill), adds any
+             template section an older card lacks, then rewrites its Setup lines from coach.json. Prints
+             each section added and each line it changed.
 fold         moves the readiness and decision rows a chat session wrote into daily log files (sections
              "## Readiness" and "## Decisions" in data/training-log/YYYY/MM/YYYY-MM-DD.md) into
              data/readiness-log.md (by date) and data/decisions-log.md (by ID), then removes those sections.
@@ -233,8 +234,12 @@ def cmd_card_sync(ws):
         text = text.replace("{{athlete_name}}", name)
         text = re.sub(r"\{\{\w+\}\}", "", text)
         print(f"created {card.relative_to(ws.root)} from the template; fill Bio, Preferences and Personal rules")
+    text_in = text
+    text, added = wsl.add_missing_card_sections(text, (TEMPLATES / "workspace" / "coach-card.md").read_text())
+    for title in added:
+        print(f"added section: {title}")
     new, changes = wsl.sync_card_setup(text, cfg)
-    if new != text or not card.exists():
+    if new != text_in or not card.exists():
         card.write_text(new)
     for label, old, value in changes:
         print(f"Setup {label}: {old or '(empty)'} -> {value}")

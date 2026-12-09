@@ -1976,7 +1976,7 @@
         "null"
       ],
       "additionalProperties": false,
-      "description": "The coach card (coach-card.md: Bio, Preferences, Setup, Personal rules), verbatim. Optional: Ledgers before 1.2 have none",
+      "description": "The coach card (coach-card.md: Bio, Preferences, Setup, Personal rules, What works for me), verbatim. Optional: Ledgers before 1.2 have none",
       "properties": {
         "_updated_at": {
           "type": [

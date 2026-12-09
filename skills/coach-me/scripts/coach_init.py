@@ -7,7 +7,7 @@ whatever is known so far; every detail is optional and can be filled in the file
         --connector strava --method default-pyramidal --modules road,strength --last-step 2
 
 Writes coach.json (with an onboarding block {status, last_step, updated_at}), coach-card.md (the
-athlete's portable card: Bio, Preferences, Setup, Personal rules; Setup mirrors coach.json), AGENTS.md
+athlete's portable card: Bio, Preferences, Setup, Personal rules, What works for me; Setup mirrors coach.json), AGENTS.md
 and the data/ tree (athlete/, plans/ with season.md and season.json, races/, training-log/, readiness, decisions
 and progress logs). Refuses to
 touch a folder that already has coach.json or data/: an existing workspace is never overwritten.

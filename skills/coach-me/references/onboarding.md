@@ -80,7 +80,7 @@ Done when a test pull returned a real activity, or the athlete chose feel-only m
 
 Pull the last 12 months, or all the connector allows (some keep only about 30 days; a bulk export zip fills the rest: `connectors/files.md`). Then compute the baseline.
 
-**Compute it with the script** where python runs: write the pulled history as normalized rows (JSON lines or CSV: `date`, `sport`, `duration_s`, and where known `distance_m`, `elevation_m`, `avg_hr`, `max_hr`, `source`, `id`, `race`), then `python3 -I <skill>/scripts/history_baseline.py <file> --json` (add `--max-hr` and `--rest-hr`, and `--lt1-hr` when known) prints the volume, longest-session, consistency, best-effort, intensity-mix and data-gap rows below. Zone anchors and the readiness baseline come from `paces.py` and `trends.py`, as the table says.
+**Compute it with the script** where python runs: write the pulled history as normalized rows (JSON lines or CSV: `date`, `sport`, `duration_s`, and where known `distance_m`, `elevation_m`, `avg_hr`, `max_hr`, `source`, `id`, `race`, the activity's `name`, and its `laps` in JSON lines), then `python3 -I <skill>/scripts/history_baseline.py <file> --json` (add `--max-hr` and `--rest-hr`, and `--lt1-hr` and `--lthr` when known) prints the volume, longest-session, consistency, best-effort, intensity-mix and data-gap rows below, plus the training fingerprint. Zone anchors and the readiness baseline come from `paces.py` and `trends.py`, as the table says.
 
 **Where the history goes.** Synced history is input for the baseline, not a year of daily logs. Workspace: write it once as normalized rows in `data/history/` (one JSON object per activity per line: date, sport, distance, moving time, avg HR, source id), then set the marker with `python3 -I <skill>/scripts/workspace_tool.py set history.synced_through=YYYY-MM-DD`; session start pulls only activities newer than the marker, and daily logs start from onboarding day. Chat mode: keep only the computed facts below; the raw history stays with the connector. Compute with python where it runs; without code execution, work it out from the pulled summaries step by step and leave out any number you couldn't compute. Every number here goes into the store, so each must pass hard rule 3.
 
@@ -94,6 +94,7 @@ Pull the last 12 months, or all the connector allows (some keep only about 30 da
 | Intensity mix | Share of time moderate or harder, where HR data exists | Method choice |
 | Readiness baseline | HRV mean and SD and resting-HR mean over the last 60 nights the connector has (`readiness.md`, The baseline); workspace: `python3 -I <skill>/scripts/trends.py baseline --readiness FILE --json` on the pulled nights. Under 14 nights: none yet | Readiness calls from day 1; `readiness.baselines` |
 | Gaps in the data | No HR, no races, treadmill only, missing sports, a short window | What to ask; first tests |
+| Training fingerprint | How they train now: sessions per week by sport and by type (easy, long, threshold/tempo, VO2/intervals, hills, race/test, strength, cross), usual weekdays, long-session day and length, time below / around / above threshold, and the closest method with a confidence word (solid / rough / guess) and its reasons; `history_baseline.py --fingerprint`, or by hand from names, laps and durations | Method (step 6), first block, where key sessions go |
 
 Build the zone table now. Each boundary is either derived from their data or marked as a template value; run the pace sanity check (`paces.py sanity`) before any pace is written. No qualifying race or test: zones run on HR from HRmax and resting HR only, with paces left out until the first test (step 9 schedules it).
 
@@ -103,7 +104,13 @@ Tell the athlete what the data says in at most five lines, plain words first, pr
 
 (Every number in that example is a placeholder; yours come from the computation.)
 
-Done when every row of the table is computed or marked "no data", the zone table passed the sanity check, and the athlete has the five-line summary.
+Then show the fingerprint in plain words, three or four lines headed "Here's how you train now", with no method names unless they used one (the numbers are placeholders again):
+
+> Here's how you train now: about 5 runs a week, Tuesday, Thursday and the weekend. Your long run is Sunday, around 1:40. Most of your running is easy, with one tempo and one interval session most weeks. That pattern is closest to 80/20, and I'm fairly sure of it.
+
+The confidence word sets how firmly you say it: solid → "that's an 80/20 week", rough → "closest to 80/20", guess → "too little data to say yet". Hold the method call for step 6.
+
+Done when every row of the table is computed or marked "no data", the zone table passed the sanity check, and the athlete has the five-line summary and the fingerprint.
 
 ## Step 4. History interview
 
@@ -161,10 +168,13 @@ Done when every race this season is on the calendar with sport, date and priorit
 Ask one question, inside round 5 (below): "Do you follow a training approach already?" Options: "Yes, I follow one (name it)" · "Not sure, you pick" · "What's a method?".
 
 - **"What's a method?"**: answer in one line, then treat it as "you pick": "A method is a recipe for how hard and how often you train; you don't need one, I'll pick one that fits and explain it."
-- **Named** (Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, Lydiard, Maffetone, or a coach's plan): adopt it per `methods/index.md`.
-- **Unsure, or "you pick"**: this call is yours. Pick per `methods/index.md` from their goal, history and hours (the default is volume-first pyramidal) and explain it in two plain lines, without offering alternatives.
+Combine their answer with the step 3 fingerprint:
 
-Write `method` {name, chosen_by, why, adopted_on} and log the choice in the decisions log. Done when the method is written with its why and the athlete has heard the two lines.
+- **Named** (Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, Lydiard, Maffetone, or a coach's plan): adopt it per `methods/index.md`. Then name the gap between the method and the fingerprint in one or two lines, and how the first block bridges it: "Pfitz wants 5-6 runs a week; you run 4. The first block adds a fifth easy run and keeps your Sunday long run."
+- **Unsure, or "you pick"**: this call is yours. Propose the fingerprint's closest method when its confidence is solid or rough and it suits their goal and hours (`methods/index.md`, Chooser); otherwise the default, volume-first pyramidal. Give the reason from their own data in two plain lines, without offering alternatives: "You already run mostly easy with two hard days, which is 80/20 in all but name, so we'll run 80/20 and sharpen it."
+- **The first block starts close to their current habits** (minimal change, coach convention): keep their usual days, long-session day and session count, and change one or two things per block (a session type, the intensity split, a day), each named in the block file. It fits the evidence that the method they will execute for months beats the distribution label (`methods/index.md`, What the evidence says).
+
+Write `method` {name, chosen_by, why, adopted_on} (the why names the fingerprint when it drove the choice) and log the choice in the decisions log. Done when the method is written with its why, the athlete has heard the two lines, and the first block's one or two changes are named.
 
 ## Step 7. Schedule and modules
 
@@ -196,7 +206,7 @@ Follow `storage/index.md` for the mode: the same coaching folder everywhere, onl
 
 - **Workspace mode**: the workspace already exists from the first save (below, They stop mid-way). Write the whole working copy into its files (record map: `storage/index.md`) and set `onboarding.last_step` in `coach.json`. The card's Setup says `local:<folder>`; when the folder sits in a Drive, OneDrive or Dropbox desktop-synced folder, set the store's place instead (`workspace_tool.py set storage.location=google-drive:coach-me/`) so a chat can find it.
 - **Chat mode**: detect the store tools this chat has, propose where to keep the folder in one line, and set it up per `storage/chat-stores.md` (Setting up the folder): the coach creates `coach-me/` itself (on Google Drive, Claude can edit only files it created: say so), writes the files, and **reads back** `coach-card.md`. Nothing connected: the zip where code runs, else the Ledger file (`storage/chat-stores.md`). A failed test falls to the next option in the same turn, said in one line. A Sheet log only if the athlete wants one (`storage/chat-stores.md`, Sheet log).
-- **The card, both modes**: write `coach-card.md` (`storage/index.md`, Coach card): Bio from the story round, Preferences from the loves, dreads and schedule rounds, Setup (watch connector, storage location, Sheet log, units, timezone, method), Personal rules if they stated any. Show it in one message and tell them they can paste it into this app's standing instructions (Claude Project instructions, ChatGPT custom instructions, an `AGENTS.md`) so any new chat knows them and where their folder lives. Tell them once that they can turn the chat's own memory off for coaching because the folder and card replace it.
+- **The card, both modes**: write `coach-card.md` (`storage/index.md`, Coach card): Bio from the story round, Preferences from the loves, dreads and schedule rounds, Setup (watch connector, storage location, Sheet log, units, timezone, method), Personal rules if they stated any, What works for me empty until the first block review. Show it in one message and tell them they can paste it into this app's standing instructions (Claude Project instructions, ChatGPT custom instructions, an `AGENTS.md`) so any new chat knows them and where their folder lives. Tell them once that they can turn the chat's own memory off for coaching because the folder and card replace it.
 
 Done when the store holds the working copy and a read-back confirmed it (workspace: the files exist and `coach.json` points at them), and the card's Setup is filled.
 
@@ -259,7 +269,7 @@ Coaching starts only when every line is true in the store. A line can be satisfi
 - [ ] **Connector**: primary connector with a successful test pull, or `none` (feel-only); push on or off; one writer per watch
 - [ ] **Store**: the coaching folder written where the card's Setup says (local, a connected store, or a zip), or the Ledger file handed over; a confirmed read-back
 - [ ] **Card**: `coach-card.md` with Bio, Preferences, a filled Setup, and Personal rules (or none yet); shown to the athlete
-- [ ] **Baseline**: weekly volume by sport, longest session per sport in the last 30 days, consistency, best efforts, readiness baseline, data gaps (or "no data")
+- [ ] **Baseline**: weekly volume by sport, longest session per sport in the last 30 days, consistency, best efforts, readiness baseline, data gaps, training fingerprint (or "no data")
 - [ ] **Zones**: anchor with source and date (or `feel`), table passed the pace sanity check, template values marked
 - [ ] **Health**: injuries, conditions, medication (or "none" / "not shared"), illness now, any doctor's-check flag
 - [ ] **Portrait**: story, loves, hates (short path: loves and hates may read "to learn")

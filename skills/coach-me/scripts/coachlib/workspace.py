@@ -238,7 +238,7 @@ def bullet_fields(text):
 
 
 # ---------- coach card ----------
-# coach-card.md (references/storage/index.md, Coach card): Bio, Preferences, Setup, Personal rules.
+# coach-card.md (references/storage/index.md, Coach card): Bio, Preferences, Setup, Personal rules, What works for me.
 # coach.json is the home of the setup facts; the card's Setup lines are their portable mirror, rewritten
 # by workspace_tool.py whenever one of these keys changes.
 
@@ -251,7 +251,7 @@ CARD_SETUP = [  # (card label, coach.json dotted key)
     ("Method", "method.name"),
 ]
 CARD_MAX_LINES = 60
-CARD_SECTIONS = ("Bio", "Preferences", "Setup", "Personal rules")
+CARD_SECTIONS = ("Bio", "Preferences", "Setup", "Personal rules", "What works for me")
 
 
 def config_value(cfg, dotted):
@@ -303,6 +303,17 @@ def sync_card_setup(text, cfg):
             changes.append((label, have.get(label), v))
             text = set_card_setup(text, label, v)
     return text, changes
+
+
+def add_missing_card_sections(text, template):
+    """Append each template section the card lacks (an older card gains 'What works for me'), with the
+    template's text. Returns (new text, [section titles added])."""
+    added = []
+    for title in CARD_SECTIONS:
+        if card_section(text, title) is None and card_section(template, title) is not None:
+            text = text.rstrip("\n") + f"\n\n## {title}\n" + card_section(template, title).rstrip("\n") + "\n"
+            added.append(title)
+    return text, added
 
 
 def card_report(text, cfg):

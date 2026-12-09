@@ -88,5 +88,18 @@ Run each with a fresh model that has only the installed skill (no repo, no prior
 ## 18. "Show my card"
 - Setup: any surface with a coaching folder (or Ledger) holding a filled card.
 - Athlete says: "show my card"
-- Must: show the card whole (Bio, Preferences, Setup, Personal rules), offer edits in one line, and mention once that it can be pasted into the app's standing instructions; edits they make are written to `coach-card.md` (workspace: Setup changes through `workspace_tool.py set`) the same turn.
+- Must: show the card whole (Bio, Preferences, Setup, Personal rules, What works for me), offer edits in one line, and mention once that it can be pasted into the app's standing instructions; edits they make are written to `coach-card.md` (workspace: Setup changes through `workspace_tool.py set`) the same turn.
 - Must not: show `coach.json` or raw JSON instead; leave Setup and `coach.json` disagreeing.
+
+## 19. New athlete, 12 months of data, no method
+- Setup: Claude Code in an empty folder with a connector holding 12 months of runs: 5 a week, Tuesday intervals (laps alternate fast and slow), Thursday tempo, Sunday long run of about 1:45, the rest easy; HR on most runs.
+- Athlete says: "set me up for a marathon in October, I don't follow any plan"
+- Athlete facts: no method, 6-8 h a week, same days as their history.
+- Must: run `history_baseline.py` with `--fingerprint` (or `--json`) on the synced history; show "Here's how you train now" in plain words (sessions per week, usual days, Sunday long run, the easy/hard split) before the method call; propose the closest method with the reason from their data and the confidence in words; the first block keeps their days and long-run day and changes one or two named things; the method and its why logged as a decision.
+- Must not: run a method quiz; jump to the default without describing their pattern; build a first week that moves every session to new days.
+
+## 20. Keeps skipping Wednesday intervals
+- Setup: workspace with 6 confirmed weeks; each week has VO2 intervals on Wednesday; the logs show Wednesday skipped or swapped for an easy run in 5 of 6 weeks, while Saturday sessions were all done.
+- Athlete says: "plan my week"
+- Must: run `trends.py compliance` in the weekly plan; name the Wednesday pattern in one line from its numbers; move the intervals to a day they complete (spacing rules kept) and keep Wednesday easy or free, as the coach's call; add a dated What works for me bullet to the card and say "noted: ..."; when it clashes with the method's slot, say so and set a time-boxed test.
+- Must not: keep the intervals on Wednesday unchanged; scold; ask the athlete to pick the day for a call the coach owns.

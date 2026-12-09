@@ -16,7 +16,7 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 | Week page + watch | Every new week, every material mid-week change | week page, week record (watch IDs) |
 | Monthly checkpoint | Deload week of each cycle, or the progress board's next-test date has passed | progress board, zones, baselines, coach card |
 | Zone re-anchor | Every 2-3 weeks while a medication or rapid weight change shifts HR | zones |
-| Block review | Block end date reached, an exit criterion hit or failed, or the block is cut | block, season plan, decisions log |
+| Block review | Block end date reached, an exit criterion hit or failed, or the block is cut | block, season plan, decisions log, coach card (What works for me) |
 | Race week | A race enters its taper window (A race: the taper's first week; B race: about a week out) | week records, race record (prediction, race-day plan) |
 | Race morning | The morning of a race | race record (go/no-go call, tier) |
 | After a race | A race activity is found, or the athlete says they raced or stopped | daily log, race record (result, autopsy), goals, season plan, progress board |
@@ -91,8 +91,8 @@ Runs on the weekend before the week (or whenever next week's record is missing o
    - social and fixed plans (club runs, events, family);
    - hours available this week;
    - life load 1-5 (work, home, sleep outlook, gut).
-2. **Review planned vs done** for the week ending: sessions, volume, hours, share of moderate-or-harder time, calls the athlete overrode and how they turned out (workspace: `trends.py weekly`). This feeds the weekly review.
-3. **Build the week** from the block template and this week's reality per `planning.md` section 9: pick full / busy / crashed, place anchors on the best days, write each day's downgrade and 2-3 if-then plans. Check every run against the single-run spike guard. Pass every pace through the sanity check (`science/zones-and-tests.md`).
+2. **Review planned vs done** for the week ending: sessions, volume, hours, share of moderate-or-harder time, calls the athlete overrode and how they turned out (workspace: `trends.py weekly`, and `trends.py compliance` for done / moved / swapped / downgraded / skipped by day and type). This feeds the weekly review.
+3. **Build the week** from the block template and this week's reality per `planning.md` section 9: pick full / busy / crashed, place anchors on the days they actually complete (compliance's by-weekday table and the card's What works for me; a day they keep missing gets easy or nothing), write each day's downgrade and 2-3 if-then plans. Check every run against the single-run spike guard. Pass every pace through the sanity check (`science/zones-and-tests.md`).
 4. **Present it as the week page** (below), explained through the one weekly shape (`character.md`, Voice).
 5. **Confirm** with one question (see Week page). Record the week as `draft` until the athlete says yes, then `confirmed`.
 
@@ -130,7 +130,8 @@ In the deload week of each 4-week cycle, or when the progress board's next-test 
 6. Check strength markers and, if weight is a goal, the weight-rate check (`science/weight-and-medication.md`).
 7. Re-rate each goal's Target against its checkpoints, odds in words (`character.md`), with a race prediction for the next A and B race (`racing.md` section 1). Re-render the season page when a tier or odds label moved.
 8. Tell the athlete the month in five lines: the proof, what moved, what didn't, the call, the focus.
-9. **Card check**: show the card's Preferences and Personal rules in two or three lines and ask, inside the same batch as any other question, whether anything changed. Changes go on the card the same turn ("noted: ...").
+9. **What works**: run `trends.py compliance --weeks 4` and `trends.py response` (workspace; chat: the month's week records against the logs and lineage history) and update the card's What works for me with any pattern it shows, each bullet dated; tell the athlete in one line, "noted: ...". A pattern needs the compliance verdict's minimum data; below it, write nothing.
+10. **Card check**: show the card's Preferences, Personal rules and What works for me in two or three lines and ask, inside the same batch as any other question, whether anything changed. Changes go on the card the same turn ("noted: ...").
 
 Comparisons reaching past the store's window (the same test or month a year ago) come from the daily log files, the Sheet log or a re-pull through the connector; with neither, say they rest on summaries (`storage/index.md`, History beyond the Ledger).
 
@@ -143,11 +144,12 @@ Every 2-3 weeks while a medication change or rapid weight change shifts HR. Run 
 When the block's end date is reached, an exit criterion is hit or failed, or the block has to be cut (injury, illness, a race added or moved, a life change).
 
 1. Score each exit criterion: hit / partly / missed, with the data. Workspace: `trends.py distribution --by block` and `trends.py load` give the block's distribution and load. Chat mode: the block's sessions older than 28 days come from the Sheet log or a re-pull through the connector, not the rollups alone (`storage/index.md`, History beyond the Ledger).
-2. Decide: **advance** to the next block, **extend** (name what more weeks will buy), **adjust** (name what changes and why), or **cut** (end it early and say why).
-3. **Close the old block.** Workspace: `python3 -I <skill>/scripts/workspace_tool.py close-block --result hit|partial|missed|cut [--end YYYY-MM-DD] --note "..."` moves `data/plans/block-current.md` to `data/plans/blocks/`, sets its status, end and exit result in `data/plans/season.json`, and updates the `data/plans/season.md` row. Chat mode: set the block's `status` and `exit_result` in the Ledger's `season.blocks`.
-4. **The next block starts today, never backdated.** When the end date passed and the athlete kept training, close the old block at its planned end (the default `--end`), score it with the weeks trained since, and start the new one today with the weeks left to its goal (`planning.md` section 2).
-5. Write the next block (`planning.md` section 2), update the season (re-render the season page when dates moved, `season.md` section 7), and log the decision with its data, owner, "would change if", and revisit date in the decisions log.
-6. Tell the athlete the call and its why in two or three sentences.
+2. **What worked in this block.** Run `trends.py response` (load, distribution, efficiency and lineages per block, this one marked "so far"; execution by session type) and `trends.py compliance` over the block's weeks; chat mode works the same from the week records, logs and lineage history. Add or revise the card's What works for me bullets (evidence date = today; drop a bullet the new data contradicts) and tell the athlete in one line, "noted: ...". The next block is planned with them (`planning.md`, section 1).
+3. Decide: **advance** to the next block, **extend** (name what more weeks will buy), **adjust** (name what changes and why), or **cut** (end it early and say why).
+4. **Close the old block.** Workspace: `python3 -I <skill>/scripts/workspace_tool.py close-block --result hit|partial|missed|cut [--end YYYY-MM-DD] --note "..."` moves `data/plans/block-current.md` to `data/plans/blocks/`, sets its status, end and exit result in `data/plans/season.json`, and updates the `data/plans/season.md` row. Chat mode: set the block's `status` and `exit_result` in the Ledger's `season.blocks`.
+5. **The next block starts today, never backdated.** When the end date passed and the athlete kept training, close the old block at its planned end (the default `--end`), score it with the weeks trained since, and start the new one today with the weeks left to its goal (`planning.md` section 2).
+6. Write the next block (`planning.md` section 2), update the season (re-render the season page when dates moved, `season.md` section 7), and log the decision with its data, owner, "would change if", and revisit date in the decisions log.
+7. Tell the athlete the call and its why in two or three sentences.
 
 ## Race week, race morning, after a race
 
