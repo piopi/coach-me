@@ -37,13 +37,39 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 Never make the athlete ask "how was my session?" or "did you log my run?".
 
 1. **Pull** detail, laps, HR and pace over time, elevation, and the activity's notes. Trail and hilly runs: compute grade-adjusted pace (the GAP script where python runs; otherwise judge by effort and climb). Treadmill watch pace is often wrong; the real pace is in the notes.
-2. **Write the daily log now, from the data**, before any debrief. Skip if an entry with the same activity ID exists. Its format and checks live with the store (workspace: `storage/workspace.md`, Daily log; chat: `activities.recent[]` in `storage/ledger.md`). Its **Coach Analysis** holds: what the session really was; quality score 1-10 against the plan; pace:HR assessment (drift, heat, illness, medication shift); the stimulus it built and how that serves the goal; one key observation.
+2. **Write the daily log now, from the data**, before any debrief. Skip if an entry with the same activity ID exists. Its format and checks live with the store (workspace: `storage/workspace.md`, Daily log; chat: `activities.recent[]` in `storage/ledger.md`). Its **Coach Analysis** holds: what the session really was; quality score 1-10 for execution (Execution score, below); pace:HR assessment (drift, heat, illness, medication shift); the stimulus it built and how that serves the goal; one key observation.
 
    When HR looks off for the pace or effort, walk `science/hr-confounders.md`, size each contributor, and treat residuals under about 5 bpm as noise.
 3. **Tell the athlete: verdict + coach talk, 3-5 lines.** What it really was, whether it hit, one number of proof (vs its lineage or last instance), what it changes next. Not a data dump; no questions first.
 4. **Then ask** only what the data can't show (the Activity debrief, below), batched. Fold the answers into the log and adjust the score if they change it.
 5. **Key sessions** (an anchor, a race, a test): add the post-session debrief: verdict vs targets and vs the last instance of the same lineage, surges or blocks hidden between laps, and the push/hold/regress call for next time (`planning.md`). Record the instance in the lineage history in the block.
 6. **Self-prescribed or swapped sessions:** grade and fold in per `planning.md` section 10, and update the week record in the same turn.
+
+### Execution score
+
+The score rates **execution against the session's intent**, not effort and not fitness. Score from the data first, then adjust once the debrief is in. Write the score with its reason in one line ("7: all reps in band, last rep 4 bpm over the ceiling").
+
+Check four things, in order:
+
+1. **Intent:** was it the session it was meant to be? An easy run pushed into moderate effort, or a threshold session turned into a race, misses the intent however fast it was.
+2. **Targets:** share of the main set inside the pace / HR / power / RPE band.
+3. **Structure:** reps, durations and recoveries completed as written.
+4. **Control:** even splits or a planned negative split, HR drift within the session's normal, no surges between laps.
+
+| Score | Means |
+|---|---|
+| 9-10 | Intent kept; essentially every rep or segment in band; controlled; the last rep was as good as the first |
+| 7-8 | Intent kept; most of the main set in band; a small miss (one rep out, late drift) |
+| 5-6 | Intent partly kept: several reps out of band, or the structure was cut without a reason |
+| 3-4 | Intent missed: the easy day went moderate-or-harder, or the session became a different one |
+| 1-2 | Abandoned with no fallback, or run against a stop rule (illness, pain) |
+
+- **A fallback tier chosen for a good reason is good execution.** An AMBER day run at tier B as prescribed scores on tier B's targets, not tier A's.
+- **Easy and recovery sessions** score on staying easy: inside the easy ceiling (HR or talk test) scores 8+, however slow the pace.
+- **Long runs** score on pacing, fuelling as planned and the finish: a fade from fuelling or pacing errors costs points; heat or terrain costs nothing when effort held.
+- **Races** score execution of the race plan (pacing, bail rules, fuelling), separate from the result.
+- **No plan** (self-prescribed, social run): score against what the athlete says it was meant to be, or log "unscored".
+- A low score is information, not blame: say what caused it and what changes next time.
 
 ### Activity debrief
 
