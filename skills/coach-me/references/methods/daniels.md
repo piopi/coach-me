@@ -26,11 +26,13 @@ Pyramidal in practice: mostly E, with limited T, I and R volume. Daniels caps ea
 
 ## Signature sessions
 
-- **Cruise intervals:** e.g. several 1-mile/1.6 km reps at T with about 1 min rest.
-- **Continuous T tempo:** about 20 min at T.
-- **I session:** e.g. 5x1000 m at I with jog recoveries about equal to the rep.
-- **R session:** e.g. 200-400 m reps at R with full recovery.
-- **M run:** a long run segment at M in the marathon phase.
+From the workout library (`../workouts/run.md`), at the athlete's VDOT paces:
+- Cruise intervals at T: `run-cruise-intervals`.
+- Continuous T tempo, about 20 min: `run-tempo-continuous`.
+- I session: `run-vo2-intervals`.
+- R session: `run-r-reps`.
+- M run in the marathon phase: `run-long-mp-continuous` or `run-mp-tempo`.
+- Strides after E runs: `run-strides`.
 
 ## Progression
 

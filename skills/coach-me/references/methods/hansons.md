@@ -27,10 +27,11 @@ Pyramidal with a large goal-pace share. Easy running is genuinely easy; a big we
 
 ## Signature sessions
 
-- **Speed (early block):** repeats of 400 m to 1200 m at about 5K-10K pace.
-- **Strength (later block):** 6x1 mile, 4x1.5 mile, 3x2 mile or 2x3 mile at MP minus 10 s/mile, about 6 miles (10 km) of work, with recoveries well under the rep length.
-- **Tempo:** continuous run at goal MP, lengthening over the block from 5-6 miles to 10 miles (about 16 km).
-- **Long run:** up to about 26 km at easy-to-moderate effort on pre-fatigued legs.
+From the workout library (`../workouts/run.md`):
+- Speed (early block), repeats of 400 m to 1200 m at about 5K-10K pace: `run-vo2-intervals`.
+- Strength (later block), about 10 km of work at MP minus 10 s/mile: `run-hansons-strength`.
+- Tempo at goal MP, lengthening from 5-6 to 10 miles: `run-mp-tempo`.
+- Long run up to about 26 km at easy-to-moderate effort on pre-fatigued legs: `run-long-easy`, capped at the Hansons length.
 
 ## Progression
 

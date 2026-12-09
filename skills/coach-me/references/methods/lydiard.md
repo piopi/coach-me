@@ -28,10 +28,11 @@ Across a season the distribution is pyramidal; inside a phase it can be very lop
 
 ## Signature sessions
 
-- Long aerobic run.
-- Steady medium-long run at a strong aerobic effort.
-- Hill circuits: bounding, springing and running up, easy running down.
-- Time trials over race-related distances in the sharpening phase.
+From the workout library (`../workouts/run.md`):
+- Long aerobic run: `run-long-easy`.
+- Steady medium-long run at a strong aerobic effort: `run-medium-long`, at the strong end of Z2 into Z3.
+- Hill circuits (bounding, springing and running up, easy running down): `run-hills-long`; hill sprints as a year-round touch: `run-hill-sprints`.
+- Time trials over race-related distances in the sharpening phase: `run-time-trial`.
 
 ## Progression
 

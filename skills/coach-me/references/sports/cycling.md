@@ -18,18 +18,9 @@ Bike intensity is set from FTP (functional threshold power); without a power met
 
 **Choose intensity from context, not habit.** Pick FTP / sweet spot / tempo / easy / skip each week from the running load and what the next key session needs. FTP work every week by default is the wrong reflex.
 
-## Session library
+## Sessions
 
-| Session | Structure | Intensity | When | Builds |
-|---|---|---|---|---|
-| Sweet spot | 3 x 15 min, 5 min easy spin | Sweet spot zone | Base and build; year-round staple | Aerobic power, FTP foundation |
-| Sweet spot progression | 2 x 20 → 2 x 25 → 2 x 30 → 1 x 45 min (from 3 x 15) over ~6-8 weeks | Upper half of the sweet spot zone | Base through build | Time at near-threshold |
-| Over-unders | 3 x 12 min of (2 min at 95% / 2 min at 105% FTP) x 3, 5 min easy between | 95/105% FTP | Build, after a sweet-spot base | Threshold buffering, surges |
-| FTP intervals | 3 x 10 → 3 x 12 → 2 x 15 → 2 x 20 min, 5 min easy | 98-102% FTP | Build and peak | FTP |
-| VO2 intervals | 5 x 5 min at 110-120% FTP, 5 min easy; or 4 x 8 min at 106-110% with 4 min easy | Very hard; can't talk by minute 3-4 | Build; 1x/week max, not in the same week as run VO2 work | VO2max |
-| Endurance + tempo | 2.5-3.5 h: 60 min endurance, 3 x 20 min tempo with 5 min easy, endurance to finish; practise fueling | Endurance + tempo | Weekly long ride in a bike/tri build | Endurance, fueling |
-| Sprints | 8 x 30 s all-out from a rolling start, ~4:30 easy between | Max | Base, early build; can pair with an endurance ride | Peak power |
-| Easy / recovery ride | 30-90 min conversational | Endurance or below | Any block | Volume, recovery |
+Rides come from the workout library, `../workouts/multisport.md` (Bike): `bike-endurance` (easy, recovery and long rides), `bike-sweet-spot`, `bike-threshold`, `bike-over-unders`, `bike-vo2` (long reps or 30/15 short-shorts; at most once a week, never in the same week as run VO2 work), `bike-long-tempo`, `bike-sprints`, `bike-cadence`.
 
 ## Testing
 

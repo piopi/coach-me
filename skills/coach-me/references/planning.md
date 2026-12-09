@@ -63,6 +63,8 @@ Rules:
 
 ## 4. Sessions
 
+Sessions come from `workouts/index.md`: invent a session only when the library has none, and say so to the athlete. A library id names the session's anchor lineage.
+
 Every prescription includes:
 - warm-up;
 - main set with targets: quality, sub-threshold and long runs get zone-referenced HR and pace from the athlete's zones (`science/zones-and-tests.md`); easy, recovery and social runs get RPE 3-4 and the talk test only, with HR read afterwards as analysis;
@@ -161,7 +163,7 @@ General:
 3. Log the tier executed. If an anchor keeps landing at tier C, the prescription is wrong; fix it.
 4. Stopping for pain or illness is always right; no tier, log it.
 
-Sessions without a table here (easy long runs, strength, swims, rides) get their tiers in the workout bank, on the same pattern: A as prescribed, each letter down a smaller dose of the same stimulus, the last tier the easiest version that still counts. Examples in readiness calls and chat use these letters with these meanings.
+Sessions without a table here (easy long runs, swims, rides, trail sessions) carry their tiers in their library entry (`workouts/index.md`), strength in `sports/strength.md`, all copied into the athlete's workout bank, on the same pattern: A as prescribed, each letter down a smaller dose of the same stimulus, the last tier the easiest version that still counts. Examples in readiness calls and chat use these letters with these meanings.
 
 ## 9. Life-fit planning
 

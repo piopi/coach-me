@@ -2,7 +2,7 @@
 
 Read when: the triathlon module is on and you are planning a tri block, bricks, race-day pacing or fueling for sprint to Ironman.
 
-Swim and bike session detail lives in `swimming.md` and `cycling.md`; run sessions in `road-running.md`.
+Swim and bike placement and dose live in `swimming.md` and `cycling.md`; every session, bricks included, comes from `../workouts/`.
 
 ## What decides the result
 
@@ -44,13 +44,7 @@ Typical weekly hours by distance (planning ranges, not prescriptions; build from
 
 ## Bricks
 
-| Brick | Structure | When |
-|---|---|---|
-| Short transition brick | 45 min bike (easy → 20 min sweet spot → build to threshold), immediate 15-20 min run: first 5 min find the legs, then build to MP | Weekly in a tri build; cheap transition adaptation |
-| Cadence brick | 50 min bike with 6 x 3 min at 100+ rpm at endurance power; 15 min easy run with strides | Early tri build; protects running legs |
-| Olympic race-pace brick | 60 min bike with 2 x 12 min at race power; 20 min run, first half at race pace | 8-4 weeks before an Olympic tri |
-| 70.3 race-pace brick | 2.5-3 h bike with 90-120 min at race power and race fueling; 45-60 min run, most at race pace | 3-4 times in a 70.3 build, peak 4-5 weeks out |
-| Race-week opener | 30 min easy bike with 3 x 1 min at race power; full T2 practice; 15 min easy run with short strides | 1-2 days before the race |
+Bricks come from the workout library, `../workouts/multisport.md` (Triathlon bricks): `tri-brick-short` (weekly transition brick; cadence variant early in the build), `tri-brick-race-pace` (Olympic and 70.3 versions), `tri-race-week-opener`.
 
 - Race-pace bricks are the key sessions of a tri-specific block.
 - Practise T2 every brick.

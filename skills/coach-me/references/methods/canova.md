@@ -27,10 +27,12 @@ Running Writings applies the percentage to pace (pace at X% = MP × (2 − X/100
 
 ## Signature sessions
 
-- **Alternating MP long run:** e.g. 5 x (4 km at 100%, 1 km at 90%). Recoveries are floats, not jogs: the body never fully stops, as in a race.
-- **Continuous block:** a long continuous stretch of a long run at or near MP, late in the build once the alternating formats are solid.
-- **Progressive long run:** segments that step from just slower than MP to just faster.
-- **Special sessions at about 110%:** reps around threshold to make MP feel relatively easier.
+From the workout library (`../workouts/run.md`); recoveries are floats, not jogs, so the body never fully stops, as in a race:
+- Alternating MP long run, e.g. 5 x (4 km at 100%, 1 km at 90%): `run-long-mp-alternating`.
+- Continuous block late in the build, once the alternating formats are solid: `run-long-mp-continuous`.
+- Progressive long run, just slower than MP to just faster: `run-long-progressive`.
+- Special sessions at about 110% (reps around threshold that make MP feel relatively easier): `run-cruise-intervals` keyed to 110% of goal MP.
+- Specific reps for the half: `run-race-pace`.
 
 ## Progression
 

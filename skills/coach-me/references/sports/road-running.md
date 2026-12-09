@@ -4,24 +4,19 @@ Read when: the road-running module is on and you are prescribing a road session,
 
 All paces here are zone- or race-pace-relative. Convert to the athlete's current numbers from the store (`../storage/index.md`) and the zone table (`../science/zones-and-tests.md`) at prescription time. Fallback tiers for every hard session live in `../planning.md`.
 
-## Session library
+## Sessions
 
-Every session: warm-up (easy running + 4-6 x 100 m strides before fast work), main set, cool-down, RPE, what success means today, fallback tiers.
+Road sessions come from the workout library, `../workouts/run.md`; each entry holds its structure, zone targets, ladder, fallback tiers and steps. By job:
 
-| Type | Example structure | Zone / pace | When | Builds |
-|---|---|---|---|---|
-| VO2 intervals | 5 x 1000 m, ~1:1 jog; progress to 4 x 1200 m | Z5, I-pace (Daniels) | Base/build for 5k-10k, 6-12 weeks out | VO2max |
-| 5k race-pace sharpening | 6 x 800 m, 200 m jog | 5k goal pace | Last 3-4 weeks before a 5k | Race-pace patterning |
-| R-pace 400s | 12-16 x 400 m, 400 m jog (or 200 m jog for 20 x 400) | R-pace, fast but controlled | Any phase; speed is cheap to keep | Economy, turnover |
-| Cruise intervals | 4 x 2 km, 90 s jog; then 3 x 3 km | Z4a-Z4b, T-pace | Base and build, year-round threshold | Lactate threshold |
-| Continuous tempo | 20-40 min steady | Z4a | Build/peak, once reps are comfortable | Sustained threshold |
-| Cutdown tempo | 8 km: MP+10 s → MP → HMP → T, 2 km each | Z3 → Z4b | Mid-build | Pace awareness |
-| 10k race-pace reps | 5 x 1 km, 2 min jog; 2 x 5 km at 10k effort | Z4b-Z5 | 3-6 weeks before a 10k | Race specificity |
-| Sub-threshold reps (Norwegian-style) | 8-12 x 3-4 min or 1 km; 4-6 x 6-8 min or 2 km; 3 x 10-12 min or 3 km; 60 s rest | Z4a, keyed to 15k / HM / 30k pace respectively | Base and build; a staple when fatigue must stay low | Threshold without deep fatigue |
-| Mona fartlek | 20 min: 2 x 90/90 s, 4 x 60/60, 4 x 30/30, 4 x 15/15 | ON at 5k-3k pace; OFF easy, or MP for the marathon version | Any phase; pre-race sharpener | Pace changes, lactate shuttling |
-| MP surge fartlek | 8 x (3 min just faster than MP / 2 min just slower) | Z3 throughout | Marathon build, 6-12 weeks out | MP efficiency under surges |
-| Descending ladder | 5-4-3-2-1 min ON at MP → HMP → T → 10k → 5k, equal easy OFF | Z3 → Z5 | Variety, opener | Multi-system |
-| Long fartlek | 45-60 min alternating 5 min MP / 3 min easy | Z2-Z3 | Marathon build, 8-16 weeks out | Time near MP |
+| Job | Library ids |
+|---|---|
+| VO2 and speed | `run-vo2-intervals`, `run-short-short`, `run-r-reps`, `run-hills-long` |
+| Threshold | `run-cruise-intervals`, `run-tempo-continuous`, `run-subthreshold`, `run-cutdown-tempo` |
+| Race-specific (5k, 10k, half) | `run-race-pace` |
+| Fartlek and variety | `run-mona-fartlek`, `run-fartlek-mp-surge`, `run-ladder-fartlek` |
+| Marathon pace | `run-long-mp-alternating`, `run-long-mp-continuous`, `run-long-progressive`, `run-long-mp-hotspots`, `run-mp-tempo`, `run-hansons-strength`, `run-progression` (MP finish) |
+| Endurance | `run-long-easy`, `run-long-fast-finish`, `run-medium-long`, `run-easy`, `run-recovery`, `run-strides`, `run-hill-sprints` |
+| Tests | `run-time-trial`, `run-submax-test` |
 
 Design rules:
 - **One stimulus per session.** A VO2 day is not also a speed day; keep 400s standalone or as strides.
@@ -37,13 +32,7 @@ Design rules:
 - The progression variable is how long the athlete can hold the specific band. MP recoveries are floats at ~90% of MP, not jogs.
 - Compute the map from the athlete's Target MP and recompute it whenever the Target moves. Track km at 95-105% as a progress marker.
 
-**MP formats** (total time at MP matters most; vary them):
-1. **Alternating:** 5-7 x 2 km at MP with 1 km floats. Most MP long runs.
-2. **Continuous block:** last 12-16 km of the long run at MP. Once per build, ~5-6 weeks out, as the race simulation.
-3. **Progressive negative split:** MP+10 s → MP → MP-10 s → MP-20 s in 4/4/2/2 km. Peak long run, 3-4 weeks out.
-4. **Hotspots:** 1 km at MP every 4-5 km of an easy long run. Early build or tired weeks.
-5. **Marathon fartlek:** 8-12 x (1 km MP / 1 km easy).
-6. **Midweek MP touch:** last 2-5 km of an easy run at MP. 2-3 km is a reminder; 4-5 km is a stimulus, so not the day before quality.
+**MP formats** (total time at MP matters most; vary them): alternating, continuous block, progressive negative split, hotspots (library entries above), the marathon fartlek (a step of `run-fartlek-mp-surge`) and the midweek MP touch (a step of `run-progression`).
 
 Example MP progression across a build (adapt to the athlete; record as a lineage in the block):
 
@@ -56,11 +45,7 @@ Example MP progression across a build (adapt to the athlete; record as a lineage
 | 4 | Progressive negative split | ~12 km |
 | 3 | Alternating, step-down | ~8 km |
 
-**Pfitzinger lactate-threshold work**: prescribed by time at roughly 15K-to-half-marathon pace, building toward a 35-45 min continuous tempo; cruise intervals (the same total time split into reps with short jogs) are an accepted bridge when freshness is uncertain or after illness. See `../methods/pfitzinger.md`.
-
-**Medium-long run** (Pfitzinger): 18-24 km midweek at easy/long-run effort; the main lever for moving weekly volume up. In the specific phase it can finish with a short MP segment. Coach's rule (not the book's): keep a steady medium-long 48 h clear of quality.
-
-**Long-run pacing:** the main body ~10-20% slower than MP. Hilly routes go by effort and HR; put MP segments on flat ground.
+Lactate-threshold work for marathoners (Pfitzinger): `run-tempo-continuous` and `run-cruise-intervals`. The medium-long run, the main lever for moving weekly volume up: `run-medium-long`. Long-run pacing: `run-long-easy`; on hilly routes go by effort and HR and put MP segments on flat ground.
 
 ## Durability
 

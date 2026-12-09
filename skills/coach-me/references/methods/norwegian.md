@@ -37,13 +37,7 @@ Pace gives before HR does.
 
 ## Signature sessions
 
-| Format | Time-based | Distance-based | Anchor pace |
-|---|---|---|---|
-| Short | 8-12 x 3-4 min, 60 s rest | 8-12 x 1 km, 60 s rest | 15K pace |
-| Medium | 4-6 x 6-8 min, 60 s rest | 4-6 x 2 km, 60 s rest | HM pace |
-| Long | 3 x 10-12 min, 60 s rest | 3 x 3 km, 60 s rest | 30K pace |
-
-Rest can be standing, walking or jogging; keep it short. Other common formats: 10x3 min (60 s), 6x5 min (75 s), 3x10 min (90 s).
+Sub-threshold formats (short, medium, long; time- or distance-based, each keyed to a race pace): `run-subthreshold` (`../workouts/run.md`). The optional short hard session: `run-hill-sprints` or `run-r-reps` (200s).
 
 ## Progression
 

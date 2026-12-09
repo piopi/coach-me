@@ -15,15 +15,9 @@ Read when: the swim module is on, or you are placing a swim in any week, setting
 - Every session carries a technique focus (catch, rotation, body position, stroke count per length).
 - A swim the athlete coaches or teaches still counts as the week's swim when the device under-records it; log it from the athlete's report.
 
-## Session library
+## Sessions
 
-| Session | Structure | Effort | When |
-|---|---|---|---|
-| Technique foundation (~2000 m) | Warm-up 300 m; drills 12 x 50 m (single-arm, catch-up, closed-fist), 15 s rest; 8 x 100 m moderate counting strokes, 20 s rest; 4 x 50 m pull; easy cool-down | Moderate | Weekly fixture for technique-building athletes |
-| Aerobic endurance (~2500 m) | 4 x 400 m descending easy → strong, 30 s rest; 8 x 50 m drill/swim; cool-down | RPE 5-6 rising | Build; Olympic swim-distance rehearsal |
-| CSS / threshold (~2400 m) | 4 x 200 m at CSS (RPE 7-8), 20 s; 4 x 100 m hard, 15 s; 4 x 50 m fast, 10 s; pull set | CSS and faster | The quality swim, 1-2x/month at 1 swim/week, weekly in a tri build |
-| Open-water prep (~2000 m) | 800 m continuous at race effort without wall push-offs; 4 x 100 m race-start pace; 4 x 100 m with head-up sighting every 6 strokes | Race effort | 4-6 weeks before an open-water race |
-| Time-crunched (~1500 m, 30-35 min) | 10 x 100 m moderate-hard, 15 s rest, odd lengths catch focus, even rotation; pull cool-down | Moderate-hard | When swim is 1x/week or time is short |
+Swims come from the workout library, `../workouts/multisport.md` (Swim): `swim-technique` (the weekly fixture for technique-building athletes), `swim-aerobic`, `swim-css` (the quality swim), `swim-open-water` (4-6 weeks before an open-water race), `swim-time-crunched` (one swim a week or a short slot).
 
 ## Dose
 

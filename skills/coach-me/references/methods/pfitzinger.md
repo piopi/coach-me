@@ -28,10 +28,12 @@ Pyramidal with a heavy easy base.
 
 ## Signature sessions
 
-- **LT runs:** the 4th edition prescribes LT work by time (e.g. 35-45 min at LT inside an 11-12 mile run) rather than distance. The book prefers continuous tempo for marathoners but accepts LT intervals (cruise intervals) as an alternative: split the same LT time into 2-3 reps with short jogs. Two longer reps bridge toward continuous tempo; descending reps suit days when freshness is uncertain.
-- **Medium-long run:** 18-24 km at long-run effort; in the specific phase it can carry a short MP finish.
-- **MP long run:** a long run with a marathon-pace block inside it.
-- **VO2max intervals:** reps of a few minutes at about 5K pace with jog recoveries.
+From the workout library (`../workouts/run.md`):
+- **LT runs:** `run-tempo-continuous` (the 4th edition prescribes LT by time, e.g. 35-45 min at LT inside an 11-12 mile run). The book prefers continuous tempo for marathoners but accepts LT intervals: `run-cruise-intervals`, the same LT time split into 2-3 reps with short jogs. Two longer reps bridge toward continuous tempo; descending reps suit days when freshness is uncertain.
+- **Medium-long run:** `run-medium-long`.
+- **MP long run:** `run-long-mp-continuous`.
+- **VO2max intervals** at about 5K pace: `run-vo2-intervals`.
+- **Recovery run:** `run-recovery`.
 
 ## Progression
 

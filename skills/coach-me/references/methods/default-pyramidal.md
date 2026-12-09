@@ -45,10 +45,11 @@ Multi-sport athletes: hours include swim and bike; the goal sport leads, the oth
 
 ## Signature sessions
 
-- Sub-threshold reps (Norwegian singles style, `norwegian.md`): 1-3 km or 3-12 min reps, short recoveries.
-- Short speed: 400 m to 1 km reps; progress by reps or shorter recovery, not by pace.
-- Fueled long run with late race-pace work (durability plus gut training in one session).
-- Strides and hill strides.
+From the workout library (`../workouts/run.md`):
+- Sub-threshold reps (Norwegian singles style, `norwegian.md`): `run-subthreshold`.
+- Short speed, 400 m to 1 km reps, progressed by reps or shorter recovery, not by pace: `run-r-reps`, `run-vo2-intervals`.
+- Fuelled long run with late race-pace work (durability plus gut training in one session): `run-long-fast-finish`; in a marathon build the MP long runs (`run-long-mp-alternating`).
+- Strides and hill strides: `run-strides`, `run-hill-sprints`.
 
 ## Progression
 

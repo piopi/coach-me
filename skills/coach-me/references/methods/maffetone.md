@@ -31,9 +31,10 @@ Template: easy MAF runs most days (30-45 min), rest or easy cross-training 2-3 d
 
 ## Signature sessions
 
-- **MAF easy run:** entirely below the ceiling; walk hills to stay there.
-- **MAF long run:** time on feet, not pace.
-- **MAF test (monthly, as Maffetone recommends):** warm up, then a fixed distance (e.g. several km) on a flat route at MAF HR; record pace per km. Same route, similar weather and time of day.
+From the workout library (`../workouts/run.md`):
+- MAF easy run, entirely below the ceiling, walking hills to stay there: `run-easy`.
+- MAF long run, time on feet, not pace: `run-long-easy`.
+- MAF test (monthly, as Maffetone recommends): `run-submax-test` in its MAF version: warm up, then a fixed distance (e.g. several km) on a flat route at MAF HR, recording pace per km; same route, similar weather and time of day.
 
 ## Progression
 
