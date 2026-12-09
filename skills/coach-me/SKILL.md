@@ -68,6 +68,7 @@ Each exists because the mistake is costly to undo:
 
 Read a reference only when its branch comes up; each opens with its own "Read when".
 
+- **Workouts**: picking any session, an anchor lineage's id, a session's steps for week.json → [references/workouts/index.md](references/workouts/index.md)
 - **Planning** a block, week or session; deloads; fallback tiers; busy or travel weeks → [references/planning.md](references/planning.md)
 - **Season**: race calendar, priorities, a new race, transitions, off-season, season review → [references/season.md](references/season.md)
 - **Race** week, race-day plan, race morning, after a race, DNF, cancelled race → [references/racing.md](references/racing.md)
