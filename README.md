@@ -6,9 +6,17 @@ Covers running, trail, triathlon, cycling, swimming and strength.
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/piopi/coach-me/releases/latest), then follow the steps for your app.
+Pick your app.
 
-<details open><summary><b>Claude</b></summary>
+<details open><summary><b>Claude (claude.ai or the Claude app)</b></summary>
+
+1. Download [coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip).
+2. Follow the steps below to upload it.
+3. Start a new chat and send:
+
+```
+coach me
+```
 
 ![Installing coach-me on Claude](docs/install/install-claude.png)
 
@@ -16,19 +24,34 @@ Download the zip from the [latest release](https://github.com/piopi/coach-me/rel
 
 <details><summary><b>ChatGPT</b></summary>
 
+1. Download [chatgpt-project-kit.zip](https://github.com/piopi/coach-me/releases/latest/download/chatgpt-project-kit.zip) and unzip it.
+2. Follow the steps below to set up the Coach project.
+3. Start a chat inside the project and send:
+
+```
+coach me
+```
+
 ![Installing coach-me on ChatGPT](docs/install/install-chatgpt.png)
 
-On ChatGPT Business, Enterprise or Edu you can upload `coach-me-skill.zip` under Plugins › Skills instead.
+On ChatGPT Business, Enterprise or Edu you can instead upload [coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip) under Plugins › Skills.
 
 </details>
 
 <details><summary><b>Gemini</b></summary>
 
-Upload `coach-me-skill.zip` as a skill. Details in [adapters/gemini](adapters/gemini/README.md).
+1. Download [coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip) and upload it as a skill ([details](adapters/gemini/README.md)).
+2. Start a chat and send:
+
+```
+coach me
+```
 
 </details>
 
-**Claude Code**
+<details><summary><b>Claude Code</b></summary>
+
+Run these in Claude Code, one at a time:
 
 ```
 /plugin marketplace add piopi/coach-me
@@ -38,29 +61,45 @@ Upload `coach-me-skill.zip` as a skill. Details in [adapters/gemini](adapters/ge
 /plugin install coach-me@coach-me
 ```
 
-**Codex**
+Then, in an empty folder that will hold your training log:
+
+```
+/coach-me:coach-me
+```
+
+</details>
+
+<details><summary><b>Codex</b></summary>
+
+Add the marketplace from your terminal, then install coach-me from the plugin list in Codex:
 
 ```sh
 codex plugin marketplace add piopi/coach-me
 ```
 
-**Other terminal agents** (Gemini CLI, Cursor, or any of the above without plugins)
-
-```sh
-git clone https://github.com/piopi/coach-me.git && cd coach-me && ./install.sh
-```
-
-`./install.sh --help` lists the project-level, copy and uninstall options.
-
-## Start
-
-In Claude Code, run `/coach-me` (or `/coach-me:coach-me` if you installed the plugin). Anywhere else, type:
+Then, in an empty folder that will hold your training log, send:
 
 ```
 coach me
 ```
 
-On a terminal agent, start it in an empty folder: that folder becomes your training log.
+</details>
+
+<details><summary><b>Other terminal agents (Gemini CLI, Cursor, ...)</b></summary>
+
+```sh
+git clone https://github.com/piopi/coach-me.git && cd coach-me && ./install.sh
+```
+
+Then open your agent in an empty folder that will hold your training log and send:
+
+```
+coach me
+```
+
+`./install.sh --help` lists the project-level, copy and uninstall options. If you install this way in Claude Code, the command is `/coach-me`.
+
+</details>
 
 ## What it does
 
