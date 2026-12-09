@@ -10,11 +10,11 @@ Sections: Easy and aerobic · Long runs · Marathon pace · Hills · Threshold �
 
 ### `run-recovery` Recovery run
 - **Purpose:** blood flow and easy volume the day after a hard session, without adding fatigue.
-- **For:** beginner up; every phase; Pfitzinger's recovery run (`../methods/pfitzinger.md`), regeneration in `../methods/canova.md`.
+- **For:** beginner up; every phase; Pfitzinger's recovery run (4-7 miles in his schedules, HR under 76% HRmax / 70% HRR; `../methods/pfitzinger.md`), regeneration in `../methods/canova.md`.
 - **Structure:** 20-45 min continuous at Z1, RPE 2-3, flat route; HR read afterwards, not chased. 20-45 min.
 - **Progression:** 20 → 30 → 40 → 45 min; it grows only as the week's easy volume grows.
 - **Fallbacks:** A as prescribed · B shorter by a third · C 20 min · D walk-run 20 min · E 30 min walk or easy spin · F skip.
-- **Source:** Pfitzinger & Douglas, *Advanced Marathoning* (recovery runs); durations practitioner convention.
+- **Source:** Pfitzinger & Douglas, *Advanced Marathoning* (recovery runs: relatively short, relaxed, below 76% HRmax / 70% HRR); durations practitioner convention.
 
 ```json
 [{"type": "active", "label": "Recovery Z1", "intensity": "recovery", "duration": {"type": "time", "value": 1800}, "target": {"type": "rpe", "low": 2, "high": 3, "unit": "rpe"}}]
@@ -34,11 +34,11 @@ Sections: Easy and aerobic · Long runs · Marathon pace · Hills · Threshold �
 
 ### `run-strides` Easy run with strides
 - **Purpose:** keep speed and running form year-round at almost no fatigue cost.
-- **For:** beginner up once they run 20 min continuously; every phase incl. taper; every method (Pfitzinger's general aerobic + speed day, `../methods/pfitzinger.md`).
+- **For:** beginner up once they run 20 min continuously; every phase incl. taper; every method (Pfitzinger's general aerobic + speed day, about 10 x 100 m strides, `../methods/pfitzinger.md`).
 - **Structure:** easy run at Z2, then 6-8 strides of about 20 s, smooth and fast but relaxed (not a sprint), about 1 min walk or jog between. 35-60 min.
 - **Progression:** 4 x 15 s → 6 x 20 s → 8 x 20 s → 6 x 20 s on a gentle uphill (hill strides).
 - **Fallbacks:** A as prescribed · B 4 strides · C strides on flat only · D 2 strides · E easy run without strides · F skip.
-- **Source:** Daniels, *Daniels' Running Formula* (strides of about 20 s with about 1 min rest, 6-8 after E runs).
+- **Source:** Daniels, *Daniels' Running Formula* (strides of about 20 s with about 1 min rest, 6-8 after E runs); Pfitzinger & Douglas, *Advanced Marathoning* (speed: 50-150 m strides, e.g. 10 x 100 m).
 
 ```json
 [{"type": "active", "label": "Easy Z2", "intensity": "easy", "duration": {"type": "time", "value": 2400}, "target": {"type": "rpe", "low": 3, "high": 4, "unit": "rpe"}}, {"type": "repeat", "count": 6, "steps": [{"type": "interval", "label": "Stride, relaxed fast", "intensity": "vo2", "duration": {"type": "time", "value": 20}}, {"type": "recovery", "label": "Walk or jog", "duration": {"type": "time", "value": 60}}]}]
@@ -112,7 +112,7 @@ Total time at MP matters most across a build; the MP progression across a build 
 
 ### `run-long-mp-alternating` Alternating MP long run
 - **Purpose:** accumulate race-pace volume inside a long run with floats so the body never fully stops, as in the race.
-- **For:** intermediate up with a realistic goal MP; build and specific phase, the most common MP long run; Canova (`../methods/canova.md`), Pfitzinger.
+- **For:** intermediate up with a realistic goal MP; build and specific phase, the most common MP long run; Canova (`../methods/canova.md`). Pfitzinger's MP runs are continuous: `run-long-mp-continuous`.
 - **Structure:** 3-5 km easy; 5-7 x 2 km at goal MP (95-105% band) with 1 km floats at about 90% of MP; 2-3 km easy. Fuel at race rate. 100-150 min.
 - **Progression:** 4 x 2 km → 6 x 2 km → 7 x 2 km → 4 x 3 km / 1 km float → 5 x (4 km at 100%, 1 km at 90%).
 - **Fallbacks:** the Long run with race-pace table in `../planning.md` section 8.
@@ -124,11 +124,11 @@ Total time at MP matters most across a build; the MP progression across a build 
 
 ### `run-long-mp-continuous` Continuous MP long run
 - **Purpose:** the race simulation: a long unbroken block at goal MP with race fuel, shoes and breakfast.
-- **For:** intermediate up, after the alternating format is solid; once per build, about 5-6 weeks out; Pfitzinger MP runs, Canova continuous block.
+- **For:** intermediate up, after the alternating format is solid; once per build about 5-6 weeks out as the race simulation, or as Pfitzinger's MP run about four times per 18-week build (`../methods/pfitzinger.md`); Canova continuous block.
 - **Structure:** 3-5 km easy; 12-16 km continuous at goal MP; 1-2 km easy. Race-day routine rehearsed. 120-160 min.
-- **Progression:** 8 km → 10 km → 12 km → 14-16 km (one step per instance, never two weeks running).
+- **Progression:** 8 km → 10 km → 12 km → 14-16 km (one step per instance, never two weeks running). Pfitzinger's 18/55 runs 8 → 10 → 12 → 14 miles at MP (about 13-22 km) for athletes with that volume.
 - **Fallbacks:** the Long run with race-pace table in `../planning.md` section 8.
-- **Source:** Pfitzinger & Douglas, *Advanced Marathoning* (marathon-pace runs, e.g. 15 miles with 12 at MP in the 12-week up-to-55-mile plan); Canova continuous block (`../methods/canova.md`).
+- **Source:** Pfitzinger & Douglas, *Advanced Marathoning* (marathon-pace runs: medium-long or long runs with an MP block, e.g. 15 miles with 12 at MP and 17 with 14 at MP in the 18-week up-to-55-mile plan); Canova continuous block (`../methods/canova.md`).
 
 ```json
 [{"type": "warmup", "label": "Easy", "duration": {"type": "distance", "value": 4000}, "target": {"type": "rpe", "low": 3, "high": 4, "unit": "rpe"}}, {"type": "interval", "label": "Goal MP, race fuel", "intensity": "steady", "duration": {"type": "distance", "value": 14000}, "target": {"type": "rpe", "low": 5, "high": 7, "unit": "rpe"}}, {"type": "cooldown", "label": "Easy", "duration": {"type": "distance", "value": 2000}}]
@@ -214,11 +214,11 @@ Fallbacks for every session in this section: the Threshold / sub-threshold table
 
 ### `run-cruise-intervals` Cruise intervals
 - **Purpose:** more total time at threshold than a tempo allows, with lactate kept steady by short rests.
-- **For:** intermediate up; base and build, the year-round threshold anchor; Daniels, Pfitzinger LT intervals.
+- **For:** intermediate up; base and build, the year-round threshold anchor; Daniels, Pfitzinger LT intervals (a few long reps with easy jogs, `../methods/pfitzinger.md`).
 - **Structure:** warm-up; reps of 3-15 min (or 1-3 km) at T pace, Z4a-Z4b, with about 1 min rest per 5 min of running; cool-down. 50-75 min.
 - **Progression:** 4 x 1.6 km → 5 x 1.6 km → 4 x 2 km → 3 x 3 km → 2 x 20 min bridge to `run-tempo-continuous`.
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
-- **Source:** Daniels, *Daniels' Running Formula* (cruise intervals: 1 min rest per 5 min at T).
+- **Source:** Daniels, *Daniels' Running Formula* (cruise intervals: 1 min rest per 5 min at T); Pfitzinger & Douglas, *Advanced Marathoning* (LT intervals at 15K-HM pace with easy jogs; 3rd ed. 2-3 x 8-18 min).
 
 ```json
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 900}}, {"type": "repeat", "count": 4, "steps": [{"type": "interval", "label": "T pace", "intensity": "threshold", "duration": {"type": "distance", "value": 2000}, "target": {"type": "rpe", "low": 7, "high": 8, "unit": "rpe"}}, {"type": "recovery", "label": "Easy jog", "duration": {"type": "time", "value": 90}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
@@ -274,11 +274,11 @@ Fallbacks for every session in this section: the VO2max / speed table in `../pla
 
 ### `run-vo2-intervals` VO2 intervals
 - **Purpose:** raise VO2max: reps long enough to reach it, recoveries short enough to stay near it.
-- **For:** intermediate up; build for 5k-10k (about 6-12 weeks out), sparingly in marathon builds; Daniels I, 80/20 long intervals, Pfitzinger VO2 (`../methods/daniels.md`, `../methods/80-20.md`).
+- **For:** intermediate up; build for 5k-10k (about 6-12 weeks out), sparingly in marathon builds; Daniels I, 80/20 long intervals, Pfitzinger VO2max (600-1600 m at 5K pace, jog 50-90% of rep time; `../methods/daniels.md`, `../methods/80-20.md`, `../methods/pfitzinger.md`).
 - **Structure:** warm-up with strides; reps of 3-5 min at I pace, Z5, with jog recovery equal to or slightly shorter than the rep; cool-down; single-session I volume cap: `../methods/daniels.md`. 55-70 min.
 - **Progression:** 5 x 1000 m → 6 x 1000 m → 4 x 1200 m → 5 x 1200 m → 4-6 x 4-5 min by time.
 - **Fallbacks:** VO2max / speed table, `../planning.md` section 8.
-- **Source:** Daniels, *Daniels' Running Formula* (I work: 3-5 min reps, recovery up to equal; session caps).
+- **Source:** Daniels, *Daniels' Running Formula* (I work: 3-5 min reps, recovery up to equal; session caps); Pfitzinger & Douglas, *Advanced Marathoning* and Pfitzinger & Latter, *Faster Road Racing* (VO2max intervals: 600-1600 m at 5K pace, jog 50-90% of rep time).
 
 ```json
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 1200}}, {"type": "repeat", "count": 5, "steps": [{"type": "interval", "label": "I pace, Z5", "intensity": "vo2", "duration": {"type": "distance", "value": 1000}, "target": {"type": "rpe", "low": 8, "high": 9, "unit": "rpe"}}, {"type": "recovery", "label": "Jog", "duration": {"type": "time", "value": 180}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
