@@ -17,7 +17,12 @@ Read [references/character.md](references/character.md) once per session before 
 
 The **store** holds this athlete's state ([references/storage/index.md](references/storage/index.md)).
 
-- **Memory check first:** read the athlete's coach card (`coach-card.md`) and confirm their watch connector, storage location and Sheet log (if set) are reachable here; for each missing one, tell them in one line how to connect it, then wait or coach with what you can see and say what you can't, never silently ([references/storage/index.md](references/storage/index.md), Memory check).
+Two steps, in this order, before any coaching:
+
+1. **Find the storage** ([references/storage/index.md](references/storage/index.md), Find the store): a `coach.json` here or in a parent (workspace mode); else the location your instructions name (a pasted coach card's Setup line); else search the connected file stores for `coach-me/coach-card.md`; else an attached `coach-me*.zip` or `athlete-ledger*.json`; else none.
+2. **Memory check:** read the coach card from that storage and confirm their watch connector, storage location and Sheet log (if set) are reachable here; for each missing one, tell them in one line how to connect it, then wait or coach with what you can see and say what you can't, never silently ([references/storage/index.md](references/storage/index.md), Memory check).
+
+Then, by what step 1 found:
 - **Workspace mode** (`coach.json` here or in a parent): its paths are the store. Run `python3 -I <skill>/scripts/session_brief.py` and work from its output.
 - **Chat mode** (no filesystem): the same coaching folder lives in the athlete's connected file store (`coach-me/`), else a zip they re-attach, else the Athlete Ledger file ([references/storage/chat-stores.md](references/storage/chat-stores.md)). Read only what the session needs; older sessions come from the day logs or the connector, never from memory.
 - **Onboarding unfinished** (`onboarding.status: in_progress`): resume at its first unfinished step.

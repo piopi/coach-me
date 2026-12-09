@@ -15,9 +15,22 @@ The **store** is wherever this athlete's state lives right now. The next session
 
 The Ledger is no longer the chat store of record: it is the export and backup of a folder, the bridge between two places, and the store only when nothing else works.
 
+## 1. Find the store (session start, first)
+
+Stop at the first step that finds something. The memory check comes right after, on what this finds.
+
+1. **Workspace.** A `coach.json` in the working directory (or a parent up to the home folder) means workspace mode. Read it, then load the records the session-start ritual needs (`../rituals.md`). If an `athlete-ledger*.json` is also attached or newer than the workspace's last import, merge it in with `ledger.py import` (`workspace.md`).
+2. **Coaching folder in a connected store.** A coach card pasted into this agent's instructions names a location in its Setup line, or a file-store tool is loaded: list `coach-me/` there (search for `coach-card.md` when the folder isn't where the card says). Found means chat mode on the folder (`chat-stores.md`).
+3. **Attached folder or Ledger.** A `coach-me*.zip` (unzip it where code runs) or an `athlete-ledger*.json` (or a pasted Ledger) is in the chat or the project files. Several Ledger copies: take the highest `rev`; copies that forked from the same `parent_rev` get merged (`ledger.md`, Merge) and you say so in one line.
+4. **Nothing found.** Detect silently; don't open with a store question. A new athlete, or one asking something direct, gets their answer and onboarding (`../onboarding.md`); the store is set up at onboarding step 8. Only when they sound returning ("my plan", "last week's run", "my coach file") ask one question: "connect your storage, attach your coach file, or start fresh".
+
+**Store found, onboarding incomplete.** `onboarding.status` is `in_progress` (in `coach.json` or the Ledger): resume onboarding at the first step whose done-when line is not yet true (`../onboarding.md`, They stop mid-way). Coach nothing else until it completes.
+
+After loading: check `schema_version`, then flag the review rituals when the store's last update is more than 7 days old or the current block's end date has passed. Coach from the store only; any number not in it is computed this session or not said.
+
 ## Memory check
 
-The coach card's Setup says where everything should be. Check it before the first coaching reply; the session brief's MEMORY line does the file half in workspace mode.
+The coach card's Setup says where everything should be. Check it right after finding the store (section 1) and before the first coaching reply; the session brief's MEMORY line does the file half in workspace mode.
 
 1. **Read the card** (`coach-card.md`): Bio, Preferences, Setup, Personal rules, What works for me. No card (an older folder, or a Ledger without one): build it from the portrait, profile and `coach.json` this session (`python3 -I <skill>/scripts/workspace_tool.py card-sync` in workspace mode) and show it to the athlete.
 2. **Verify each Setup item is reachable in this chat or agent**, by tool names, without asking:
@@ -25,7 +38,6 @@ The coach card's Setup says where everything should be. Check it before the firs
    - the **storage location** (`local:` = the folder is here; `google-drive:coach-me/` and the like = that store's tool can list the folder);
    - the **Sheet log**, when one is set.
 3. **For each missing one, one line** telling the athlete how to connect it here ("Your Drive isn't connected in this chat: + menu → Connectors → Google Drive, then say go."). Then either wait for them, or coach with what's available while saying what you can't see ("I can't see your watch here, so today's call rests on how you feel."). Never coach from stale or missing data silently.
-4. **Then find the store** (below) and load the session's records.
 
 ## Coach card
 
@@ -44,19 +56,6 @@ Rules for the card:
 - **The monthly checkpoint asks** whether anything on the card changed (`../rituals.md`, Monthly checkpoint).
 - **Portable.** The athlete can paste the card into any agent's standing instructions (Claude Project instructions, ChatGPT custom instructions or memory, Gemini Gems instructions, a workspace `AGENTS.md`) so a fresh chat knows who they are and where their folder lives. Offer this once, at onboarding step 8, and whenever they open the coach somewhere new. The card holds no credentials and no health details beyond what they chose to put there.
 - **Setup mirrors `coach.json`.** `coach.json` is the home of the setup facts (scripts read it); the card's Setup lines are their portable copy. In workspace mode `workspace_tool.py set` rewrites both; a chat with no code writes both in the same turn. Training days on the card are a sentence pointing at the profile's schedule, rewritten when the schedule changes.
-
-## 1. Find the store (session start, after the memory check)
-
-Stop at the first step that finds something.
-
-1. **Workspace.** A `coach.json` in the working directory (or a parent up to the home folder) means workspace mode. Read it, then load the records the session-start ritual needs (`../rituals.md`). If an `athlete-ledger*.json` is also attached or newer than the workspace's last import, merge it in with `ledger.py import` (`workspace.md`).
-2. **Coaching folder in a connected store.** The card's Setup names a location, or a file-store tool is loaded: list `coach-me/` there (search for `coach-card.md` when the folder isn't where the card says). Found means chat mode on the folder (`chat-stores.md`).
-3. **Attached folder or Ledger.** A `coach-me*.zip` (unzip it where code runs) or an `athlete-ledger*.json` (or a pasted Ledger) is in the chat or the project files. Several Ledger copies: take the highest `rev`; copies that forked from the same `parent_rev` get merged (`ledger.md`, Merge) and you say so in one line.
-4. **Nothing found.** Detect silently; don't open with a store question. A new athlete, or one asking something direct, gets their answer and onboarding (`../onboarding.md`); the store is set up at onboarding step 8. Only when they sound returning ("my plan", "last week's run", "my coach file") ask one question: "connect your storage, attach your coach file, or start fresh".
-
-**Store found, onboarding incomplete.** `onboarding.status` is `in_progress` (in `coach.json` or the Ledger): resume onboarding at the first step whose done-when line is not yet true (`../onboarding.md`, They stop mid-way). Coach nothing else until it completes.
-
-After loading: check `schema_version`, then flag the review rituals when the store's last update is more than 7 days old or the current block's end date has passed. Coach from the store only; any number not in it is computed this session or not said.
 
 ## 2. Record map (one home per fact)
 

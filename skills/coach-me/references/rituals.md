@@ -10,7 +10,7 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 
 | Ritual | Trigger | Writes to the store |
 |---|---|---|
-| Session start | Every new session | readiness log, weekly review (after the memory check) |
+| Session start | Every new session | readiness log, weekly review (after finding the store and the memory check) |
 | After every activity | New activity found, or athlete says they're back | daily log, lineage history |
 | Weekly plan | Weekend before the week, or next week's record is missing or unconfirmed | week record, decisions log |
 | Week page + watch | Every new week, every material mid-week change | week page, week record (watch IDs) |
@@ -25,7 +25,7 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 
 ## Session start
 
-0. **Memory check, before coaching** (`storage/index.md`, Memory check): read the coach card's Setup and verify that the watch connector, the storage location and (if set) the Sheet log are reachable in this chat or agent. For each one missing, one line telling the athlete how to connect it; then wait, or coach with what's available while saying what you can't see. Never coach from stale or missing data silently. Workspace: the brief's MEMORY line says whether the card exists and its Setup is filled and agrees with `coach.json`; a FOLD line means `workspace_tool.py fold` first.
+0. **Find the store, then the memory check, before coaching** (`storage/index.md`, Find the store, then Memory check): find where the athlete's folder lives, then read the coach card's Setup and verify that the watch connector, the storage location and (if set) the Sheet log are reachable in this chat or agent. For each one missing, one line telling the athlete how to connect it; then wait, or coach with what's available while saying what you can't see. Never coach from stale or missing data silently. Workspace: the brief's MEMORY line says whether the card exists and its Setup is filled and agrees with `coach.json`; a FOLD line means `workspace_tool.py fold` first.
 1. **Load state** from the store: athlete status, current block (check its end date), this week's record, last readiness row, races. A block past its end date gets its review (below) before you coach from it. Workspace: the brief's RACE WEEK, RACE FINISHED and LEDGER lines flag the rituals below and a pending Ledger import or export (`storage/workspace.md`, Moving between modes).
 2. **Pull new activities** newer than the latest daily log and run "After every activity" on each. A race among them also runs "After a race".
 3. **Weekly review.** Write or refresh the previous week's assessment: what went well, what was missed, volume vs plan, strength sessions done vs planned (escalation: `sports/strength.md`), key data, calls the athlete overrode and how they turned out, focus ahead. Workspace: `python3 -I <skill>/scripts/trends.py weekly` gives volume by sport, the moderate-or-harder share and consistency. If the brief's Overreach line says WATCH or FLAG, act per `readiness.md`, Trend. Done when the week record has its assessment.
