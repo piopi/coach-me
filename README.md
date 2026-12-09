@@ -1,12 +1,12 @@
 # coach-me
 
-An AI endurance coach you run on your own LLM: Claude, ChatGPT, Gemini, Codex, Cursor. It onboards you, reads your watch data, plans your week as a visual page, sends workouts to your watch when you say yes, and adjusts when life happens.
+An AI endurance coach you run on your own LLM: Claude, ChatGPT, Gemini, Codex, Cursor. It onboards you, reads your watch data, plans your week as a visual page, sends workouts to your watch when you say yes, and adjusts when plans change.
 
 For runners, trail runners, triathletes, cyclists and swimmers, from first 5k to sub-3 marathon. Strength is built in.
 
-## Install in 2 minutes (no coding)
+## Quick install
 
-**[⬇️ Download the latest release](https://github.com/piopi/coach-me/releases/latest)**, then follow the pictures for your app:
+[Download the latest release](https://github.com/piopi/coach-me/releases/latest), then follow the steps for your app:
 
 <details open><summary><b>Claude (claude.ai or the Claude app)</b></summary>
 
@@ -20,15 +20,15 @@ For runners, trail runners, triathletes, cyclists and swimmers, from first 5k to
 
 </details>
 
-### Copy, paste, done
+### Commands
 
-**First message in Claude or ChatGPT** (after installing):
+**First message in Claude or ChatGPT:**
 
 ```
 coach me
 ```
 
-**Claude Code**: paste these two lines into Claude Code, one at a time:
+**Claude Code** (one at a time):
 
 ```
 /plugin marketplace add piopi/coach-me
@@ -38,36 +38,36 @@ coach me
 /plugin install coach-me@coach-me
 ```
 
-**Codex**: paste into your terminal:
+**Codex:**
 
 ```sh
 codex plugin marketplace add piopi/coach-me
 ```
 
-**Any terminal agent** (Gemini CLI, Cursor, Codex, Claude Code): paste into your terminal:
+**Any terminal agent** (Gemini CLI, Cursor, Codex, Claude Code):
 
 ```sh
 git clone https://github.com/piopi/coach-me.git && cd coach-me && ./install.sh
 ```
 
-**Just want the zip from the terminal?**
+**Zip only:**
 
 ```sh
 curl -LO https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip
 ```
 
-More options in [Install](#install) below.
+Other options: [Install](#install).
 
-## What using it feels like
+## How it works
 
-You only ever need four phrases:
+Day to day:
 
 | Say | You get |
 |---|---|
 | **"what's today?"** | Today's session, why it matters, the targets in plain words and numbers, and an easier version if you're tired |
 | **"done"** | Your run pulled from your watch, a 3-5 line verdict compared with last time, and a couple of feel questions |
 | **"I'm tired / sick / short on time"** | The day and the week adjusted. Being sick always means no hard sessions |
-| **"plan my week"** | A quick life check, then your week as a page you can read at a glance. If you're happy with it: *send it to my watch* |
+| **"plan my week"** | A quick life check, then your week as a page you can read at a glance. It sends the workouts to your watch once you approve |
 
 The first time, it onboards you in about 10 minutes:
 
