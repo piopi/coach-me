@@ -3,6 +3,8 @@
 
     python3 -I scripts/workspace_tool.py set KEY=VALUE [KEY=VALUE ...]
     python3 -I scripts/workspace_tool.py close-block --result hit|partial|missed|cut [--end DATE] [--note TEXT]
+    python3 -I scripts/workspace_tool.py card-sync
+    python3 -I scripts/workspace_tool.py fold
     python3 -I scripts/workspace_tool.py status
 
 set          writes known coach.json keys (dotted), all or nothing; prints old -> new for each.
@@ -10,6 +12,9 @@ set          writes known coach.json keys (dotted), all or nothing; prints old -
                onboarding.status        in_progress | complete
                onboarding.last_step     0-9 (last completed onboarding step)
                storage.mode             workspace | workspace+ledger
+               storage.location         where the coaching folder lives, <place>:<path>: local:<dir>/,
+                                        google-drive:coach-me/, onedrive:coach-me/, dropbox:coach-me/, ...
+               storage.sheet            the Sheet log's name and place, e.g. google-sheets:Coach Me log; none
                storage.ledger_path      where the chat copy of the Ledger lives (a file, or a folder of
                                         athlete-ledger-*.json, e.g. a synced Drive folder); null clears it
                method.name              a file name in references/methods/ (without .md)
@@ -22,15 +27,25 @@ set          writes known coach.json keys (dotted), all or nothing; prints old -
                modules                  comma list of road, trail, triathlon, bike, swim, strength
                history.synced_through   YYYY-MM-DD: synced history is in data/history/ up to this day;
                                         session start pulls only newer activities
-             Setting any onboarding.* key also stamps onboarding.updated_at.
+             Setting any onboarding.* key also stamps onboarding.updated_at. coach.json is the home of the
+             setup facts; setting connector.primary, storage.location, storage.sheet, athlete.units,
+             athlete.timezone or method.name also rewrites that line of coach-card.md's Setup section.
+card-sync    makes coach-card.md agree with coach.json: creates it from the template when missing (Bio,
+             Preferences and Personal rules left for the coach to fill), then rewrites its Setup lines
+             from coach.json. Prints each line it changed.
+fold         moves the readiness and decision rows a chat session wrote into daily log files (sections
+             "## Readiness" and "## Decisions" in data/training-log/YYYY/MM/YYYY-MM-DD.md) into
+             data/readiness-log.md (by date) and data/decisions-log.md (by ID), then removes those sections.
+             A day-file row replaces a log row with the same date or ID (it is the newer one). A table whose
+             headers differ from the log's is left in place and reported.
 close-block  closes the current block at its block review (or cuts it mid-block): moves
              data/plans/block-current.md to data/plans/blocks/<id>.md, leaves an empty block-current.md
              for the next block, and in data/plans/season.json (the home of blocks) sets the block's
              status (done, or cut), exit_result ("<result>" or "<result>: <note>") and end. --end is the
              last day trained in it (default: the block's planned end, or today if that is later than
              today; a block is never backdated past its planned end). The season.md row follows.
-status       prints onboarding, storage and Ledger state, connector, method, schema version and the
-             current block from season.json.
+status       prints onboarding, storage and Ledger state, connector, method, schema version, the
+             card's state and the current block from season.json.
 
 The workspace is found from --workspace, $COACH_WORKSPACE or the nearest coach.json above cwd.
 Exit codes: 0 done, 1 refused (nothing to close, target file exists, season.json unreadable),
@@ -106,6 +121,17 @@ def _modules(v):
     return items
 
 
+def _location(v):
+    v = v.strip()
+    if not coach_init.LOCATION_RE.fullmatch(v):
+        raise ValueError("is <place>:<path>, e.g. local:/Users/sam/coach-me/ or google-drive:coach-me/")
+    return v
+
+
+def _sheet(v):
+    return v.strip() or "none"
+
+
 def _method(v):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v):
         raise ValueError("is a method file name like default-pyramidal or 80-20")
@@ -116,6 +142,8 @@ KEYS = {
     "onboarding.status": _choice("in_progress", "complete"),
     "onboarding.last_step": _step,
     "storage.mode": _choice(*coach_init.STORAGE),
+    "storage.location": _location,
+    "storage.sheet": _sheet,
     "storage.ledger_path": _nullable_text,
     "method.name": _method,
     "method.chosen_by": _choice("athlete", "coach"),
@@ -178,7 +206,94 @@ def cmd_set(ws, pairs):
     if any(k.startswith("onboarding.") for k, _ in changes):
         cfg.setdefault("onboarding", {})["updated_at"] = now_iso()
     write_config(ws, cfg)
+    mirrored = {key for _label, key in wsl.CARD_SETUP}
+    if any(k in mirrored for k, _ in changes):
+        card = ws.path("card")
+        if card.exists():
+            text, card_changes = wsl.sync_card_setup(card.read_text(), cfg)
+            if card_changes:
+                card.write_text(text)
+            for label, _old, new in card_changes:
+                print(f"{card.name}: Setup {label} -> {new}")
+        else:
+            print(f"note: no {card.name}; workspace_tool.py card-sync creates it from coach.json")
     return 0
+
+
+# ---------- coach card ----------
+
+def cmd_card_sync(ws):
+    card = ws.path("card")
+    cfg = json.loads(config_path(ws).read_text())
+    if card.exists():
+        text = card.read_text()
+    else:
+        text = (TEMPLATES / "workspace" / "coach-card.md").read_text()
+        name = (cfg.get("athlete") or {}).get("name") or ""
+        text = text.replace("{{athlete_name}}", name)
+        text = re.sub(r"\{\{\w+\}\}", "", text)
+        print(f"created {card.relative_to(ws.root)} from the template; fill Bio, Preferences and Personal rules")
+    new, changes = wsl.sync_card_setup(text, cfg)
+    if new != text or not card.exists():
+        card.write_text(new)
+    for label, old, value in changes:
+        print(f"Setup {label}: {old or '(empty)'} -> {value}")
+    if not changes:
+        print("card Setup already matches coach.json")
+    return 0
+
+
+# ---------- day rows ----------
+
+def _merge_rows(log_path, kind, key, rows_in, headers_in):
+    t = log_path.read_text()
+    headers, rows = wsl.read_table(t, key)
+    if headers and [h.lower() for h in headers] != [h.lower() for h in headers_in]:
+        return None
+    if not headers:
+        headers = headers_in
+    by = {r.get(key): r for r in rows if r.get(key)}
+    order = [r.get(key) for r in rows if r.get(key)]
+    for r in rows_in:
+        k = r.get(headers_in[0])
+        if not k:
+            continue
+        if k not in by:
+            order.append(k)
+        by[k] = dict(zip(headers, (r.get(h, "") for h in headers_in)))
+    if kind == "Readiness":
+        order = sorted(order)
+    log_path.write_text(wsl.replace_table(t, headers, [by[k] for k in order], key))
+    return len(rows_in)
+
+
+def cmd_fold(ws):
+    targets = {"Readiness": (ws.path("readiness"), "Date"), "Decisions": (ws.path("decisions"), "ID")}
+    moved, left = 0, []
+    for p in ws.logs():
+        text = p.read_text()
+        found = wsl.day_row_sections(text)
+        if not found:
+            continue
+        keep = text
+        for kind, m in reversed(found):
+            log_path, key = targets[kind]
+            headers, rows = wsl.read_table(m.group(2))
+            if not log_path.exists() or not headers or headers[0].lower() != key.lower():
+                left.append(f"{p.relative_to(ws.root)}: {kind} table must start with a {key} column")
+                continue
+            n = _merge_rows(log_path, kind, key, rows, headers)
+            if n is None:
+                left.append(f"{p.relative_to(ws.root)}: {kind} headers differ from {log_path.name}; left in place")
+                continue
+            moved += n
+            keep = keep[:m.start()] + keep[m.end():]
+        if keep != text:
+            p.write_text(re.sub(r"\n{3,}", "\n\n", keep).rstrip("\n") + "\n")
+    for line in left:
+        print(f"warning: {line}", file=sys.stderr)
+    print(f"folded {moved} row(s) into the readiness and decisions logs" if moved else "nothing to fold")
+    return 1 if left else 0
 
 
 # ---------- blocks ----------
@@ -273,10 +388,18 @@ def cmd_status(ws, today):
            f"Storage: {st.get('mode', 'workspace')}" + (f", ledger at {st['ledger_path']}" if st.get("ledger_path") else ""),
            f"Ledger: rev {led.get('rev', 0)}, last export {led.get('last_export') or 'never'}, "
            f"last import {led.get('last_import') or 'never'}",
+           f"Storage location: {st.get('location') or 'not set'}; Sheet log: {st.get('sheet') or 'none'}",
            f"Connector: {cfg.get('connector', {}).get('primary', 'none')}"
            + (", pushes to the watch" if cfg.get("connector", {}).get("watch_push") else ""),
            f"Method: {cfg.get('method', {}).get('name') or 'not chosen'}"
            + (f" (since {cfg['method']['adopted_on']})" if cfg.get("method", {}).get("adopted_on") else "")]
+    card = ws.path("card")
+    if card.exists():
+        empty, mismatch, n = wsl.card_report(card.read_text(), cfg)
+        out.append(f"Card: {card.name}, {n} lines" + (f"; Setup empty: {', '.join(empty)}" if empty else "")
+                   + (f"; Setup differs from coach.json: {', '.join(m[0] for m in mismatch)}" if mismatch else ""))
+    else:
+        out.append(f"Card: no {card.name} (workspace_tool.py card-sync creates it)")
     if cfg.get("history", {}).get("synced_through"):
         out.append(f"History synced through: {cfg['history']['synced_through']}")
     try:
@@ -306,6 +429,8 @@ def main(argv=None):
     p.add_argument("--result", required=True, choices=sm.EXIT_RESULTS, help="how the exit criteria came out; cut = stopped early")
     p.add_argument("--end", help="last day of the block, YYYY-MM-DD (default: its planned end, or today if earlier)")
     p.add_argument("--note", help="one line on what the exit criteria showed, or why it was cut")
+    sub.add_parser("card-sync", parents=[common], help="create coach-card.md if missing and mirror coach.json into its Setup")
+    sub.add_parser("fold", parents=[common], help="move day-file readiness and decision rows into their logs")
     sub.add_parser("status", parents=[common], help="onboarding, storage, Ledger, method and current block")
     a = ap.parse_args(argv)
     for flag in ("today", "end"):
@@ -324,6 +449,10 @@ def main(argv=None):
     today = dt.date.fromisoformat(a.today) if a.today else ws.today()
     if a.cmd == "set":
         return cmd_set(ws, a.pairs)
+    if a.cmd == "card-sync":
+        return cmd_card_sync(ws)
+    if a.cmd == "fold":
+        return cmd_fold(ws)
     if a.cmd == "close-block":
         return cmd_close_block(ws, a.result, a.end, a.note, today)
     return cmd_status(ws, today)

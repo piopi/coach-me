@@ -19,13 +19,15 @@ Skills work in any chat, including inside Projects. A skill uploaded to claude.a
 
 ## Where your data lives
 
-claude.ai has no workspace folder, so the coach keeps your state in the **Athlete Ledger** (`athlete-ledger.json`):
+The coach keeps the same coaching folder it keeps on a computer, in a file store you connect:
 
-1. Google Drive connector (best): the coach creates `Coach Me/athlete-ledger.json` and overwrites it on every save.
-2. Notion page "Athlete Ledger".
-3. Download and re-attach: the coach hands you the file and you attach it in your next chat.
+1. A connected store (best): Google Drive, or another connector that can read, write and list files. The coach creates a `coach-me/` folder and writes small files into it. On Drive, Claude can edit only files it created, so let it create the folder and don't copy files in by hand.
+2. Nothing connected, with code execution on: the coach hands you the folder as a zip to attach next time.
+3. Otherwise: one JSON file (the Athlete Ledger) to download and attach next time.
 
-Coming from a terminal workspace: ask the coach there to export your Ledger (`ledger.py export`), then attach the file to your first chat here (or upload it to Drive as `Coach Me/athlete-ledger.json`); the coach takes over storage from there.
+The folder holds `coach-card.md`, a short card with who you are, your preferences and where your data lives. Paste it into a Project's instructions so every chat there knows you.
+
+Coming from a terminal workspace: export your Ledger there (`ledger.py export`) and attach it to your first chat here; the coach writes your folder from it.
 
 An optional Project named "Coach" keeps your coaching chats together. Artifacts render the week page, but they never store your data.
 

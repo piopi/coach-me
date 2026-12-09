@@ -979,6 +979,12 @@ def read_summaries(ws):
             "last_session": cap(none_if_empty(get_section(t, "Last session")), 300)}
 
 
+def read_card(ws):
+    """coach-card.md verbatim (the card travels whole: it is what the athlete pastes into other agents)."""
+    p = ws.path("card")
+    return {"_updated_at": mtime_iso(p), "text": p.read_text() if p.exists() else None}
+
+
 def read_workspace(ws, as_of):
     """Sections for the Ledger. Problems that don't stop an export are listed under "_warnings"."""
     coach = read_coach_sections(ws)
@@ -999,7 +1005,7 @@ def read_workspace(ws, as_of):
         "goals": goals, "zones": read_zones(ws, warnings), "season": read_season(ws), "block_current": read_block(ws),
         "week_current": read_week(ws, iso_week(as_of)), "week_next": read_week(ws, iso_week(as_of + dt.timedelta(days=7))),
         "load": load, "activities": activities, "readiness": read_readiness(ws, as_of), "progress": read_progress(ws),
-        "decisions": read_decisions(ws), "portrait": read_portrait(ws, warnings), "summaries": read_summaries(ws),
+        "decisions": read_decisions(ws), "portrait": read_portrait(ws, warnings), "card": read_card(ws), "summaries": read_summaries(ws),
         "conflicts": list(ws.config.get("ledger", {}).get("conflicts", []))[-10:],
     }
 
@@ -1195,6 +1201,10 @@ def write_workspace(ws, L, config_extra=None):
     t = set_section(t, "Overrides pattern", po.get("overrides_pattern") or "")
     w.put(ws.path("portrait"), t)
 
+    card = L.get("card") or {}
+    if card.get("text"):
+        w.put(ws.path("card"), card["text"])
+
     cfg = json.loads((ws.root / wsl.CONFIG).read_text())
     cfg.setdefault("athlete", {})
     if L.get("created_at") and L["created_at"] != f"{cfg.get('created')}T00:00:00+00:00":  # a date-only value is the same instant
@@ -1219,6 +1229,9 @@ def write_workspace(ws, L, config_extra=None):
         cfg["ledger"].update(config_extra)
     w.put(ws.root / wsl.CONFIG, json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
     ws.config = cfg
+    if ws.path("card").exists():  # coach.json is the home of the setup facts: the card's Setup follows it
+        text, _changes = wsl.sync_card_setup(ws.path("card").read_text(), cfg)
+        w.put(ws.path("card"), text)
     return w.changed
 
 

@@ -1970,6 +1970,31 @@
         }
       }
     },
+    "card": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "The coach card (coach-card.md: Bio, Preferences, Setup, Personal rules), verbatim. Optional: Ledgers before 1.2 have none",
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 6000,
+          "description": "coach-card.md, byte for byte"
+        }
+      }
+    },
     "summaries": {
       "type": "object",
       "additionalProperties": false,

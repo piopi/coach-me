@@ -5,12 +5,18 @@ _Avoid_: user (except when talking about the LLM chat product)
 
 **Coach**: the LLM running this skill.
 
-**Athlete workspace**: the folder that holds one athlete's coaching data on a terminal agent. Created by onboarding; its config is `coach.json`.
+**Coaching folder**: one athlete's coaching data as a folder tree (`coach-card.md`, `coach.json`, `data/`), the same on every surface; only its location changes (the computer, a connected file store such as Google Drive, or a zip).
 
-**Athlete Ledger**: the portable, versioned JSON snapshot of everything the coach must remember. Chat mode lives on it; a workspace can export and import it.
+**Athlete workspace**: the coaching folder on a terminal agent, where the scripts run on it. Created by onboarding; its config is `coach.json`.
+
+**Coach card**: `coach-card.md`, under about 60 lines: bio, preferences, setup (watch connector, storage location, units, timezone, method) and personal rules. Portable: pasted into any agent's standing instructions, it tells a fresh chat who the athlete is and where their folder lives.
+
+**Memory check**: the first step of every session: read the card's Setup and confirm the watch connector and storage are reachable here before coaching.
+
+**Athlete Ledger**: the portable, versioned JSON snapshot of everything the coach must remember. The export and backup of a coaching folder, and the store only when a chat has no file store and no code execution.
 _Avoid_: profile (a profile is one part of the Ledger), memory (that is the chat product's feature)
 
-**Store**: wherever the athlete's state lives right now: a workspace or a Ledger in a connected store.
+**Store**: wherever the athlete's state lives right now: the coaching folder (local, in a connected file store, or a zip), or the Ledger fallback.
 
 **Connector**: how activity and health data reach the coach: an MCP server, an API script, a file import, or manual entry.
 

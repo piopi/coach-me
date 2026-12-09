@@ -48,14 +48,14 @@ Already coaching in Claude Code, Codex or another terminal agent? Your data come
 
 1. Install the skill on ChatGPT by the route for your plan (above).
 2. In the terminal, ask the coach to export your Ledger (`ledger.py export`). It writes `athlete-ledger-<date>-r<rev>.json` in your workspace.
-3. Put that file where ChatGPT can read it: upload it to Google Drive as `Coach Me/athlete-ledger.json`, or attach it to the first chat (or add it to the Coach Project's files).
-4. Say "coach me". The coach loads the Ledger, sets up Drive storage with a test write, and carries on from your current week.
+3. Attach that file to the first chat (or add it to the Coach Project's files).
+4. Say "coach me". The coach loads the Ledger, writes your coaching folder into a connected store (Google Drive, OneDrive, Dropbox, Box or Notion, whichever passes a test write), and carries on from your current week.
 
 Back on the terminal later, the coach imports the newer Ledger from the chat (`ledger.py import`) before coaching.
 
 ## How it behaves on ChatGPT
 
-- **State** lives in the Athlete Ledger (`athlete-ledger.json`): Google Drive first, then Notion, then download and re-attach. Native memory is not the record.
+- **State** lives in a `coach-me/` folder in your connected file store, the same tree as on a computer; with nothing connected, a zip (data analysis on) or the Athlete Ledger file to re-attach. Native memory is not the record; `coach-card.md` is what you paste into custom instructions so a new chat knows you.
 - **The week page** renders in canvas. Canvas shows the week; it never stores it.
 - **Scripts** run only where data analysis is available, and only after the coach saves a script's text to a file. Otherwise the coach follows the prose rules the scripts implement.
 - **Watch push.** A COROS watch gets workouts through the COROS app only when ChatGPT lists its write tools, and ChatGPT asks you to approve each write. intervals.icu needs a custom MCP server, which depends on your plan. Otherwise the coach gives you a calendar file (.ics) and FIT files for the week.

@@ -26,7 +26,9 @@ class WorkspaceToolTest(unittest.TestCase):
         self.assertEqual(c["onboarding"]["status"], "in_progress")
         self.assertEqual(c["onboarding"]["last_step"], 4)
         self.assertTrue(c["onboarding"]["updated_at"])
-        self.assertEqual(c["storage"], {"mode": "workspace+ledger", "ledger_path": "~/Drive/coach"})
+        self.assertEqual({k: c["storage"][k] for k in ("mode", "ledger_path", "sheet")},
+                         {"mode": "workspace+ledger", "ledger_path": "~/Drive/coach", "sheet": "none"})
+        self.assertTrue(c["storage"]["location"].startswith("local:"))
         self.assertEqual(c["method"]["why"], "no method named")
         self.assertEqual(c["method"]["adopted_on"], "2026-10-01")
         self.assertEqual(c["history"]["synced_through"], "2026-09-30")
@@ -51,7 +53,7 @@ class WorkspaceToolTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Onboarding: complete", r.stdout)
         self.assertIn("Storage: workspace", r.stdout)
-        self.assertIn("Schema version: 1.1.0", r.stdout)
+        self.assertIn("Schema version: 1.2.0", r.stdout)
         self.assertIn("Block: b2 Build (active, 2026-12-28 to 2027-02-21)", r.stdout)
 
     def test_close_block_cut(self):
@@ -104,7 +106,7 @@ class CoachInitCompleteTest(unittest.TestCase):
             cfg = json.loads((Path(tmp) / "ws" / "coach.json").read_text())
             import ledger
             self.assertEqual(cfg["schema_version"], ledger.SCHEMA_VERSION)
-            self.assertEqual(ledger.SCHEMA_VERSION, "1.1.0")
+            self.assertEqual(ledger.SCHEMA_VERSION, "1.2.0")
             r = run("coach_init.py", Path(tmp) / "ws2")
             self.assertIn("Next:", r.stdout)
             r = run("coach_init.py", Path(tmp) / "ws", "--complete")

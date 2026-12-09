@@ -4,7 +4,10 @@ hook or run it first thing; its stdout is meant for the agent's context.
 
     python3 -I scripts/session_brief.py [--workspace DIR] [--today YYYY-MM-DD]
 
-Reads coach.json for paths and prints: today's date, connector, latest log, duplicate activity
+Reads coach.json for paths and prints: today's date, the MEMORY line (coach-card.md present, its Setup
+filled and agreeing with coach.json, and what the memory check must confirm is reachable in this agent:
+watch connector, storage location, Sheet log), FOLD (day files holding readiness or decision rows a chat
+session wrote -> workspace_tool.py fold), connector, latest log, duplicate activity
 IDs, log-lint problems, this week's plan (missing / draft / week page missing or stale; no NO PLAN on
 Sunday when next week is planned, nor in the day after onboarding finished), next
 week's plan (due Sat-Mon), the current block from season.json (past its end -> block review first;
@@ -192,12 +195,52 @@ def ledger_lines(ws, today, say):
         say(f"LEDGER: export due (last export {ago} days ago) -> ledger.py export at session end")
 
 
+def memory_lines(ws, say):
+    """The memory check's inputs (references/storage/index.md, Memory check)."""
+    cfg = ws.config
+    card = ws.path("card")
+    if not card.exists():
+        say(f"MEMORY: no {card.name} -> workspace_tool.py card-sync creates it from coach.json; fill Bio and Preferences "
+            "with the athlete this session")
+    else:
+        empty, mismatch, n = wsl.card_report(card.read_text(), cfg)
+        problems = []
+        if empty:
+            problems.append(f"Setup empty: {', '.join(empty)}")
+        if mismatch:
+            problems.append("Setup differs from coach.json: " + ", ".join(f"{lab} (card {c}, coach.json {j})" for lab, c, j in mismatch))
+        blank = wsl.card_blank_sections(card.read_text())
+        if blank:
+            problems.append(f"{' and '.join(blank)} blank")
+        if n > wsl.CARD_MAX_LINES:
+            problems.append(f"{n} lines, over {wsl.CARD_MAX_LINES}")
+        if problems:
+            fixes = (["workspace_tool.py card-sync"] if mismatch else []) + \
+                    (["fill Setup with workspace_tool.py set"] if empty else []) + \
+                    (["fill them from the portrait and profile, then show the athlete"] if blank else []) + \
+                    (["trim it to about 60 lines"] if n > wsl.CARD_MAX_LINES else [])
+            say(f"MEMORY: card {'; '.join(problems)} -> {'; '.join(fixes)}")
+        else:
+            say(f"MEMORY: card ok ({n} lines)")
+    st = cfg.get("storage") or {}
+    need = [f"watch connector {(cfg.get('connector') or {}).get('primary') or 'none'}",
+            f"storage {st.get('location') or 'not set'}"]
+    if st.get("sheet") and st["sheet"] != "none":
+        need.append(f"Sheet log {st['sheet']}")
+    say(f"Memory check: confirm this agent reaches {', '.join(need)}; for each one missing, tell the athlete in one line "
+        "how to connect it and say what you can't see")
+    held = [p for p in ws.logs() if wsl.day_row_sections(p.read_text())]
+    if held:
+        say(f"FOLD: {len(held)} day file(s) hold readiness or decision rows -> workspace_tool.py fold before the check-in")
+
+
 def brief(ws, today):
     out = []
     say = out.append
     cfg = ws.config
     say("## Session brief")
     say(f"Today: {today} ({today:%A})")
+    memory_lines(ws, say)
     conn = cfg.get("connector", {}).get("primary", "manual")
     say(f"Connector: {conn}. Pull activities newer than the latest log; run log_check.py on each before writing.")
 

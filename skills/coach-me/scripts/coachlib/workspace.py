@@ -6,9 +6,10 @@ import re
 from pathlib import Path
 
 CONFIG = "coach.json"
-SCHEMA_VERSION = "1.1.0"  # one version for the workspace (coach.json) and the Athlete Ledger
+SCHEMA_VERSION = "1.2.0"  # one version for the workspace (coach.json) and the Athlete Ledger
 
 DEFAULT_PATHS = {
+    "card": "coach-card.md",
     "profile": "data/athlete/profile.md",
     "goals": "data/athlete/goals.md",
     "portrait": "data/athlete/portrait.md",
@@ -234,3 +235,112 @@ def bullet_fields(text):
     """'- **Key:** value' lines -> {key: value}."""
     return {m.group(1).strip(): m.group(2).strip()
             for m in re.finditer(r"^- \*\*(.+?):\*\*[ \t]*(.*?)[ \t]*$", text, re.M)}
+
+
+# ---------- coach card ----------
+# coach-card.md (references/storage/index.md, Coach card): Bio, Preferences, Setup, Personal rules.
+# coach.json is the home of the setup facts; the card's Setup lines are their portable mirror, rewritten
+# by workspace_tool.py whenever one of these keys changes.
+
+CARD_SETUP = [  # (card label, coach.json dotted key)
+    ("Watch connector", "connector.primary"),
+    ("Storage", "storage.location"),
+    ("Sheet log", "storage.sheet"),
+    ("Units", "athlete.units"),
+    ("Timezone", "athlete.timezone"),
+    ("Method", "method.name"),
+]
+CARD_MAX_LINES = 60
+CARD_SECTIONS = ("Bio", "Preferences", "Setup", "Personal rules")
+
+
+def config_value(cfg, dotted):
+    node = cfg
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def card_section(text, title):
+    m = re.search(rf"^## {re.escape(title)}[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else None
+
+
+def card_setup(text):
+    """{label: value} from the card's Setup section ('- **Label:** value' lines)."""
+    body = card_section(text, "Setup") or ""
+    return bullet_fields(body)
+
+
+def set_card_setup(text, label, value):
+    """Rewrite one Setup line (added at the end of the Setup section when missing)."""
+    line = f"- **{label}:** {value}".rstrip()
+    body = card_section(text, "Setup")
+    if body is None:
+        return text.rstrip("\n") + f"\n\n## Setup\n\n{line}\n"
+    pat = re.compile(rf"^- \*\*{re.escape(label)}:\*\*.*$", re.M)
+    new_body = pat.sub(lambda _m: line, body, count=1) if pat.search(body) else body.rstrip("\n") + ("\n" if body.strip() else "") + line + "\n\n"
+    if not new_body.startswith("\n"):
+        new_body = "\n" + new_body
+    start = re.search(r"^## Setup[ \t]*\n", text, re.M).end()
+    rest = text[start + len(body):]
+    return text[:start] + (new_body if rest else new_body.rstrip("\n") + "\n") + rest
+
+
+def sync_card_setup(text, cfg):
+    """Mirror coach.json's setup facts into the card. Keys coach.json doesn't have leave their line alone.
+    Returns (new text, [(label, old, new)])."""
+    have = card_setup(text)
+    changes = []
+    for label, key in CARD_SETUP:
+        v = config_value(cfg, key)
+        if v is None:
+            continue
+        v = str(v)
+        if have.get(label) != v:
+            changes.append((label, have.get(label), v))
+            text = set_card_setup(text, label, v)
+    return text, changes
+
+
+def card_report(text, cfg):
+    """Problems with a card: (empty Setup labels, [(label, card value, coach.json value)] mismatches, line count)."""
+    have = card_setup(text)
+    empty = [label for label, _k in CARD_SETUP if not (have.get(label) or "").strip()]
+    mismatch = []
+    for label, key in CARD_SETUP:
+        v = config_value(cfg, key)
+        if v is not None and (have.get(label) or "").strip() and have[label].strip() != str(v):
+            mismatch.append((label, have[label].strip(), str(v)))
+    return empty, mismatch, len(text.splitlines())
+
+
+def card_blank_sections(text):
+    """Bio and Preferences sections that hold nothing beyond the template's empty '- Label:' lines."""
+    blank = []
+    for title in ("Bio", "Preferences"):
+        body = card_section(text, title) or ""
+        lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
+        if not any(not re.fullmatch(r"- [^:]+:", ln) for ln in lines):
+            blank.append(title)
+    return blank
+
+
+# ---------- day rows (cloud folders) ----------
+# On a cloud folder the coach never rewrites the readiness or decisions log from chat: the day's row goes
+# in that day's log file under "## Readiness" / "## Decisions", and `workspace_tool.py fold` (or the
+# coach at the weekly review) moves them into the logs (references/storage/workspace.md, Day rows).
+
+DAY_ROWS_RE = re.compile(r"^## (Readiness|Decisions)[ \t]*\n(.*?)(?=^## |^\*[^*\n]*Activity ID:|\Z)", re.M | re.S)
+
+
+def day_row_sections(text):
+    """[(kind, match)] for every Readiness / Decisions section in a daily log that holds table rows."""
+    out = []
+    for m in DAY_ROWS_RE.finditer(text):
+        if read_table(m.group(2))[1]:
+            out.append((m.group(1), m))
+    return out
+

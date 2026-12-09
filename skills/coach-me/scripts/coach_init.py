@@ -6,8 +6,9 @@ whatever is known so far; every detail is optional and can be filled in the file
     python3 -I scripts/coach_init.py DIR --name Alex --units metric --tz Europe/Paris \\
         --connector strava --method default-pyramidal --modules road,strength --last-step 2
 
-Writes coach.json (with an onboarding block {status, last_step, updated_at}), AGENTS.md and the
-data/ tree (athlete/, plans/ with season.md and season.json, races/, training-log/, readiness, decisions
+Writes coach.json (with an onboarding block {status, last_step, updated_at}), coach-card.md (the
+athlete's portable card: Bio, Preferences, Setup, Personal rules; Setup mirrors coach.json), AGENTS.md
+and the data/ tree (athlete/, plans/ with season.md and season.json, races/, training-log/, readiness, decisions
 and progress logs). Refuses to
 touch a folder that already has coach.json or data/: an existing workspace is never overwritten.
 Later steps change coach.json with workspace_tool.py set (e.g. onboarding.last_step=5, and
@@ -34,6 +35,9 @@ CONNECTORS = ["strava", "garmin", "coros", "polar", "suunto", "wahoo", "apple-he
 PUSH_CAPABLE = {"garmin", "coros", "intervals-icu"}
 MODULES = ["road", "trail", "triathlon", "bike", "swim", "strength"]
 STORAGE = ["workspace", "workspace+ledger"]
+# Where the coaching folder lives: <place>:<path>. local = this computer; the chat surfaces' file stores
+# (references/storage/chat-stores.md) use google-drive, onedrive, dropbox, box, notion, github or other.
+LOCATION_RE = re.compile(r"[a-z][a-z0-9-]*:[^\"\\\n]*")
 
 
 def csv_list(allowed):
@@ -58,17 +62,20 @@ def render(text, values):
 
 def init(target, name="", units="metric", timezone="UTC", surface="claude-code", connector="none",
          method="", method_chosen_by="coach", modules=("road",), storage="workspace", today=None,
-         last_step=0, complete=False):
+         last_step=0, complete=False, storage_location=None):
     target = Path(target)
     if (target / "coach.json").exists() or (target / "data").exists():
         raise FileExistsError(f"{target} already holds a workspace (coach.json or data/ exists); "
                               "nothing was changed. Pick another folder or work in this one.")
     src = TEMPLATES / "workspace"
+    location = storage_location or f"local:{target.resolve().as_posix()}/"
+    if not LOCATION_RE.fullmatch(location):
+        raise ValueError(f"storage location {location!r} must look like local:<path> or google-drive:coach-me/")
     values = {
         "athlete_name": name, "units": units, "timezone": timezone, "surface": surface,
         "connector": connector, "watch_push": "true" if connector in PUSH_CAPABLE else "false",
         "method": method, "method_chosen_by": method_chosen_by, "modules_json": json.dumps(list(modules)),
-        "storage": storage, "created": (today or dt.date.today()).isoformat(),
+        "storage": storage, "storage_location": location, "created": (today or dt.date.today()).isoformat(),
         "season_year": str((today or dt.date.today()).year), "ledger_id": str(uuid.uuid4()),
         "onboarding_status": "complete" if complete else "in_progress", "last_step": str(int(last_step)),
         "now": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
@@ -104,6 +111,8 @@ def main(argv=None):
     ap.add_argument("--method-chosen-by", choices=["athlete", "coach"], default="coach")
     ap.add_argument("--modules", type=csv_list(MODULES), default=["road"], help=f"comma list of {', '.join(MODULES)}")
     ap.add_argument("--storage", choices=STORAGE, default="workspace")
+    ap.add_argument("--storage-location", help="where the folder lives, <place>:<path> (default local:<DIR>/); "
+                    "e.g. google-drive:coach-me/ when it is a synced cloud folder")
     ap.add_argument("--last-step", type=int, default=0, choices=range(0, 10), help="last completed onboarding step (0-9)")
     ap.add_argument("--complete", action="store_true", help="mark onboarding complete")
     a = ap.parse_args(argv)
@@ -119,7 +128,11 @@ def main(argv=None):
     try:
         written = init(a.dir, a.name, a.units, a.timezone, a.surface, a.connector, a.method,
                        a.method_chosen_by, a.modules, a.storage,
-                       last_step=a.last_step or (9 if a.complete else 0), complete=a.complete)
+                       last_step=a.last_step or (9 if a.complete else 0), complete=a.complete,
+                       storage_location=a.storage_location)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     except FileExistsError as e:
         print(f"refused: {e}", file=sys.stderr)
         if a.complete or a.last_step:

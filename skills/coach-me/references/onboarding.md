@@ -24,7 +24,7 @@ The athlete taps; you compute. Aim for these rounds, and cut questions before yo
 | 4 Interview | 3 rounds | 3 min |
 | 5 Goals | 1-2 rounds | 1.5 min |
 | 6-7 Method, schedule, modules | 2 rounds | 1.5 min |
-| 8 Store | chat mode: connect Drive once; workspace: nothing | 0-1 min |
+| 8 Store and card | chat: connect a file store once (or take the zip / file fallback); workspace: nothing; both: glance at the card | 0-1 min |
 | 9 Season and week 1 | look at the season page and the week page, 1 round | 1.5 min |
 
 ### Short path: first-timers and feel-only athletes (four rounds)
@@ -56,7 +56,7 @@ Then check the surface silently, without asking the athlete:
 
 - **Filesystem and python3** (try `python3 --version`): both present → workspace mode. Otherwise → chat mode.
 - **Connector tools** already loaded: COROS, intervals.icu, Strava, Garmin, or a Health integration (by tool names).
-- **Store tools**: Google Drive, Notion, Google Sheets.
+- **Store tools**: any file store that can read, write and list (Google Drive, OneDrive, Dropbox, Box, Notion, GitHub), Google Sheets, and code execution (`storage/chat-stores.md`).
 - **Question tool** and **renderer** (artifact, canvas, or neither).
 
 Write what you found into the working copy (`connectors`, `connectors.store`). Done when the mode is set and you know which connector, store and question tools exist.
@@ -79,6 +79,8 @@ Done when a test pull returned a real activity, or the athlete chose feel-only m
 ## Step 3. History sync and baseline facts
 
 Pull the last 12 months, or all the connector allows (some keep only about 30 days; a bulk export zip fills the rest: `connectors/files.md`). Then compute the baseline.
+
+**Compute it with the script** where python runs: write the pulled history as normalized rows (JSON lines or CSV: `date`, `sport`, `duration_s`, and where known `distance_m`, `elevation_m`, `avg_hr`, `max_hr`, `source`, `id`, `race`), then `python3 -I <skill>/scripts/history_baseline.py <file> --json` (add `--max-hr` and `--rest-hr`, and `--lt1-hr` when known) prints the volume, longest-session, consistency, best-effort, intensity-mix and data-gap rows below. Zone anchors and the readiness baseline come from `paces.py` and `trends.py`, as the table says.
 
 **Where the history goes.** Synced history is input for the baseline, not a year of daily logs. Workspace: write it once as normalized rows in `data/history/` (one JSON object per activity per line: date, sport, distance, moving time, avg HR, source id), then set the marker with `python3 -I <skill>/scripts/workspace_tool.py set history.synced_through=YYYY-MM-DD`; session start pulls only activities newer than the marker, and daily logs start from onboarding day. Chat mode: keep only the computed facts below; the raw history stays with the connector. Compute with python where it runs; without code execution, work it out from the pulled summaries step by step and leave out any number you couldn't compute. Every number here goes into the store, so each must pass hard rule 3.
 
@@ -188,14 +190,15 @@ Write `method` {name, chosen_by, why, adopted_on} and log the choice in the deci
 
 Write `schedule` (available and blocked days, long day, hours, max session length, time of day, strength preference, fixed sessions, life load) and `profile.modules_on`. Done when every schedule field above has a value and the modules are named to the athlete.
 
-## Step 8. Store setup
+## Step 8. Store and coach card
 
-Follow `storage/index.md` for the mode.
+Follow `storage/index.md` for the mode: the same coaching folder everywhere, only its place changes.
 
-- **Workspace mode**: the workspace already exists from the first save (below, They stop mid-way). Write the whole working copy into its files (record map: `storage/index.md`) and set `onboarding.last_step` in `coach.json`.
-- **Chat mode**: set up Tier 1 in the surface's section of `storage/chat-stores.md` (claude.ai and ChatGPT: the coach creates `athlete-ledger.json` in Google Drive; Gemini: the athlete pastes the Ledger into a Google Doc). Then **test write and read back**: save, read the file back, and confirm `ledger_id` and `rev` match. A failed test falls to the next tier in the same turn, said in one line. Where a Sheets tool can append (claude.ai's Google Sheets connector; ChatGPT only if the test append works), also create the Sheet log `Coach Me log` with its two tabs and test-append a row (`storage/chat-stores.md`, Sheet log); terminal athletes moving to chat fill it from `ledger.py export-log`. Tell the athlete where their coach notes live, and once that they can turn the chat's own memory off for coaching because the Ledger replaces it.
+- **Workspace mode**: the workspace already exists from the first save (below, They stop mid-way). Write the whole working copy into its files (record map: `storage/index.md`) and set `onboarding.last_step` in `coach.json`. The card's Setup says `local:<folder>`; when the folder sits in a Drive, OneDrive or Dropbox desktop-synced folder, set the store's place instead (`workspace_tool.py set storage.location=google-drive:coach-me/`) so a chat can find it.
+- **Chat mode**: detect the store tools this chat has, propose where to keep the folder in one line, and set it up per `storage/chat-stores.md` (Setting up the folder): the coach creates `coach-me/` itself (on Google Drive, Claude can edit only files it created: say so), writes the files, and **reads back** `coach-card.md`. Nothing connected: the zip where code runs, else the Ledger file (`storage/chat-stores.md`). A failed test falls to the next option in the same turn, said in one line. A Sheet log only if the athlete wants one (`storage/chat-stores.md`, Sheet log).
+- **The card, both modes**: write `coach-card.md` (`storage/index.md`, Coach card): Bio from the story round, Preferences from the loves, dreads and schedule rounds, Setup (watch connector, storage location, Sheet log, units, timezone, method), Personal rules if they stated any. Show it in one message and tell them they can paste it into this app's standing instructions (Claude Project instructions, ChatGPT custom instructions, an `AGENTS.md`) so any new chat knows them and where their folder lives. Tell them once that they can turn the chat's own memory off for coaching because the folder and card replace it.
 
-Done when the store holds the working copy and a read-back confirmed it (workspace: the files exist and `coach.json` points at them).
+Done when the store holds the working copy and a read-back confirmed it (workspace: the files exist and `coach.json` points at them), and the card's Setup is filled.
 
 ## Step 9. First block, week 1, the watch question
 
@@ -244,7 +247,7 @@ Run step 2's test pull, then steps 3 and 4 again in delta form: sync the history
 **Save as you go.** After every round, save the working copy with an `onboarding` status: the last completed step and the facts so far.
 
 - Workspace mode: the first save runs `python3 -I <skill>/scripts/coach_init.py <dir> --last-step N` with whatever is known (name, units, timezone, connector; every option is optional, `--help` lists them), in the working directory, or in a new `coach-me/` folder inside it when it already holds unrelated files (said in one line). Later saves write into its files and update `coach.json`'s `onboarding` block (`last_step` is the last completed step, 0-9).
-- Chat mode, before step 8: if the athlete says they have to go, run step 8 now with what you have; if the store isn't connected yet, hand them the partial Ledger as a download (Tier 3) in one line: "Attach this next time and we'll pick up where we stopped."
+- Chat mode, before step 8: if the athlete says they have to go, run step 8 now with what you have; if no store is connected yet, hand them the partial folder as a zip (or, without code, the partial Ledger as a download) in one line: "Attach this next time and we'll pick up where we stopped."
 
 **Resume.** When the store shows onboarding incomplete, greet them back in one line, say what's done ("We have your history and goals; schedule and your first week are left."), and start at the first step whose done-when isn't true. Re-ask nothing already in the store.
 
@@ -254,7 +257,8 @@ Coaching starts only when every line is true in the store. A line can be satisfi
 
 - [ ] **Profile**: first name, units, timezone, sports, modules on, experience
 - [ ] **Connector**: primary connector with a successful test pull, or `none` (feel-only); push on or off; one writer per watch
-- [ ] **Store**: mode set; workspace files created, or Ledger saved at a named tier with a confirmed read-back
+- [ ] **Store**: the coaching folder written where the card's Setup says (local, a connected store, or a zip), or the Ledger file handed over; a confirmed read-back
+- [ ] **Card**: `coach-card.md` with Bio, Preferences, a filled Setup, and Personal rules (or none yet); shown to the athlete
 - [ ] **Baseline**: weekly volume by sport, longest session per sport in the last 30 days, consistency, best efforts, readiness baseline, data gaps (or "no data")
 - [ ] **Zones**: anchor with source and date (or `feel`), table passed the pace sanity check, template values marked
 - [ ] **Health**: injuries, conditions, medication (or "none" / "not shared"), illness now, any doctor's-check flag

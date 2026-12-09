@@ -71,6 +71,9 @@ class LedgerTest(unittest.TestCase):
         L2["decisions"]["closed_recent"] = [d for d in L2["decisions"]["closed_recent"]
                                             if not d["decision"].startswith("Imported Athlete Ledger")]
         self.assertEqual(L2["rev"], 2)  # import took rev 1 straight, export bumped it
+        # coach.json is the home of the setup facts: b's card names b's folder, everything else is a's card
+        self.assertIn(f"- **Storage:** local:{b.resolve().as_posix()}/", L2["card"]["text"])
+        L2["card"]["text"] = L2["card"]["text"].replace(f"local:{b.resolve().as_posix()}/", f"local:{self.a.resolve().as_posix()}/")
         for key in set(L1) - ENVELOPE:
             self.assertEqual(strip(L2[key]), strip(L1[key]), key)
         self.assertIn("Imported Athlete Ledger rev 1", (b / "data/decisions-log.md").read_text())

@@ -51,11 +51,11 @@ from coachlib import ledger_map as lm  # noqa: E402
 from coachlib import season_model as sm  # noqa: E402
 from coachlib.jsonschema_lite import validate as schema_validate  # noqa: E402
 
-SCHEMA_VERSION = wsl.SCHEMA_VERSION  # 1.1: season id/year/objective/calendar, block phase/emphasis, races, readiness context
+SCHEMA_VERSION = wsl.SCHEMA_VERSION  # 1.1: season id/year/objective/calendar, block phase/emphasis, races, readiness context; 1.2: card
 TARGET_BYTES = 40 * 1024
 CAP_BYTES = 60 * 1024
 SINGLE = ["onboarding", "profile", "schedule", "connectors", "method", "zones", "season", "block_current",
-          "week_current", "week_next", "portrait", "summaries", "load"]
+          "week_current", "week_next", "portrait", "card", "summaries", "load"]
 SECRET_RE = re.compile(r"(access_token|refresh_token|api[_-]?key|password|client_secret|bearer\s+[a-z0-9._-]{12,}|"
                        r"authorization:)", re.I)
 
@@ -213,7 +213,7 @@ def compact(L, as_of):
     return done
 
 
-PROTECTED = ("goals", "zones", "health", "week_current", "week_next", "races")  # races: upcoming plans are never shortened
+PROTECTED = ("goals", "zones", "health", "week_current", "week_next", "races", "card")  # races: upcoming plans are never shortened
 
 
 def _shorten(L, limit):

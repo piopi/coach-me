@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "created": "{{created}}",
   "athlete": {
     "name": "{{athlete_name}}",
@@ -23,6 +23,8 @@
   "modules": {{modules_json}},
   "storage": {
     "mode": "{{storage}}",
+    "location": "{{storage_location}}",
+    "sheet": "none",
     "ledger_path": null
   },
   "ledger": {
@@ -30,6 +32,7 @@
     "rev": 0
   },
   "paths": {
+    "card": "coach-card.md",
     "profile": "data/athlete/profile.md",
     "goals": "data/athlete/goals.md",
     "portrait": "data/athlete/portrait.md",

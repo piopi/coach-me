@@ -134,7 +134,15 @@ Setup for each is in [connectors](skills/coach-me/references/connectors/index.md
 
 ![Where your data lives](docs/features/your-data.png)
 
-Your full workout history stays in your watch account, and in the chat apps also in a Google Sheet log when you connect Google Sheets. Nothing goes through a server of ours, and no passwords or keys are stored.
+The coach keeps one folder of plain text files for you: your plan, your logs, your goals, and a short card about you. The folder looks the same wherever you use the coach; only where it sits changes:
+
+- **Terminal agents** (Claude Code, Codex, Gemini CLI): on your computer.
+- **Chat apps** (claude.ai, ChatGPT): in a `coach-me` folder the coach creates in the file storage you connect, such as Google Drive, OneDrive, Dropbox, Box or Notion. On Google Drive, Claude can only edit files it created, so let the coach make the folder.
+- **Nothing connected**: the coach hands you the folder as a zip, or a single file, to attach next time.
+
+The card, `coach-card.md`, says who you are, what you like and dislike, and where your folder lives. Paste it into a Project's instructions or ChatGPT's custom instructions and a new chat knows you. Say "show my card" to see or change it. Each session starts by checking that your watch and your folder are reachable; if one isn't, the coach tells you how to connect it.
+
+Your raw workouts stay in your watch account. Nothing goes through a server of ours, and no passwords or keys are stored.
 
 ## Contributing
 

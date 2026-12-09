@@ -2,7 +2,7 @@
 
 Read when: you load, save, compact, validate or merge a Ledger; two copies disagree; or a Ledger is over its size target.
 
-The Athlete Ledger is one versioned JSON document, `athlete-ledger.json`, holding everything the coach must remember about one athlete. Chat mode lives on it; a workspace exports and imports it (`workspace.md`). The machine contract is `../../schemas/athlete-ledger.schema.json`; this file is the prose rules, for surfaces with no code as much as for scripts. With code execution, `ledger.py validate` and `ledger.py compact` enforce them.
+The Athlete Ledger is one versioned JSON document, `athlete-ledger.json`, holding everything the coach must remember about one athlete. It is the export and backup of a coaching folder, the bridge between two places (`workspace.md`, Moving between modes), and the store only when a chat has no file store and no code execution (`chat-stores.md`, Ledger fallback). A workspace exports and imports it. The machine contract is `../../schemas/athlete-ledger.schema.json`; this file is the prose rules, for surfaces with no code as much as for scripts. With code execution, `ledger.py validate` and `ledger.py compact` enforce them.
 
 ## Principles
 
@@ -47,22 +47,23 @@ Field names are exact (the schema rejects any other key). Every section also car
 | `progress` | `next_test`, `markers[]` {`id`, `name`, `protocol`, `noise_band`, `baseline`, `last`, `best`, `trend`, `next_test`}, `wins[]` {`date`, `text`}, `year_over_year[]` {`marker`, `year_ago`, `now`, `change`} | wins: last 20; year_over_year: 20 |
 | `decisions` | `open[]` and `closed_recent[]` of {`id`, `date`, `decision`, `data`, `owner` (coach / athlete / together), `would_change_if`, `revisit_on`, `status`, `updated_at`}; `archive_summary` (one paragraph). A superseded item moves to closed_recent with the status "superseded by" plus the new id (index.md, Decisions log) | closed_recent: last 20 |
 | `portrait` | `story` (≤600 chars), `loves`, `hates`, `dislikes`, `what_works_on_them`, `voice_notes` (each an array of short strings), `overrides_pattern`, `notes` (≤2,000 chars: portrait text the other fields don't hold, kept verbatim) | |
+| `card` | `text` (the coach card, `coach-card.md`, verbatim, ≤6,000 chars). Optional: Ledgers before 1.2 have none, and a section left out leaves the workspace's card alone | |
 | `summaries` | `season_so_far` (≤800 chars), `last_session` (≤300 chars) | |
 | `conflicts[]` | {`at`, `field`, `kept`, `dropped`}: the merge audit | last 10 |
 
-**Never in the Ledger:** passwords, API keys, OAuth tokens or codes, cookies, session links with secrets, raw FIT/GPX data, device serials. `connectors.store.location_hint` is a file name or page title, nothing more. Health, medication and weight fields are optional and filled only with what the athlete chose to share.
+**Never in the Ledger:** passwords, API keys, OAuth tokens or codes, cookies, session links with secrets, raw FIT/GPX data, device serials. `connectors.store.location_hint` is a file name, page title or storage location, nothing more. Health, medication and weight fields are optional and filled only with what the athlete chose to share.
 
 ## Writing a Ledger by hand
 
 Types and values the schema accepts, for a surface writing the JSON itself (anything else is refused):
 
-- **Envelope:** `schema_version` `"1.1.0"`; `ledger_id` a UUID string, kept forever; `created_at`, `updated_at` ISO times with a zone (`"2027-01-20T07:00:00+00:00"`); `rev` an integer from 0; `parent_rev` an integer, or null on the very first save; `updated_by` `"<surface>/<model>"`.
+- **Envelope:** `schema_version` `"1.2.0"` (a `1.1.0` Ledger is read as it is); `ledger_id` a UUID string, kept forever; `created_at`, `updated_at` ISO times with a zone (`"2027-01-20T07:00:00+00:00"`); `rev` an integer from 0; `parent_rev` an integer, or null on the very first save; `updated_by` `"<surface>/<model>"`.
 - **Shapes:** dates `YYYY-MM-DD`, clock times `HH:MM`, ISO weeks `YYYY-Www`. Numbers are JSON numbers in SI units (`58`, not `"58 bpm"`); a value not known is `null` or left out; lists are arrays, never one `;`-joined string.
-- **Every section is present**, even empty: `{}` for an object section with nothing known, `[]` for `goals`, `races` and `conflicts`, `null` for `week_current` and `week_next` when there is no plan.
+- **Every section is present** (except `card`, written once the athlete has a card), even empty: `{}` for an object section with nothing known, `[]` for `goals`, `races` and `conflicts`, `null` for `week_current` and `week_next` when there is no plan.
 - `onboarding.status`: `in_progress` / `complete`; `last_step` an integer 0-9.
 - `profile`: `units` `metric` / `imperial` (required); `experience_level` `new` / `returning` / `regular` / `experienced` / `competitive` / null; `birth_year`, `max_hr`, `resting_hr_baseline` integers; `languages`, `sports`, `modules_on` arrays of strings.
 - `schedule`: day lists are arrays of day names (`["Tue", "Thu"]`); `fixed_sessions[]` {`day`, `time` (`"18:30"` or null), `what`}; free text that isn't a session, such as "none", is one item with `day` `""` and the text in `what`; `life_load.value` an integer 1-5.
-- `connectors`: `primary` the connector (`strava`, `garmin`, `coros`, `polar`, `suunto`, `wahoo`, `apple-health`, `intervals-icu`, `files`, `manual`, `none`); `watch_push` true only when that connector can put workouts on the watch; `store.tier` `drive` (Tier 1) / `notion` (Tier 2) / `download` (Tier 3) in chat, `workspace` / `workspace+ledger` from a workspace; `store.location_hint` a file name or page title.
+- `connectors`: `primary` the connector (`strava`, `garmin`, `coros`, `polar`, `suunto`, `wahoo`, `apple-health`, `intervals-icu`, `files`, `manual`, `none`); `watch_push` true only when that connector can put workouts on the watch; `store.tier` where this copy lives: `workspace` / `workspace+ledger` when it was exported from a coaching folder (local, cloud store or zip), `download` on the Ledger fallback, `drive` / `notion` for a Ledger file kept in a store (setups from before the folder); `store.location_hint` a file name, a page title or a storage location like `google-drive:coach-me/`.
 - `method.chosen_by`: `athlete` / `coach` / null.
 - `goals[]`: `type` `race` / `non_race`; `priority` `A` / `B` / `C` / null; `distance_m` metres; `dream`, `target`, `floor` each {`time_s` seconds or null, `text` as the athlete says it}; `odds_label` `stretch bet` / `on the edge` / `on track` / `in the bag` / null; checkpoint `status` `pending` / `met` / `partial` / `missed`.
 - `zones`: bpm, s/km, watts, s/100m. An open-ended zone leaves one end null: Z1 {`low`: null, `high`: 131} is the workspace cell `<= 131`, Z5 {`low`: 173, `high`: null} is `>= 173`.
@@ -79,7 +80,7 @@ A new athlete in chat, before anything is known beyond a first name and a goal. 
 
 ```json
 {
- "schema_version": "1.1.0", "ledger_id": "4f6c2b1e-8d7a-4c3e-9b2f-1a2b3c4d5e6f",
+ "schema_version": "1.2.0", "ledger_id": "4f6c2b1e-8d7a-4c3e-9b2f-1a2b3c4d5e6f",
  "created_at": "2027-01-20T07:00:00+00:00", "rev": 1, "parent_rev": 0,
  "updated_at": "2027-01-20T07:30:00+00:00", "updated_by": "claude.ai/opus",
  "onboarding": {"status": "in_progress", "last_step": 3},
@@ -125,7 +126,7 @@ Run in order and stop as soon as the Ledger is under the target:
 4. Each anchor lineage keeps its last 6 `history` instances (the workspace block keeps them all). Past `season.blocks` beyond the last one shrink to {`id`, `name`, `start`, `end`, `exit_result`}. Finished `races` (`done`, `dnf`, `cancelled`) drop `plan` and keep `result` and `autopsy`; upcoming races are never dropped (the full race file stays in the workspace, `data/races/`). Cap `zones.reanchor_history`, `progress.wins` and `conflicts`.
 5. Still over the cap: shorten free-text fields to their limits.
 
-**Never dropped or shortened:** `goals`, `zones` (anchor and tables), `readiness.baselines`, upcoming `races`, `decisions.open`, `health`, `onboarding`, `week_current` and `week_next`, and the envelope. The full history is kept elsewhere: the workspace markdown in workspace mode, the Sheet log in chat mode when connected (`chat-stores.md`, Sheet log), and the raw workouts in the athlete's watch account (`index.md`, The connector is the archive).
+**Never dropped or shortened:** `card`, `goals`, `zones` (anchor and tables), `readiness.baselines`, upcoming `races`, `decisions.open`, `health`, `onboarding`, `week_current` and `week_next`, and the envelope. The full history is kept elsewhere: the workspace markdown in workspace mode, the Sheet log in chat mode when connected (`chat-stores.md`, Sheet log), and the raw workouts in the athlete's watch account (`index.md`, The connector is the archive).
 
 ## Save sequence
 
@@ -149,11 +150,11 @@ Run in order and stop as soon as the Ledger is under the target:
 2. **Straight line:** one copy's `parent_rev` equals the other's `rev`: take that newer copy whole.
 3. **Fork:** both copies moved on from the same ancestor (for example two chats, or a workspace export plus a chat edit). Merge section by section:
    - **Lists with ids** are unioned by id (`races` by goal id, `progress.year_over_year` by `marker`). When the same id differs, the item with the later `updated_at` wins, falling back to its section's `_updated_at`. A decision closed in one copy and open in the other stays closed when the closing is later.
-   - **Single-valued sections** (`onboarding`, `profile`, `schedule`, `connectors`, `method`, `zones.anchor`, `block_current`, `week_current`, `week_next`, `portrait`, `summaries`) are last-writer-wins on the section's `_updated_at`.
+   - **Single-valued sections** (`onboarding`, `profile`, `schedule`, `connectors`, `method`, `zones.anchor`, `block_current`, `week_current`, `week_next`, `portrait`, `card`, `summaries`) are last-writer-wins on the section's `_updated_at`.
    - **Health is cautious-wins**, whatever the timestamps: `illness_now.value` true beats false, `injury_flags` are unioned, an `active` condition beats `history`, the later `illness_now.date` stands. Clearing a flag needs the athlete to say so this session.
 4. Record every dropped value in `conflicts[]` {at, field, kept, dropped} and tell the athlete each one in one line ("Two versions of Thursday's session: I kept the 8×400 from Tuesday's chat.").
 5. Set `rev = max(revs) + 1`, `parent_rev = max(revs)`, then run the save sequence (the union can bring back items compaction had folded).
 
 ## Versions
 
-`schema_version` is semver (`1.x.y`). A minor bump adds optional fields: read older minor versions as they are. A major bump needs a migration; `ledger.py import` and `validate` apply it where code runs, and its steps are written here for surfaces without code. Major version 1 has no migrations yet.
+`schema_version` is semver (`1.x.y`). A minor bump adds optional fields: read older minor versions as they are. A major bump needs a migration; `ledger.py import` and `validate` apply it where code runs, and its steps are written here for surfaces without code. Major version 1 has no migrations yet. 1.2 added the optional `card`; on import its text is written to `coach-card.md` byte for byte, then the card's Setup lines follow the receiving workspace's `coach.json` (its storage location is where the files now live).

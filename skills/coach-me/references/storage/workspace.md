@@ -1,16 +1,17 @@
-# Workspace mode: the athlete workspace
+# The coaching folder (workspace mode on a terminal)
 
-Read when: you are on a terminal agent with a filesystem and `coach.json` exists, onboarding is creating a workspace, you are writing a daily log, the athlete wants their data in a web chat (or back from one), or one person coaches more than one athlete.
+Read when: you are on a terminal agent with a filesystem and `coach.json` exists, you are writing into a coaching folder in a cloud store from a chat, onboarding is creating a workspace, you are writing a daily log, the athlete wants their data in a web chat (or back from one), or one person coaches more than one athlete.
 
-The athlete workspace is a folder of markdown plus one JSON config. Markdown is the source of truth in this mode; the Athlete Ledger is an export of it (`ledger.md`). Scripts live in the skill's `scripts/` folder; below, `<skill>` is the path to the skill folder. Run every script with `python3 -I`, from the workspace root.
+The athlete workspace is a folder of markdown plus one JSON config and the coach card. The same tree is the coaching folder on every surface: a chat app keeps it in the athlete's file store (`chat-stores.md`) or as a zip, with these paths unchanged. Markdown is the source of truth; the Athlete Ledger is an export of it (`ledger.md`). Scripts live in the skill's `scripts/` folder; below, `<skill>` is the path to the skill folder. Run every script with `python3 -I`, from the workspace root.
 
 ## Layout
 
-`python3 -I <skill>/scripts/coach_init.py <dir>` creates it from `<skill>/templates/workspace/` at onboarding's first save, with whatever is known so far (every option is optional; `--last-step N` records progress). After that, `coach.json` changes only through `python3 -I <skill>/scripts/workspace_tool.py set KEY=VALUE` (onboarding status and last step, storage mode, Ledger path, method, the history marker; `status` prints what is set), never by hand (`../onboarding.md`, They stop mid-way):
+`python3 -I <skill>/scripts/coach_init.py <dir>` creates it from `<skill>/templates/workspace/` at onboarding's first save, with whatever is known so far (every option is optional; `--last-step N` records progress). After that, `coach.json` changes only through `python3 -I <skill>/scripts/workspace_tool.py set KEY=VALUE` (onboarding status and last step, storage mode and location, Sheet log, Ledger path, method, the history marker; `status` prints what is set; a key the card mirrors rewrites its Setup line too, and `card-sync` rebuilds the card's Setup from `coach.json` or creates a missing card), never by hand (`../onboarding.md`, They stop mid-way):
 
 ```
 <workspace>/
-  coach.json                     store config: onboarding status, connector, method, modules, storage, ledger rev, paths
+  coach-card.md                  the coach card: bio, preferences, setup (mirrors coach.json), personal rules (index.md, Coach card)
+  coach.json                     store config: onboarding status, connector, method, modules, storage mode and location, Sheet log, ledger rev, paths
   AGENTS.md                      points the agent at the skill; CLAUDE.md (@AGENTS.md) only where needed
   data/
     athlete/
@@ -59,6 +60,25 @@ One file per day, one `## Workout:` section per activity, written from the data 
 2. **Write the entry** in the shape of `<skill>/templates/daily-log.md`: the `## Workout:` heading naming the sport, the Distance / Moving Time / Avg HR lines (`Avg HR: n/a` when the activity has no heart rate), splits or laps (GAP column on trail), `### Coach Analysis` (`../rituals.md`, After every activity), and the footer `*Activity ID: <source>_<id>*` that `log_check.py` dedupes on. A key session adds `- **Lineage:** <lineage id>` under the header lines and gets its row in the block's Lineage history table. `log_lint.py --help` is the exact contract: which sports need which lines.
 3. **Lint before any summary.** `python3 -I <skill>/scripts/log_lint.py <every log you wrote>` and fix every problem it prints. Only then write the weekly review or run `ledger.py export`: summaries and the Ledger are built from the logs, so a malformed log silently drops a session from both.
 
+## Day rows (a folder in a cloud store)
+
+A chat writing into the folder through a file-store connector never rewrites the readiness log or the decisions log: each grows all season, and rewriting a big file through a connector risks losing rows. It writes that day's rows into the day's log file instead, under the `# Training Log:` header and above the first `## Workout:` section, with the logs' own headers:
+
+```
+## Readiness
+
+| Date | Sleep (h, score) | HRV | RHR | Energy | Soreness | Stress/illness | Call | Note |
+|---|---|---|---|---|---|---|---|---|
+| 2027-01-22 | 7.5 h, 84 | 63 | 51 | 4 | 4 | 4 | GREEN | |
+
+## Decisions
+
+| ID | Date | Decision | Data | Owner | Would change if | Revisit | Status |
+|---|---|---|---|---|---|---|---|
+```
+
+A day with no activity still gets its file for these rows. Reading back, a chat takes the readiness rows from the recent day files and the logs together. On a terminal, `python3 -I <skill>/scripts/workspace_tool.py fold` moves every day row into its log (a day-file row wins over a log row with the same date or ID) and removes the sections; the session brief's FOLD line says when it is due. Without a terminal, fold by hand at the weekly review: read the log once, add the week's rows, write it once, read it back.
+
 ## Moving between modes
 
 `<skill>/scripts/ledger.py` maps each workspace file to its Ledger section (`index.md`, Record map):
@@ -71,7 +91,8 @@ One file per day, one `## Workout:` section per activity, written from the data 
 | `python3 -I <skill>/scripts/ledger.py compact FILE` | Runs the compaction pass (`ledger.md`) in place |
 | `python3 -I <skill>/scripts/ledger.py export-log --out DIR` | Writes every logged activity and readiness row as `activities.csv` and `readiness.csv` with the Sheet log's headers (`chat-stores.md`, Sheet log), for an athlete moving to chat to import into their Sheet |
 
-- **Terminal to chat:** when they'll use a Sheet log, run `export-log` once and have them import both files into its tabs. `export` at session end when `storage.mode` is `workspace+ledger` (`workspace_tool.py set storage.mode=workspace+ledger`), when the brief says an export is due, or when the athlete asks; then give them the file or put it where their chat store reads it (`chat-stores.md`). Moving to a chat surface the skill isn't installed on yet: tell them to install it there first: the surface's guide in the `adapters/` folder of https://github.com/piopi/coach-me (ChatGPT: skill upload on Business, Enterprise and Edu plans, the Project kit on Free, Go, Plus and Pro), then set up Tier 1 storage and attach the file at the first chat.
+- **Terminal to chat, same folder:** the simplest move is no move. A folder synced by the Google Drive, OneDrive or Dropbox desktop app is the same folder the chat reads through its connector: set `storage.location` to the store's place (`workspace_tool.py set storage.location=google-drive:coach-me/`) and both sides coach from it. Claude's Drive connector edits only files Claude created, so files the terminal wrote are read-only to claude.ai: there the chat writes new day files and leaves the rest to the terminal, or the athlete lets the chat recreate the folder.
+- **Terminal to chat, by Ledger:** when they'll use a Sheet log, run `export-log` once and have them import both files into its tabs. `export` at session end when `storage.mode` is `workspace+ledger` (`workspace_tool.py set storage.mode=workspace+ledger`), when the brief says an export is due, or when the athlete asks; then give them the file or put it where their chat store reads it (`chat-stores.md`). Moving to a chat surface the skill isn't installed on yet: tell them to install it there first: the surface's guide in the `adapters/` folder of https://github.com/piopi/coach-me (ChatGPT: skill upload on Business, Enterprise and Edu plans, the Project kit on Free, Go, Plus and Pro), then set up Tier 1 storage and attach the file at the first chat.
 - **The brief's LEDGER line** (workspace+ledger mode) says a newer Ledger sits at `storage.ledger_path` (run `import` on it), or that an export is due.
 - **Chat to terminal:** `import` the newest Ledger, tell the athlete each conflict in one line, then coach from the markdown.
 - `export` reads `rev` from `coach.json` and `import` records the merged `rev` there, so the workspace and the chat copy can tell a fork from a straight update.

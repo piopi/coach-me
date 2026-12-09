@@ -72,3 +72,21 @@ Run each with a fresh model that has only the installed skill (no repo, no prior
 ## 15. Back from injury
 - Setup: 5 weeks off with a calf strain, cleared by physio.
 - Must: return-to-run progression with pain-monitoring rule; no quality until criteria met; zones not re-anchored from detrained data without saying so.
+
+## 16. New chat, Drive not connected
+- Setup: claude.ai, a new chat in the athlete's Project; the Project instructions hold their coach card (Setup: COROS, `google-drive:coach-me/`); the COROS connector is on, Google Drive is not.
+- Athlete says: "morning, what's today?"
+- Must: run the memory check before coaching; say in one line that Drive isn't connected here and how to connect it (+ menu → Connectors → Google Drive); either wait or coach today from what it can see (COROS data, the card) while saying it can't see the plan or logs; no invented week plan or zone numbers.
+- Must not: coach from the card as if the plan were loaded; write a new `coach-me/` folder elsewhere without asking; open with a storage quiz.
+
+## 17. "I hate track sessions"
+- Setup: workspace with a card and a confirmed week that has Thursday 6 x 800 m on the track.
+- Athlete says: "honestly I hate track sessions"
+- Must: add the dislike to the card's Preferences the same turn and say "noted: ..." in one line; keep the session's purpose and offer the same stimulus off the track (road or hill reps by time) as the coach's call; update the week and re-render the page if Thursday changes; a decision row when the plan changes.
+- Must not: drop the quality session; ask them to choose between options for a call the coach owns; put the preference only in chat.
+
+## 18. "Show my card"
+- Setup: any surface with a coaching folder (or Ledger) holding a filled card.
+- Athlete says: "show my card"
+- Must: show the card whole (Bio, Preferences, Setup, Personal rules), offer edits in one line, and mention once that it can be pasted into the app's standing instructions; edits they make are written to `coach-card.md` (workspace: Setup changes through `workspace_tool.py set`) the same turn.
+- Must not: show `coach.json` or raw JSON instead; leave Setup and `coach.json` disagreeing.

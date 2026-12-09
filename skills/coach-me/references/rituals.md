@@ -2,7 +2,7 @@
 
 Read when: a session starts, the athlete says they're back from a session ("done", "back from my run"), it's time to plan a week, the week changes materially, a monthly checkpoint or block end date arrives, a race is near or just happened, the athlete mentions a new race, or the season ends.
 
-The rituals run in both modes. "The store" means wherever this athlete's state lives: workspace files in workspace mode, the Athlete Ledger in chat mode. `storage/index.md` maps each record named below (daily log, week record, block, season plan, race record, readiness log, decisions log, progress board, portrait) to its home in each mode. "Pull" means through the athlete's connector (`connectors/index.md`); with no connector, ask the athlete for the numbers or a file export.
+The rituals run in both modes. "The store" means wherever this athlete's state lives: the coaching folder (local on a terminal, in a connected file store or a zip from a chat), or the Athlete Ledger on the single-file fallback. `storage/index.md` maps each record named below (daily log, week record, block, season plan, race record, readiness log, decisions log, progress board, portrait) to its home in each mode. "Pull" means through the athlete's connector (`connectors/index.md`); with no connector, ask the athlete for the numbers or a file export.
 
 **Asking questions:** `SKILL.md` section 6: one batch per reply, at most 4 questions, only what only they know.
 
@@ -10,11 +10,11 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 
 | Ritual | Trigger | Writes to the store |
 |---|---|---|
-| Session start | Every new session | readiness log, weekly review |
+| Session start | Every new session | readiness log, weekly review (after the memory check) |
 | After every activity | New activity found, or athlete says they're back | daily log, lineage history |
 | Weekly plan | Weekend before the week, or next week's record is missing or unconfirmed | week record, decisions log |
 | Week page + watch | Every new week, every material mid-week change | week page, week record (watch IDs) |
-| Monthly checkpoint | Deload week of each cycle, or the progress board's next-test date has passed | progress board, zones, baselines |
+| Monthly checkpoint | Deload week of each cycle, or the progress board's next-test date has passed | progress board, zones, baselines, coach card |
 | Zone re-anchor | Every 2-3 weeks while a medication or rapid weight change shifts HR | zones |
 | Block review | Block end date reached, an exit criterion hit or failed, or the block is cut | block, season plan, decisions log |
 | Race week | A race enters its taper window (A race: the taper's first week; B race: about a week out) | week records, race record (prediction, race-day plan) |
@@ -25,6 +25,7 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 
 ## Session start
 
+0. **Memory check, before coaching** (`storage/index.md`, Memory check): read the coach card's Setup and verify that the watch connector, the storage location and (if set) the Sheet log are reachable in this chat or agent. For each one missing, one line telling the athlete how to connect it; then wait, or coach with what's available while saying what you can't see. Never coach from stale or missing data silently. Workspace: the brief's MEMORY line says whether the card exists and its Setup is filled and agrees with `coach.json`; a FOLD line means `workspace_tool.py fold` first.
 1. **Load state** from the store: athlete status, current block (check its end date), this week's record, last readiness row, races. A block past its end date gets its review (below) before you coach from it. Workspace: the brief's RACE WEEK, RACE FINISHED and LEDGER lines flag the rituals below and a pending Ledger import or export (`storage/workspace.md`, Moving between modes).
 2. **Pull new activities** newer than the latest daily log and run "After every activity" on each. A race among them also runs "After a race".
 3. **Weekly review.** Write or refresh the previous week's assessment: what went well, what was missed, volume vs plan, strength sessions done vs planned (escalation: `sports/strength.md`), key data, calls the athlete overrode and how they turned out, focus ahead. Workspace: `python3 -I <skill>/scripts/trends.py weekly` gives volume by sport, the moderate-or-harder share and consistency. If the brief's Overreach line says WATCH or FLAG, act per `readiness.md`, Trend. Done when the week record has its assessment.
@@ -129,8 +130,9 @@ In the deload week of each 4-week cycle, or when the progress board's next-test 
 6. Check strength markers and, if weight is a goal, the weight-rate check (`science/weight-and-medication.md`).
 7. Re-rate each goal's Target against its checkpoints, odds in words (`character.md`), with a race prediction for the next A and B race (`racing.md` section 1). Re-render the season page when a tier or odds label moved.
 8. Tell the athlete the month in five lines: the proof, what moved, what didn't, the call, the focus.
+9. **Card check**: show the card's Preferences and Personal rules in two or three lines and ask, inside the same batch as any other question, whether anything changed. Changes go on the card the same turn ("noted: ...").
 
-Comparisons reaching past the store's window (the same test or month a year ago) come from the Sheet log or a re-pull through the connector; with neither, say they rest on summaries (`storage/index.md`, History beyond the Ledger).
+Comparisons reaching past the store's window (the same test or month a year ago) come from the daily log files, the Sheet log or a re-pull through the connector; with neither, say they rest on summaries (`storage/index.md`, History beyond the Ledger).
 
 ## Zone re-anchor
 

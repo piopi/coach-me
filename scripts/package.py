@@ -372,7 +372,7 @@ PATH_TOKEN_RE = re.compile(r"(?<![\w.-])((?:<skill>/|\.\./|\./)?[\w.<>/-]*[\w-]\
 SCRIPT_RE = re.compile(r"(?<![\w-])([\w-]+\.py)\b(.*)")
 FLAG_RE = re.compile(r"(?<![\w-])(--[a-z][a-z0-9-]*)")
 # Files that live in an athlete workspace or a chat store, not in the skill folder.
-RUNTIME_NAMES = {"coach.json", "AGENTS.md", "CLAUDE.md", "week.json", "athlete-ledger.json", "README.md"}
+RUNTIME_NAMES = {"coach.json", "coach-card.md", "AGENTS.md", "CLAUDE.md", "week.json", "athlete-ledger.json", "README.md"}
 
 
 def _is_runtime_path(token: str) -> bool:
