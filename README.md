@@ -4,6 +4,24 @@ An AI endurance coach you run on your own LLM: Claude, ChatGPT, Gemini, Codex, C
 
 For runners, trail runners, triathletes, cyclists and swimmers, from first 5k to sub-3 marathon. Strength is built in.
 
+## Install in 2 minutes (no coding)
+
+**[⬇️ Download the latest release](https://github.com/piopi/coach-me/releases/latest)**, then follow the pictures for your app:
+
+<details open><summary><b>Claude (claude.ai or the Claude app)</b></summary>
+
+![How to install coach-me on Claude](docs/install/install-claude.png)
+
+</details>
+
+<details><summary><b>ChatGPT</b></summary>
+
+![How to install coach-me on ChatGPT](docs/install/install-chatgpt.png)
+
+</details>
+
+Using Claude Code, Codex or another terminal agent? See [Install](#install) below.
+
 ## What using it feels like
 
 You only ever need four phrases:
