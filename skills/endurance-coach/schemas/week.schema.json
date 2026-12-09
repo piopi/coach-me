@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/piopi/endurance-coach/schemas/week.schema.json",
+  "title": "Week plan",
+  "description": "The single week data model. week_page.py (HTML + markdown), export_workouts.py (FIT, ZWO, ICS) and the watch push all read this. Rules JSON Schema cannot express (7 consecutive dates matching the ISO week, key sessions need fallbacks except races, a session moved after its push is flagged, repeat steps need children, low <= high) are enforced by scripts/week_model.py.",
+  "type": "object",
+  "required": ["schema_version", "week", "start_date", "objective", "units", "days"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "week": {"type": "string", "pattern": "^[0-9]{4}-W[0-9]{2}$", "description": "ISO week, e.g. 2027-W03"},
+    "start_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Monday of the ISO week"},
+    "title": {"type": "string", "description": "Optional heading; defaults to the date range"},
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "One plain sentence: what this week is for"
+    },
+    "context": {"type": "string", "maxLength": 160, "description": "Optional one line: block and weeks to the goal race"},
+    "status": {"type": "string", "enum": ["draft", "confirmed", "done"]},
+    "units": {"type": "string", "enum": ["metric", "imperial"]},
+    "days": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/day"}},
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "day": {
+      "type": "object",
+      "required": ["date", "sessions"],
+      "additionalProperties": false,
+      "properties": {
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "note": {"type": "string", "description": "Life note for the day, e.g. 'late meeting'"},
+        "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}, "description": "Empty array = rest day"}
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["id", "sport", "title", "purpose", "intensity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Our stable id for the session, unique within the week (e.g. 'tue-threshold'); used for file names and calendar UIDs. Never the connector's id: that is watch.external_id"
+        },
+        "sport": {
+          "type": "string",
+          "enum": [
+            "run",
+            "trail_run",
+            "bike",
+            "indoor_bike",
+            "swim",
+            "open_water",
+            "strength",
+            "mobility",
+            "walk",
+            "hike",
+            "rest",
+            "other"
+          ]
+        },
+        "title": {"type": "string", "minLength": 1, "maxLength": 60},
+        "purpose": {"type": "string", "minLength": 1, "description": "What the session does for them, in plain words"},
+        "key": {"type": "boolean", "description": "A key session: needs fallback tiers"},
+        "intensity": {
+          "type": "string",
+          "enum": ["rest", "recovery", "easy", "steady", "tempo", "threshold", "vo2", "race", "strength", "mobility"],
+          "description": "Colour key"
+        },
+        "intensity_label": {"type": "string", "description": "Plain words for the effort, e.g. 'Easy, chatty pace'"},
+        "time_of_day": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"},
+        "duration_min": {"type": "number", "minimum": 0, "maximum": 1440},
+        "distance": {"$ref": "#/$defs/distance"},
+        "targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Plain text with numbers, shown as written. Numbers must come from their zones file.",
+          "properties": {
+            "pace": {"type": "string"},
+            "hr": {"type": "string"},
+            "power": {"type": "string"},
+            "rpe": {"type": "string"},
+            "other": {"type": "string"}
+          }
+        },
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+        "alternative": {"type": "string", "description": "One swap if the session does not fit the day"},
+        "fallbacks": {"type": "array", "items": {"$ref": "#/$defs/fallback"}},
+        "exercises": {"type": "array", "items": {"$ref": "#/$defs/exercise"}},
+        "watch": {"$ref": "#/$defs/watch"},
+        "done": {"type": "boolean"}
+      }
+    },
+    "distance": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "additionalProperties": false,
+      "properties": {"value": {"type": "number", "minimum": 0}, "unit": {"type": "string", "enum": ["km", "mi", "m", "yd"]}}
+    },
+    "step": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "description": "FIT-compatible step. type 'repeat' takes count + steps; every other type takes duration and optional target.",
+      "properties": {
+        "type": {"type": "string", "enum": ["warmup", "active", "interval", "recovery", "rest", "cooldown", "repeat"]},
+        "label": {"type": "string", "maxLength": 40},
+        "notes": {"type": "string"},
+        "intensity": {
+          "type": "string",
+          "enum": ["rest", "recovery", "easy", "steady", "tempo", "threshold", "vo2", "race", "strength", "mobility"],
+          "description": "Colour of the bar in the steps diagram; defaults from the step type"
+        },
+        "duration": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"type": "string", "enum": ["time", "distance", "open"]},
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Seconds for time, metres for distance; omitted for open"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"type": "string", "enum": ["pace", "hr", "power", "rpe", "open"]},
+            "low": {"type": "number", "minimum": 0},
+            "high": {"type": "number", "minimum": 0},
+            "unit": {
+              "type": "string",
+              "enum": ["s/km", "s/mi", "s/100m", "s/100yd", "bpm", "%hrmax", "w", "%ftp", "rpe"],
+              "description": "pace: s/km s/mi s/100m s/100yd (low = faster); hr: bpm or %hrmax; power: w or %ftp; rpe: rpe (1-10)"
+            }
+          }
+        },
+        "count": {"type": "integer", "minimum": 2, "maximum": 99},
+        "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}}
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "required": ["tier", "when", "do"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "1-6 = fallback tiers A-F in references/planning.md section 8 (1 = A, as prescribed); step-downs start at 2"
+        },
+        "when": {"type": "string", "minLength": 1},
+        "do": {"type": "string", "minLength": 1}
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": ["name", "dose"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "dose": {"type": "string", "minLength": 1, "description": "Reps or hold, e.g. '3 x 8 each leg'"},
+        "rounds": {"type": "string"},
+        "time": {"type": "string", "description": "Total time for the row, e.g. '6 min'"},
+        "cue": {"type": "string"},
+        "ref": {"type": "string", "description": "Exercise library id"},
+        "images": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "string"},
+          "description": "Paths relative to the week JSON, or data: URIs"
+        }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"type": "string", "enum": ["not_sent", "sent", "updated"]},
+        "platform": {"type": "string"},
+        "external_id": {
+          "type": ["string", "null"],
+          "description": "The connector's id for the pushed workout (COROS idInPlan, Garmin workoutId, intervals.icu event id); match the watch by it, else by date and title"
+        },
+        "sent_at": {"type": "string", "description": "When it was pushed (ISO 8601 time)"},
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The day it was pushed for; week_page.py --check warns when the session has moved off it"
+        }
+      }
+    }
+  }
+}

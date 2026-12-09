@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "race": {
+    "id": "spring-half",
+    "name": "Spring half marathon",
+    "date": "2027-03-21",
+    "start_time": "09:00",
+    "sport": "run",
+    "distance_km": 21.1,
+    "place": "Riverside park start"
+  },
+  "units": "metric",
+  "objective": "Start patient, run even through the bridge climbs, race the last 3 km.",
+  "weather": "Check the forecast on Saturday; above 18 °C start 5 s/km slower and drink at every station.",
+  "prediction": {
+    "dream": {"time": "1:45:00", "confidence": "rough", "odds": "stretch bet", "how": "Cool morning, the 10k came in under 49:00, and the first 10 km feel easy"},
+    "target": {"time": "1:50:00", "confidence": "rough", "odds": "on the edge", "how": "Even pacing at 5:10-5:15/km and all four gels"},
+    "floor": {"time": "1:55:00", "confidence": "solid", "odds": "in the bag", "how": "A heavy-legs day: run by heart rate and still finish strong"},
+    "key_risks": ["Going out too fast in the crowd", "Heat if the start is warm", "Skipping the second gel"]
+  },
+  "sections": [
+    {"name": "Settle", "from_km": 0, "to_km": 3, "terrain": "Flat, crowded start", "hr_ceiling": 160,
+     "pacing": {"dream": "5:05/km", "target": "5:20-5:25/km", "floor": "5:35/km"}, "cue": "Let people go. This is the cheapest time you will win back."},
+    {"name": "River flat", "from_km": 3, "to_km": 10, "terrain": "Flat riverside path", "hr_ceiling": 168,
+     "pacing": {"dream": "4:58/km", "target": "5:12-5:15/km", "floor": "5:28/km"}, "cue": "Relaxed shoulders, steady breathing."},
+    {"name": "Bridge climbs", "from_km": 10, "to_km": 15, "terrain": "Two short bridge climbs, about 25 m each", "hr_ceiling": 170,
+     "pacing": {"dream": "5:00/km", "target": "5:15/km, effort not pace on the climbs", "floor": "5:30/km"}, "cue": "Same effort up, quick feet down."},
+    {"name": "Long straight", "from_km": 15, "to_km": 18, "terrain": "Flat, exposed to wind", "hr_ceiling": 172,
+     "pacing": {"dream": "4:55/km", "target": "5:10-5:13/km", "floor": "5:25/km"}, "cue": "Tuck behind a group if the wind blows."},
+    {"name": "Home", "from_km": 18, "to_km": 21.1, "terrain": "Flat, slight downhill to the finish",
+     "pacing": {"dream": "Everything left", "target": "5:00-5:05/km, then empty it from km 20", "floor": "Whatever is left"}, "cue": "Count people you pass."}
+  ],
+  "bail_rules": [
+    {"if": "HR is above the section ceiling for more than 2 minutes before km 10", "then": "Drop to the Floor pacing and hold it to km 15"},
+    {"if": "Dizzy, chest pain, or pain that changes your stride", "then": "Stop. Walk to the nearest marshal. No time is worth it."},
+    {"if": "Stomach turns after a gel", "then": "Water only for 15 minutes, then half gels"},
+    {"if": "It is past 20 °C at the start", "then": "Run the Floor paces from the gun and aim to finish strong"}
+  ],
+  "fuelling": [
+    {"time": "0:25", "what": "Gel with water", "carbs_g": 25, "fluid_ml": 150},
+    {"time": "0:50", "what": "Gel with water", "carbs_g": 25, "fluid_ml": 150},
+    {"time": "1:15", "what": "Gel with water", "carbs_g": 25, "fluid_ml": 150},
+    {"time": "1:35", "what": "Half a gel if you feel flat", "carbs_g": 12}
+  ],
+  "kit": ["Race shoes (worn on the 14 km rehearsal)", "Bib and four safety pins", "4 gels in the shorts pocket",
+          "Watch charged, race screen set up", "Anti-chafe", "Throwaway top for the start", "Dry clothes for after"],
+  "logistics": {
+    "wake": "06:00",
+    "breakfast": "06:15: the rehearsal breakfast (oats, banana, honey), 500 ml water, coffee if usual",
+    "travel": "Leave 07:30, tram to the park; 25 minutes",
+    "arrive_by": "08:15",
+    "warm_up": "08:30: 10 min easy jog, 4 x 20 s strides, toilet, in the corral by 08:50",
+    "after": "Eat within an hour, walk 10 minutes, easy shake-out only on Monday"
+  },
+  "go_no_go": [
+    {"check": "Illness", "go_if": "No fever, no chest symptoms", "otherwise": "Do not start. Illness means no hard sessions, and racing is the hardest."},
+    {"check": "Resting HR this morning", "go_if": "Within 7 bpm of your usual", "otherwise": "Start at Floor pacing and decide at km 5"},
+    {"check": "Sleep the two nights before", "go_if": "At least one decent night", "otherwise": "Target is still on; skip the Dream"},
+    {"check": "Any niggle", "go_if": "Does not change how you walk or jog", "otherwise": "Do not start; we pick another race"}
+  ]
+}

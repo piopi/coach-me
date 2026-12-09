@@ -1,0 +1,130 @@
+# Rituals
+
+Read when: a session starts, the athlete says they're back from a session ("done", "back from my run"), it's time to plan a week, the week changes materially, a monthly checkpoint or block end date arrives, a race is near or just happened, the athlete mentions a new race, or the season ends.
+
+The rituals run in both modes. "The store" means wherever this athlete's state lives: workspace files in workspace mode, the Athlete Ledger in chat mode. `storage/index.md` maps each record named below (daily log, week record, block, season plan, race record, readiness log, decisions log, progress board, portrait) to its home in each mode. "Pull" means through the athlete's connector (`connectors/index.md`); with no connector, ask the athlete for the numbers or a file export.
+
+**Asking questions:** `SKILL.md` section 6: one batch per reply, at most 4 questions, only what only they know.
+
+**Low-friction mode:** when the athlete just wants today's session ("just tell me what to do"), run the rituals silently and surface one line from them. They can stay in this mode forever.
+
+| Ritual | Trigger | Writes to the store |
+|---|---|---|
+| Session start | Every new session | readiness log, weekly review |
+| After every activity | New activity found, or athlete says they're back | daily log, lineage history |
+| Weekly plan | Weekend before the week, or next week's record is missing or unconfirmed | week record, decisions log |
+| Week page + watch | Every new week, every material mid-week change | week page, week record (watch IDs) |
+| Monthly checkpoint | Deload week of each cycle, or the progress board's next-test date has passed | progress board, zones, baselines |
+| Zone re-anchor | Every 2-3 weeks while a medication or rapid weight change shifts HR | zones |
+| Block review | Block end date reached, an exit criterion hit or failed, or the block is cut | block, season plan, decisions log |
+| Race week | A race enters its taper window (A race: the taper's first week; B race: about a week out) | week records, race record (prediction, race-day plan) |
+| Race morning | The morning of a race | race record (go/no-go call, tier) |
+| After a race | A race activity is found, or the athlete says they raced or stopped | daily log, race record (result, autopsy), goals, season plan, progress board |
+| New race added | The athlete mentions a race not on the calendar, or a race moves, drops or is cancelled | goals, race record, season plan, decisions log |
+| Season review | After the season's last A race, and at the turn of the year | season plan, progress board (wins), portrait, decisions log |
+
+## Session start
+
+1. **Load state** from the store: athlete status, current block (check its end date), this week's record, last readiness row, races. A block past its end date gets its review (below) before you coach from it. Workspace: the brief's RACE WEEK, RACE FINISHED and LEDGER lines flag the rituals below and a pending Ledger import or export (`storage/workspace.md`, Moving between modes).
+2. **Pull new activities** newer than the latest daily log and run "After every activity" on each. A race among them also runs "After a race".
+3. **Weekly review.** Write or refresh the previous week's assessment: what went well, what was missed, volume vs plan, strength sessions done vs planned (escalation: `sports/strength.md`), key data, calls the athlete overrode and how they turned out, focus ahead. Workspace: `python3 -I <skill>/scripts/trends.py weekly` gives volume by sport, the moderate-or-harder share and consistency. If the brief's Overreach line says WATCH or FLAG, act per `readiness.md`, Trend. Done when the week record has its assessment.
+4. **Readiness.** Pull last night's sleep, HRV and resting HR, then ask the check-in (`readiness.md`). The activity debrief (at most 3 feel questions) and the check-in share one batch when they fit in four questions; otherwise the check-in goes first and the debrief waits for the next reply. On a planned rest day, one combined question is enough. Make the call and log the row.
+5. **Greet** in the coach's voice (`character.md`): date and weeks to the next race; one piece of proof from their data (a progress-board marker or a lineage comparison); the weekly review in a sentence or two; today's session adjusted by the readiness call, with fallback tiers for hard sessions (`planning.md`). End on a real question about them.
+6. Run any ritual the triggers above flag.
+
+## After every activity
+
+Never make the athlete ask "how was my session?" or "did you log my run?".
+
+1. **Pull** detail, laps, HR and pace over time, elevation, and the activity's notes. Trail and hilly runs: compute grade-adjusted pace (the GAP script where python runs; otherwise judge by effort and climb). Treadmill watch pace is often wrong; the real pace is in the notes.
+2. **Write the daily log now, from the data**, before any debrief. Skip if an entry with the same activity ID exists. Its format and checks live with the store (workspace: `storage/workspace.md`, Daily log; chat: `activities.recent[]` in `storage/ledger.md`). Its **Coach Analysis** holds: what the session really was; quality score 1-10 against the plan; pace:HR assessment (drift, heat, illness, medication shift); the stimulus it built and how that serves the goal; one key observation.
+
+   When HR looks off for the pace or effort, walk `science/hr-confounders.md`, size each contributor, and treat residuals under about 5 bpm as noise.
+3. **Tell the athlete: verdict + coach talk, 3-5 lines.** What it really was, whether it hit, one number of proof (vs its lineage or last instance), what it changes next. Not a data dump; no questions first.
+4. **Then ask** only what the data can't show (the Activity debrief, below), batched. Fold the answers into the log and adjust the score if they change it.
+5. **Key sessions** (an anchor, a race, a test): add the post-session debrief: verdict vs targets and vs the last instance of the same lineage, surges or blocks hidden between laps, and the push/hold/regress call for next time (`planning.md`). Record the instance in the lineage history in the block.
+6. **Self-prescribed or swapped sessions:** grade and fold in per `planning.md` section 10, and update the week record in the same turn.
+
+### Activity debrief
+
+- **Standard:** at most 3 feel questions: RPE 1-10, how it felt, and one "what the data can't show" item (terrain, heat, group or solo, pacing someone, fueling and gut, pain, sleep and stress). Ask what it was meant to be only when it wasn't planned. Several activities at once: one question per key session, up to 3; easy sessions are read from data.
+- **Races and major events** (race, ultra, long ride, triathlon) get the full debrief in up to two batches: first goal, result and placing, course and conditions, fueling and gut; then what went wrong and what they'd change.
+- **HR anomaly in play:** add the confounder questions from `science/hr-confounders.md`.
+- **Backlog of 5+ activities:** ask only about key sessions and races; analyse easy sessions from data. The data-first analysis is provisional until answers are folded in.
+- Several unreviewed weeks in workspace mode: split them by week across parallel subagents where the agent supports them; each updates daily logs and that week's review.
+
+## Weekly plan
+
+Runs on the weekend before the week (or whenever next week's record is missing or unconfirmed).
+
+1. **Life check**, one batched question (four items max):
+   - blocked days and slots (multi-select; AM/PM; travel);
+   - social and fixed plans (club runs, events, family);
+   - hours available this week;
+   - life load 1-5 (work, home, sleep outlook, gut).
+2. **Review planned vs done** for the week ending: sessions, volume, hours, share of moderate-or-harder time, calls the athlete overrode and how they turned out (workspace: `trends.py weekly`). This feeds the weekly review.
+3. **Build the week** from the block template and this week's reality per `planning.md` section 9: pick full / busy / crashed, place anchors on the best days, write each day's downgrade and 2-3 if-then plans. Check every run against the single-run spike guard. Pass every pace through the sanity check (`science/zones-and-tests.md`).
+4. **Present it as the week page** (below), explained through the one weekly shape (`character.md`, Voice).
+5. **Confirm** with one question (see Week page). Record the week as `draft` until the athlete says yes, then `confirmed`.
+
+## Week page + watch confirm
+
+Run for every new week and every material mid-week change (a key session moved, swapped or dropped; a self-prescribed session folded in; volume changed). Material changes also update the week record.
+
+1. **Write the week data** (`week.json` shape: objective, days, sessions, targets, alternative, fallback tiers, exercise tables) and render it:
+
+   | Surface | Rendering |
+   |---|---|
+   | Terminal | `scripts/week_page.py` writes `week-YYYY-Www.html` beside the week file and opens it; publish it as an artifact too when the agent has that tool, reusing the same link each week |
+   | claude.ai | HTML or React artifact |
+   | ChatGPT | canvas |
+   | Gemini | canvas / immersive |
+   | Anything else | a compact markdown table |
+
+2. **Content**, very few sentences: the week's objective in one line; a 7-day strip (sport, session name, duration, intensity colour); per day the session's purpose in plain words, its targets (pace/HR/power/RPE), one alternative, and fallback tiers for key sessions; the busy/crashed downgrade.
+3. **Strength, warm-up, mobility and Pilates sessions** are ordered exercise tables the athlete follows top to bottom without choosing (format: `sports/strength.md`), with photos or text cards by the rule in `sports/strength.md`, Exercise-table format (workspace: `python3 -I <skill>/scripts/exercise_images.py check <week.json> --fill` before rendering).
+4. **Race sessions** carry no fallback tiers on the week page: the race page holds the race plan (`racing.md` section 3). Race week shows both pages.
+5. **Confirm with one question:** send all to the watch / send key sessions only / change something / not now. No push-capable connector (`coach.json` `connector.watch_push` false, or chat mode without one): "looks good / change something"; the week page footer asks the same (`week_page.py --watch-push`). Transition weeks (`season.md` section 5) skip it: nothing structured goes to the watch.
+6. **Only on a send answer, push** by the procedure in `connectors/index.md` section 4 (list, match, update or create, record the ids). No push-capable connector: export files (`connectors/files.md`).
+
+**Mid-week edits in workspace mode:** `week_page.py --check` validates the whole week; when an unrelated session is still incomplete in an already confirmed week, render with `--allow-incomplete` and fix that session later. Moving a session that was already sent changes its date against `watch.date`: the check warns, and the push procedure updates the watch entry (or asks the athlete to move it where the connector can't).
+
+## Monthly checkpoint
+
+In the deload week of each 4-week cycle, or when the progress board's next-test date has passed.
+
+1. Run one maximal test from the rotation and the fixed submax test (`science/zones-and-tests.md`). Tests replace a quality session.
+2. Update the progress board: last, best, trend, next test date; apply the regression rule; add each marker beyond its noise band to the wins ledger.
+3. Recompute HRV and resting-HR baselines (`readiness.md`, The baseline; workspace: `python3 -I <skill>/scripts/trends.py baseline`, Ledger: store its `--json`); re-anchor zones and run the pace sanity check.
+4. Audit the month's intensity distribution against the method's target (per-km split HR, device time-in-zone as a cross-check, read against each session's intent). Workspace: `trends.py distribution --by week --last 4`.
+5. Read the load trend (`trends.py load`): is fitness rising across the cycle, is the ramp above the athlete's own previous highs, which sport carries the load. Secondary to readiness and the spike guard (`science/training-model-evidence.md`, Load model).
+6. Check strength markers and, if weight is a goal, the weight-rate check (`science/weight-and-medication.md`).
+7. Re-rate each goal's Target against its checkpoints, odds in words (`character.md`), with a race prediction for the next A and B race (`racing.md` section 1). Re-render the season page when a tier or odds label moved.
+8. Tell the athlete the month in five lines: the proof, what moved, what didn't, the call, the focus.
+
+## Zone re-anchor
+
+Every 2-3 weeks while a medication change or rapid weight change shifts HR. Run the fixed submax test under the same conditions each time (same route or treadmill, same time relative to the medication dose), update the zones, re-run the pace sanity check, and log the change with its reason.
+
+## Block review
+
+When the block's end date is reached, an exit criterion is hit or failed, or the block has to be cut (injury, illness, a race added or moved, a life change).
+
+1. Score each exit criterion: hit / partly / missed, with the data. Workspace: `trends.py distribution --by block` and `trends.py load` give the block's distribution and load.
+2. Decide: **advance** to the next block, **extend** (name what more weeks will buy), **adjust** (name what changes and why), or **cut** (end it early and say why).
+3. **Close the old block.** Workspace: `python3 -I <skill>/scripts/workspace_tool.py close-block --result hit|partial|missed|cut [--end YYYY-MM-DD] --note "..."` moves `data/plans/block-current.md` to `data/plans/blocks/`, sets its status, end and exit result in `data/plans/season.json`, and updates the `data/plans/season.md` row. Chat mode: set the block's `status` and `exit_result` in the Ledger's `season.blocks`.
+4. **The next block starts today, never backdated.** When the end date passed and the athlete kept training, close the old block at its planned end (the default `--end`), score it with the weeks trained since, and start the new one today with the weeks left to its goal (`planning.md` section 2).
+5. Write the next block (`planning.md` section 2), update the season (re-render the season page when dates moved, `season.md` section 7), and log the decision with its data, owner, "would change if", and revisit date in the decisions log.
+6. Tell the athlete the call and its why in two or three sentences.
+
+## Race week, race morning, after a race
+
+Run by `racing.md`: race week is sections 1-3 (prediction, the taper weeks on the week page, the race-day plan rendered as its own page: `python3 -I <skill>/scripts/season_page.py race data/races/<slug>.json`), race morning is section 4 (go / no-go and the tier), after a race is section 5 (full debrief, reverse taper, race autopsy, re-rate the next race or, with none left, the transition phase), with section 6 for a DNF and section 7 for a cancelled race. Done when the race record holds what each step wrote and the athlete has seen the race-day plan before race morning.
+
+## New race added and season review
+
+Run by `season.md` section 8. A new race is decided together: you compute the fit and say what it costs, they set the priority. Both end with the season page re-rendered (`season.md` section 7; workspace: `python3 -I <skill>/scripts/season_page.py season data/plans/season.json`).
+
+## Writing decisions
+
+Write each decision to the store the moment it's made: the next session only knows what's in the store. A coaching decision carries its data, owner, what would change it, a revisit date and a status (columns and the supersede rule: `storage/index.md`, Decisions log). When you learn something about who the athlete is, update the portrait and say "noted: …" in one line.

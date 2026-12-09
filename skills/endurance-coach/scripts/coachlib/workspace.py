@@ -1,0 +1,233 @@
+"""Athlete workspace: find it, read coach.json, parse daily logs and markdown tables."""
+import datetime as dt
+import json
+import os
+import re
+from pathlib import Path
+
+CONFIG = "coach.json"
+SCHEMA_VERSION = "1.1.0"  # one version for the workspace (coach.json) and the Athlete Ledger
+
+DEFAULT_PATHS = {
+    "profile": "data/athlete/profile.md",
+    "goals": "data/athlete/goals.md",
+    "portrait": "data/athlete/portrait.md",
+    "status": "data/athlete/status.md",
+    "season": "data/plans/season.md",
+    "season_json": "data/plans/season.json",
+    "races": "data/races",
+    "block": "data/plans/block-current.md",
+    "weeks": "data/plans/weeks",
+    "zones": "data/plans/zones.md",
+    "training_log": "data/training-log",
+    "readiness": "data/readiness-log.md",
+    "decisions": "data/decisions-log.md",
+    "progress": "data/progress-board.md",
+    "strength": "data/strength",
+}
+
+
+class WorkspaceError(Exception):
+    pass
+
+
+def find(start=None, explicit=None):
+    """Workspace root: --workspace, then $COACH_WORKSPACE, then the nearest parent with coach.json."""
+    if explicit:
+        root = Path(explicit).expanduser().resolve()
+        if not (root / CONFIG).is_file():
+            raise WorkspaceError(f"{root} has no {CONFIG}; run coach_init.py there first")
+        return root
+    env = os.environ.get("COACH_WORKSPACE")
+    if env:
+        return find(explicit=env)
+    here = Path(start or Path.cwd()).resolve()
+    for p in [here, *here.parents]:
+        if (p / CONFIG).is_file():
+            return p
+    raise WorkspaceError(f"no {CONFIG} found in {here} or its parents; pass --workspace DIR or run coach_init.py")
+
+
+class Workspace:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.config = json.loads((self.root / CONFIG).read_text())
+        paths = dict(DEFAULT_PATHS)
+        paths.update(self.config.get("paths", {}))
+        self.paths = {k: self.root / v for k, v in paths.items()}
+
+    def path(self, key):
+        return self.paths[key]
+
+    def today(self):
+        tz = self.config.get("athlete", {}).get("timezone")
+        try:
+            from zoneinfo import ZoneInfo
+            return dt.datetime.now(ZoneInfo(tz)).date() if tz else dt.date.today()
+        except Exception:
+            return dt.date.today()
+
+    def logs(self):
+        """All daily logs, sorted by name (YYYY/MM/YYYY-MM-DD[-n].md). Files starting with _ are skipped."""
+        base = self.paths["training_log"]
+        return sorted(p for p in base.glob("[0-9][0-9][0-9][0-9]/[0-9][0-9]/*.md") if not p.name.startswith("_"))
+
+    def log_dir_for(self, date):
+        return self.paths["training_log"] / date[:4] / date[5:7]
+
+
+# ---------- daily logs ----------
+# One file per day (data/training-log/YYYY/MM/YYYY-MM-DD.md), one "## Workout:" section per
+# activity, each ending with "*Activity ID: <source>_<id>*" (references/storage/workspace.md).
+
+HEADER_RE = re.compile(r"^# Training Log\s*[:—-]\s*(\d{4}-\d{2}-\d{2})\s*$", re.M)
+SECTION_RE = re.compile(r"^## Workout:[ \t]*(.*?)[ \t]*$", re.M)
+DIST_RE = re.compile(r"^- \*\*Distance:\*\*\s*([\d.]+)\s*(km|mi|m)\s*$", re.M)
+DIST_LINE_RE = re.compile(r"^- \*\*Distance:\*\*", re.M)
+TIME_RE = re.compile(r"^- \*\*Moving Time:\*\*\s*((?:\d+:)?\d{1,2}:\d{2})\s*$", re.M)
+HR_RE = re.compile(r"^- \*\*Avg HR:\*\*\s*(\d+)\s*bpm\s*$", re.M)
+HR_NA_RE = re.compile(r"^- \*\*Avg HR:\*\*\s*n/a(?:\s*\(.*\)|\s+[-—:].*)?\s*$", re.M)  # n/a [(why)]: no HR source
+RPE_RE = re.compile(r"^- \*\*RPE:\*\*\s*(\d+(?:\.\d+)?)", re.M)
+SCORE_RE = re.compile(r"^- \*\*Quality score:\*\*\s*(\d+(?:\.\d+)?)", re.M)
+CLASS_RE = re.compile(r"^- \*\*Classification:\*\*[ \t]*(.+?)[ \t]*$", re.M)
+ACTIVITY_ID_RE = re.compile(r"^\*Activity ID:\s*([a-z][a-z0-9]*)_([A-Za-z0-9_.:-]+)\*\s*$", re.M)
+ANY_ID_LINE_RE = re.compile(r"^\*[^*\n]*Activity ID:.*$", re.M)
+ANALYSIS_RE = re.compile(r"^#{2,3} Coach Analysis[ \t]*\n(.*?)(?=^#{1,3} |^\*[^*\n]*Activity ID:|\Z)", re.M | re.S)
+
+SPORT_WORDS = [  # order matters: first match wins
+    ("trail run", "trail_run"), ("run", "run"), ("swim", "swim"), ("ride", "bike"), ("bike", "bike"),
+    ("cycl", "bike"), ("hike", "hike"), ("walk", "walk"), ("strength", "strength"),
+    ("mobility", "mobility"), ("yoga", "mobility"), ("pilates", "mobility"), ("other", "other"),
+]
+NEEDS_DISTANCE = {"run", "trail_run", "swim", "bike", "hike", "walk"}
+NEEDS_HR = {"run", "trail_run", "bike", "hike", "walk"}
+
+
+def clock_to_seconds(text):
+    parts = [int(x) for x in text.split(":")]
+    while len(parts) < 3:
+        parts.insert(0, 0)
+    h, m, s = parts
+    return h * 3600 + m * 60 + s
+
+
+def seconds_to_clock(sec):
+    sec = int(round(sec))
+    return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
+
+
+def sport_of(workout_type):
+    low = workout_type.lower()
+    for word, sport in SPORT_WORDS:
+        if word in low:
+            return sport
+    return None
+
+
+def file_date(path):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", Path(path).name)
+    return m.group(1) if m else None
+
+
+def parse_entry(text, date, path):
+    out = {"path": str(path), "date": date, "type": "", "sport": None, "distance_km": None,
+           "moving_s": None, "avg_hr": None, "hr_na": bool(HR_NA_RE.search(text)), "source": None,
+           "id": None, "activity_id": None, "analysis": None, "rpe": None, "score": None,
+           "classification": None, "text": text}
+    if m := SECTION_RE.search(text):
+        out["type"] = m.group(1)
+        out["sport"] = sport_of(m.group(1))
+    if m := DIST_RE.search(text):
+        v, unit = float(m.group(1)), m.group(2)
+        out["distance_km"] = round(v * {"km": 1, "mi": 1.609344, "m": 0.001}[unit], 3)
+    if m := TIME_RE.search(text):
+        out["moving_s"] = clock_to_seconds(m.group(1))
+    if m := HR_RE.search(text):
+        out["avg_hr"] = int(m.group(1))
+    if m := ACTIVITY_ID_RE.search(text):
+        out["source"], out["id"] = m.group(1), m.group(2)
+        out["activity_id"] = f"{m.group(1)}_{m.group(2)}"
+    if m := ANALYSIS_RE.search(text):
+        out["analysis"] = m.group(1).strip()
+    if m := RPE_RE.search(text):
+        out["rpe"] = float(m.group(1))
+    if m := SCORE_RE.search(text):
+        out["score"] = float(m.group(1))
+    if m := CLASS_RE.search(text):
+        out["classification"] = m.group(1)
+    return out
+
+
+def parse_day(path):
+    """Return (header_date or None, [entry dicts]) for one daily log file."""
+    text = Path(path).read_text()
+    header = HEADER_RE.search(text)
+    date = header.group(1) if header else file_date(path)
+    starts = [m.start() for m in SECTION_RE.finditer(text)]
+    entries = [parse_entry(text[a:b], date, path) for a, b in zip(starts, starts[1:] + [len(text)])]
+    return (header.group(1) if header else None), entries
+
+
+def all_entries(ws):
+    for p in ws.logs():
+        yield from parse_day(p)[1]
+
+
+# ---------- markdown tables ----------
+
+def _cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def read_table(text, first_header=None):
+    """Return (headers, rows as dicts) for the first pipe table (or the one whose first header matches)."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if line.strip().startswith("|") and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
+            headers = _cells(line)
+            if first_header and headers[0].lower() != first_header.lower():
+                continue
+            rows = []
+            for row in lines[i + 2:]:
+                if not row.strip().startswith("|"):
+                    break
+                cells = _cells(row)
+                cells += [""] * (len(headers) - len(cells))
+                rows.append(dict(zip(headers, cells[:len(headers)])))
+            return headers, rows
+    return [], []
+
+
+def write_table(headers, rows):
+    out = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
+    for r in rows:  # an empty cell is one space, as hand-written tables and paces.py write it: "| a | | b |"
+        cells = [str(r.get(h, "")).replace("|", "/").replace("\n", " ") for h in headers]
+        out.append("|" + "|".join(f" {c} " if c else " " for c in cells) + "|")
+    return "\n".join(out)
+
+
+def replace_table(text, headers, rows, first_header=None):
+    """Swap the first matching table in text for a new one (append if none)."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if line.strip().startswith("|") and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
+            if first_header and _cells(line)[0].lower() != first_header.lower():
+                continue
+            j = i + 2
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                j += 1
+            new = lines[:i] + write_table(headers, rows).splitlines() + lines[j:]
+            return "\n".join(new) + ("\n" if text.endswith("\n") else "")
+    return text.rstrip("\n") + "\n\n" + write_table(headers, rows) + "\n"
+
+
+def find_date(text, label):
+    """Value of a 'Label: YYYY-MM-DD' line (bold or plain), or None."""
+    m = re.search(rf"{label}:\**\s*(\d{{4}}-\d{{2}}-\d{{2}})", text)
+    return m.group(1) if m else None
+
+
+def bullet_fields(text):
+    """'- **Key:** value' lines -> {key: value}."""
+    return {m.group(1).strip(): m.group(2).strip()
+            for m in re.finditer(r"^- \*\*(.+?):\*\*[ \t]*(.*?)[ \t]*$", text, re.M)}

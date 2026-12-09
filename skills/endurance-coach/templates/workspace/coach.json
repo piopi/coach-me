@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.1.0",
+  "created": "{{created}}",
+  "athlete": {
+    "name": "{{athlete_name}}",
+    "units": "{{units}}",
+    "timezone": "{{timezone}}"
+  },
+  "onboarding": {
+    "status": "{{onboarding_status}}",
+    "last_step": {{last_step}},
+    "updated_at": "{{now}}"
+  },
+  "surface": "{{surface}}",
+  "connector": {
+    "primary": "{{connector}}",
+    "watch_push": {{watch_push}}
+  },
+  "method": {
+    "name": "{{method}}",
+    "chosen_by": "{{method_chosen_by}}"
+  },
+  "modules": {{modules_json}},
+  "storage": {
+    "mode": "{{storage}}",
+    "ledger_path": null
+  },
+  "ledger": {
+    "ledger_id": "{{ledger_id}}",
+    "rev": 0
+  },
+  "paths": {
+    "profile": "data/athlete/profile.md",
+    "goals": "data/athlete/goals.md",
+    "portrait": "data/athlete/portrait.md",
+    "status": "data/athlete/status.md",
+    "season": "data/plans/season.md",
+    "season_json": "data/plans/season.json",
+    "races": "data/races",
+    "block": "data/plans/block-current.md",
+    "weeks": "data/plans/weeks",
+    "zones": "data/plans/zones.md",
+    "training_log": "data/training-log",
+    "readiness": "data/readiness-log.md",
+    "decisions": "data/decisions-log.md",
+    "progress": "data/progress-board.md",
+    "strength": "data/strength"
+  }
+}

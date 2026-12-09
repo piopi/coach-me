@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/piopi/endurance-coach/schemas/race.schema.json",
+  "title": "Race-day plan",
+  "description": "Everything the athlete needs on race morning: three outcome tiers, the course in sections with pacing per tier and an HR ceiling, bail rules, the fuelling schedule, kit, logistics and go/no-go checks. season_page.py race renders it as a race-day card. Rules JSON Schema cannot express (sections in order without overlap, fuelling in order, each fuel line placed by time or km, ceiling and tiers present) are enforced by scripts/coachlib/season_model.py. Paces and times here come from the athlete's data or a checked source, like every number the coach states.",
+  "type": "object",
+  "required": ["schema_version", "race", "prediction", "sections", "bail_rules", "fuelling", "go_no_go"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "race": {
+      "type": "object",
+      "required": ["id", "name", "date", "sport"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The race id in season.json"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Max 120 characters"},
+        "date": {"$ref": "#/$defs/date"},
+        "start_time": {"$ref": "#/$defs/clock"},
+        "sport": {"type": "string", "enum": ["run", "trail_run", "triathlon", "duathlon", "bike", "swim", "open_water", "other"]},
+        "distance_km": {"type": "number", "exclusiveMinimum": 0},
+        "format": {"type": "string", "maxLength": 100, "description": "Max 100 characters"},
+        "place": {"type": "string", "maxLength": 120, "description": "Max 120 characters"}
+      }
+    },
+    "units": {"type": "string", "enum": ["metric", "imperial"]},
+    "objective": {"type": "string", "maxLength": 240, "description": "One plain sentence: how this race is run. Max 240 characters"},
+    "weather": {"type": "string", "maxLength": 240, "description": "Forecast and what it changes, checked the day before. Max 240 characters"},
+    "prediction": {
+      "type": "object",
+      "required": ["dream", "target", "floor"],
+      "additionalProperties": false,
+      "properties": {
+        "dream": {"$ref": "#/$defs/tier"},
+        "target": {"$ref": "#/$defs/tier"},
+        "floor": {"$ref": "#/$defs/tier"},
+        "key_risks": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 240, "description": "Max 240 characters"}, "maxItems": 5}
+      }
+    },
+    "sections": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/section"}},
+    "bail_rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/bail"}},
+    "fuelling": {"type": "array", "items": {"$ref": "#/$defs/fuel"}},
+    "kit": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Max 120 characters"}},
+    "logistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wake": {"$ref": "#/$defs/clock"},
+        "breakfast": {"type": "string", "maxLength": 240, "description": "Max 240 characters"},
+        "travel": {"type": "string", "maxLength": 240, "description": "Max 240 characters"},
+        "arrive_by": {"$ref": "#/$defs/clock"},
+        "warm_up": {"type": "string", "maxLength": 240, "description": "Max 240 characters"},
+        "after": {"type": "string", "maxLength": 240, "description": "Max 240 characters"}
+      }
+    },
+    "go_no_go": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/check"}}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "clock": {"type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "Local time of day, HH:MM"},
+    "tier": {
+      "type": "object",
+      "required": ["time", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "time": {"type": "string", "minLength": 1, "maxLength": 60, "description": "Finish time or plain outcome, e.g. '1:45:00' or 'finish under the cut-off'. Max 60 characters"},
+        "confidence": {"type": "string", "enum": ["solid", "rough", "guess"], "description": "How much to trust the predicted time (racing.md section 1): solid = methods agree, a recent outdoor race, a key session at goal pace; rough = one method or an old race; guess = no race, or a course unlike anything they have done"},
+        "odds": {"type": "string", "enum": ["stretch bet", "on the edge", "on track", "in the bag"], "description": "Optional odds label for reaching this tier (racing.md), separate from confidence"},
+        "how": {"type": "string", "maxLength": 240, "description": "What has to happen on the day for this tier. Max 240 characters"}
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["name", "from_km", "to_km", "pacing"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Max 100 characters"},
+        "from_km": {"type": "number", "minimum": 0},
+        "to_km": {"type": "number", "exclusiveMinimum": 0},
+        "terrain": {"type": "string", "maxLength": 160, "description": "Terrain and elevation in plain words. Max 160 characters"},
+        "pacing": {
+          "type": "object",
+          "required": ["target"],
+          "additionalProperties": false,
+          "properties": {
+            "dream": {"type": "string", "maxLength": 100, "description": "Max 100 characters"},
+            "target": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Max 100 characters"},
+            "floor": {"type": "string", "maxLength": 100, "description": "Max 100 characters"}
+          }
+        },
+        "hr_ceiling": {"type": "integer", "minimum": 40, "maximum": 230, "description": "bpm not to cross in this section"},
+        "cue": {"type": "string", "maxLength": 160, "description": "One thing to think about here. Max 160 characters"}
+      }
+    },
+    "bail": {
+      "type": "object",
+      "required": ["if", "then"],
+      "additionalProperties": false,
+      "properties": {
+        "if": {"type": "string", "minLength": 1, "maxLength": 240, "description": "Max 240 characters"},
+        "then": {"type": "string", "minLength": 1, "maxLength": 240, "description": "Max 240 characters"}
+      }
+    },
+    "fuel": {
+      "type": "object",
+      "required": ["what"],
+      "additionalProperties": false,
+      "properties": {
+        "time": {"type": "string", "pattern": "^[0-9]{1,2}:[0-5][0-9]$", "description": "Race clock since the start, h:mm; pre-start fuel goes in logistics"},
+        "km": {"type": "number", "minimum": 0},
+        "what": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Max 120 characters"},
+        "carbs_g": {"type": "number", "minimum": 0, "maximum": 200},
+        "fluid_ml": {"type": "number", "minimum": 0, "maximum": 1500}
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["check", "go_if"],
+      "additionalProperties": false,
+      "properties": {
+        "check": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Max 120 characters"},
+        "go_if": {"type": "string", "minLength": 1, "maxLength": 160, "description": "Max 160 characters"},
+        "otherwise": {"type": "string", "maxLength": 160, "description": "Max 160 characters"}
+      }
+    }
+  }
+}

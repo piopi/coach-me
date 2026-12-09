@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/piopi/endurance-coach/schemas/season.schema.json",
+  "title": "Season plan",
+  "description": "One season: its race calendar (each race points at its goal; the tiers and checkpoints here are a copy of the goal's, which stays the home) and its blocks (phase, purpose, exit criteria). season_page.py renders it as a timeline; ledger.py maps it to the Ledger's season and races sections. Rules JSON Schema cannot express (real dates, end after start, blocks not overlapping, checkpoints before their race, unique ids, an A race needs a Target, a finished race needs a result, a done or cut block scores its exit_result, a cut block ends by today) are enforced by scripts/coachlib/season_model.py. The 'you are here' marker and countdowns are computed at render time, never stored.",
+  "type": "object",
+  "required": ["schema_version", "id", "year", "races", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "e.g. season-2027"},
+    "year": {"type": "integer", "minimum": 2000, "maximum": 2100, "description": "The year the season is named after"},
+    "title": {"type": "string", "maxLength": 120, "description": "Optional heading; defaults to 'Season <year>'. Max 120 characters"},
+    "objective": {"type": "string", "maxLength": 240, "description": "One plain sentence: what this season is for. Max 240 characters"},
+    "units": {"type": "string", "enum": ["metric", "imperial"]},
+    "races": {"type": "array", "items": {"$ref": "#/$defs/race"}},
+    "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}},
+    "notes": {"type": "string", "description": "Free text, no cap"}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "race": {
+      "type": "object",
+      "required": ["id", "name", "date", "sport", "priority", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The race's slug: its files are data/races/<id>.json (race-day plan) and data/races/<id>.md (debrief, autopsy)"},
+        "goal_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "description": "The goal this race is (Goals record). Goals is the home of name, date, priority and Dream / Target / Floor; this file carries a copy for the page. Defaults to id"},
+        "role": {"type": "string", "maxLength": 120, "description": "What the race is for in the season, e.g. 'tune-up', 'dress rehearsal', 'just for fun'. Max 120 characters"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Max 120 characters"},
+        "date": {"$ref": "#/$defs/date"},
+        "sport": {"type": "string", "enum": ["run", "trail_run", "triathlon", "duathlon", "bike", "swim", "open_water", "other"]},
+        "distance_km": {"type": "number", "exclusiveMinimum": 0},
+        "format": {"type": "string", "maxLength": 120, "description": "Plain format when distance alone does not say it, e.g. '70.3', '50 km, 2,400 m climbing'. Max 120 characters"},
+        "priority": {"type": "string", "enum": ["A", "B", "C"], "description": "A = the season's main race; B = a dress rehearsal; C = training race"},
+        "dream": {"type": "string", "maxLength": 120, "description": "Everything goes right. Max 120 characters"},
+        "target": {"type": "string", "maxLength": 120, "description": "A good day, the plan of record. Max 120 characters"},
+        "floor": {"type": "string", "maxLength": 120, "description": "A bad day still counts as this. Max 120 characters"},
+        "odds": {"type": "string", "enum": ["stretch bet", "on the edge", "on track", "in the bag"], "description": "Odds label for the Target (racing.md); prediction confidence (solid / rough / guess) lives in the race-day plan"},
+        "checkpoints": {"type": "array", "items": {"$ref": "#/$defs/checkpoint"}},
+        "status": {"type": "string", "enum": ["planned", "done", "dnf", "cancelled"]},
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "time": {"type": "string", "maxLength": 40, "description": "Max 40 characters"},
+            "placing": {"type": "string", "maxLength": 80, "description": "Max 80 characters"},
+            "tier_reached": {"type": "string", "enum": ["dream", "target", "floor", "below floor"]},
+            "note": {"type": "string", "maxLength": 300, "description": "Max 300 characters"}
+          }
+        },
+        "autopsy": {"type": "string", "maxLength": 800, "description": "What worked, what broke, what changes next time (one short paragraph). Max 800 characters"},
+        "plan_file": {"type": "string", "description": "Race-day plan (schemas/race.schema.json), relative to this file; default ../races/<id>.json"}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": ["date", "marker"],
+      "additionalProperties": false,
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "marker": {"type": "string", "minLength": 1, "maxLength": 160, "description": "What is measured, e.g. '10k test'. Max 160 characters"},
+        "value": {"type": "string", "maxLength": 120, "description": "Value that keeps the Target in reach, or the value measured. Max 120 characters"},
+        "status": {"type": "string", "enum": ["pending", "met", "partial", "missed"]}
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "name", "phase", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80, "description": "Max 80 characters"},
+        "phase": {"type": "string", "enum": ["base", "build", "peak", "taper", "recovery", "bridge", "transition"], "description": "bridge = a sport-change block between peaks (season.md section 4: the new sport becomes routine and gets its first test); transition = the off-season or post-race unstructured phase (season.md section 5)"},
+        "purpose": {"type": "string", "maxLength": 300, "description": "Max 300 characters"},
+        "start": {"$ref": "#/$defs/date"},
+        "end": {"$ref": "#/$defs/date"},
+        "emphasis": {"type": "string", "enum": ["run", "trail", "bike", "swim", "triathlon", "strength", "mixed"], "description": "The sport the block leans on"},
+        "exit_criteria": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 200, "description": "Max 200 characters each"}},
+        "status": {"type": "string", "enum": ["planned", "active", "done", "extended", "cut"], "description": "cut = ended early on purpose (injury, illness, life, a changed goal): set end to the last day trained and exit_result to 'cut: <reason>'"},
+        "exit_result": {"type": "string", "maxLength": 300, "pattern": "^(hit|partial|missed|cut)(: .+)?$", "description": "How the block review scored the exit criteria: 'hit', 'partial', 'missed' or 'cut', optionally followed by ': ' and what the criteria showed, e.g. 'hit: both met; 32 km average over the last 3 weeks'. Max 300 characters"}
+      }
+    }
+  }
+}

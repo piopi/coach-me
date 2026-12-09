@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "endurance-coach",
+  "version": "0.1.0",
+  "description": "Personal endurance coach: onboarding, daily readiness, weekly plans, activity review and race prep for running, trail, triathlon, cycling, swimming and strength.",
+  "author": {
+    "name": "piopi"
+  },
+  "homepage": "https://github.com/piopi/endurance-coach",
+  "repository": "https://github.com/piopi/endurance-coach",
+  "keywords": [
+    "endurance",
+    "running",
+    "triathlon",
+    "coaching",
+    "training-plan",
+    "agent-skills"
+  ],
+  "license": "MIT"
+}

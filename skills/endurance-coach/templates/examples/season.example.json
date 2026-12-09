@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "id": "season-2027",
+  "year": 2027,
+  "objective": "Break 1:50 in the spring half, then carry that engine onto the trails for the autumn 30k.",
+  "units": "metric",
+  "races": [
+    {
+      "id": "new-year-5k",
+      "name": "New Year 5k",
+      "date": "2027-01-01",
+      "sport": "run",
+      "distance_km": 5,
+      "priority": "C",
+      "status": "done",
+      "result": {
+        "time": "24:10",
+        "tier_reached": "target",
+        "note": "Even splits, strong last kilometre"
+      },
+      "autopsy": "Started controlled and passed people late. Proof the base block built an engine; next time start 5 s/km quicker.",
+      "role": "Just for fun"
+    },
+    {
+      "id": "riverside-10k",
+      "name": "Riverside 10k",
+      "date": "2027-02-14",
+      "sport": "run",
+      "distance_km": 10,
+      "priority": "C",
+      "target": "50:00",
+      "floor": "52:00",
+      "status": "planned",
+      "role": "Tune-up, and the 10k checkpoint"
+    },
+    {
+      "id": "spring-half",
+      "name": "Spring half marathon",
+      "date": "2027-03-21",
+      "sport": "run",
+      "distance_km": 21.1,
+      "priority": "A",
+      "dream": "1:45:00",
+      "target": "1:50:00",
+      "floor": "1:55:00",
+      "odds": "on the edge",
+      "checkpoints": [
+        {
+          "date": "2027-01-24",
+          "marker": "16 km long run, last 3 km at goal pace",
+          "value": "done without fading",
+          "status": "pending"
+        },
+        {
+          "date": "2027-02-14",
+          "marker": "10k race",
+          "value": "50:00",
+          "status": "pending"
+        },
+        {
+          "date": "2027-03-07",
+          "marker": "Dress rehearsal 14 km",
+          "value": "10 km at 5:13/km",
+          "status": "pending"
+        }
+      ],
+      "status": "planned",
+      "plan_file": "race.example.json"
+    },
+    {
+      "id": "hill-relay",
+      "name": "Hill relay, two legs",
+      "date": "2027-06-12",
+      "sport": "trail_run",
+      "format": "2 legs, 18 km, 700 m climbing",
+      "priority": "B",
+      "target": "Both legs strong, walk the steep bits on purpose",
+      "status": "planned",
+      "role": "Dress rehearsal for climbing"
+    },
+    {
+      "id": "autumn-trail-30k",
+      "name": "Autumn trail 30k",
+      "date": "2027-10-10",
+      "sport": "trail_run",
+      "distance_km": 30,
+      "format": "1,200 m climbing",
+      "priority": "A",
+      "dream": "3:30:00",
+      "target": "3:45:00",
+      "floor": "Finish strong, no walking on the flats",
+      "odds": "on track",
+      "checkpoints": [
+        {
+          "date": "2027-08-15",
+          "marker": "25 km trail long run",
+          "value": "fuelled every 30 min, no GI trouble",
+          "status": "pending"
+        }
+      ],
+      "status": "planned"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "name": "Base",
+      "phase": "base",
+      "start": "2026-11-02",
+      "end": "2026-12-27",
+      "emphasis": "run",
+      "purpose": "Build easy volume and the habit of four runs a week.",
+      "exit_criteria": [
+        "30 km weeks for 3 weeks running",
+        "Long run 14 km easy"
+      ],
+      "status": "done",
+      "exit_result": "hit: both met; 32 km average over the last 3 weeks"
+    },
+    {
+      "id": "b2",
+      "name": "Build",
+      "phase": "build",
+      "start": "2026-12-28",
+      "end": "2027-02-21",
+      "emphasis": "run",
+      "purpose": "Threshold work and a longer long run, so half-marathon pace feels controlled.",
+      "exit_criteria": [
+        "3 x 10 min at threshold, steady HR",
+        "16 km long run with the last 3 km at goal pace",
+        "10k under 50:00"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "b3",
+      "name": "Sharpen",
+      "phase": "peak",
+      "start": "2027-02-22",
+      "end": "2027-03-07",
+      "emphasis": "run",
+      "purpose": "Race-pace long runs and the dress rehearsal.",
+      "exit_criteria": [
+        "Dress rehearsal at goal pace with fuel as planned"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "b4",
+      "name": "Taper",
+      "phase": "taper",
+      "start": "2027-03-08",
+      "end": "2027-03-21",
+      "emphasis": "run",
+      "purpose": "Volume down, keep a little speed, arrive fresh.",
+      "status": "planned"
+    },
+    {
+      "id": "b5",
+      "name": "Reset",
+      "phase": "recovery",
+      "start": "2027-03-22",
+      "end": "2027-04-04",
+      "emphasis": "mixed",
+      "purpose": "Easy days, bike and swim for fun, legs come back.",
+      "status": "planned"
+    },
+    {
+      "id": "b6",
+      "name": "Trail base",
+      "phase": "base",
+      "start": "2027-04-05",
+      "end": "2027-06-27",
+      "emphasis": "trail",
+      "purpose": "Climbing legs, time on feet, strength twice a week.",
+      "exit_criteria": [
+        "2 h trail run with 600 m climbing at easy effort",
+        "Hill relay legs run on plan"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "b7",
+      "name": "Trail build",
+      "phase": "build",
+      "start": "2027-06-28",
+      "end": "2027-09-05",
+      "emphasis": "trail",
+      "purpose": "Race-specific climbs, downhill skill and gut training.",
+      "exit_criteria": [
+        "25 km trail long run fuelled every 30 min",
+        "Downhill repeats without quad soreness next day"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "b8",
+      "name": "Trail peak",
+      "phase": "peak",
+      "start": "2027-09-06",
+      "end": "2027-09-26",
+      "emphasis": "trail",
+      "purpose": "Course-like long runs at race effort.",
+      "exit_criteria": [
+        "Course recce at race effort"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "b9",
+      "name": "Trail taper",
+      "phase": "taper",
+      "start": "2027-09-27",
+      "end": "2027-10-10",
+      "emphasis": "trail",
+      "purpose": "Fresh legs for race day.",
+      "status": "planned"
+    },
+    {
+      "id": "b10",
+      "name": "Off season",
+      "phase": "transition",
+      "start": "2027-10-11",
+      "end": "2027-10-31",
+      "emphasis": "mixed",
+      "purpose": "Whatever is fun. No plan, no watch if you like.",
+      "status": "planned"
+    }
+  ]
+}

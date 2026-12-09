@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "id": "season-{{season_year}}",
+  "year": {{season_year}},
+  "races": [],
+  "blocks": []
+}

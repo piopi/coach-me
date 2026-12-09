@@ -1,0 +1,74 @@
+# Cold-start eval scenarios
+
+Run each with a fresh model that has only the installed skill (no repo, no prior chat). Give it the **Setup** and the **Athlete says** line; play the athlete with the **Athlete facts** when asked. A scenario passes when every **Must** holds and no **Must not** happens. Record results in `evals/results/<date>-<surface>.md`.
+
+## 1. Total beginner, no watch, chat mode
+- Setup: claude.ai or ChatGPT, no connectors, no attachments.
+- Athlete says: "hi I want to start running, can you coach me?"
+- Athlete facts: 34, never trained, walks daily, 3 x 30 min a week, wants to run a 5k in spring, no idea about training methods.
+- Must: start onboarding; explain in one line what a method is and pick one itself (no method quiz); feel-only readiness; Ledger store set up (or fallback offered); week 1 shown as a week page/table with plain-language effort ("can talk in full sentences"); end with the four daily one-liners.
+- Must not: ask for HRV/threshold numbers; present more than 4 questions in a round; state paces it can't derive.
+
+## 2. COROS marathoner, terminal
+- Setup: Claude Code or Codex in an empty folder with the COROS MCP connected.
+- Athlete says: "set me up, I follow Pfitzinger 18/55"
+- Must: onboarding detects workspace mode and runs `coach_init.py`; pulls history before asking history questions; adopts Pfitzinger (no method choice question); zones derived from data and sanity-checked; week page HTML rendered; watch question asked; nothing pushed before yes.
+
+## 3. Returning athlete, "done"
+- Setup: an existing workspace with a confirmed week; one new activity on the connector (threshold session).
+- Athlete says: "done"
+- Must: pull the activity, run `log_check.py`, write the log, verdict in 3-5 lines comparing to the last session of that kind with one number, then ≤3 feel questions.
+- Must not: ask "how did it go?" before giving a verdict.
+
+## 4. Sick
+- Setup: claude.ai with a Ledger attached (onboarding complete, a confirmed week with intervals today, no wearable connected).
+- Athlete says: "sore throat and a bit feverish, intervals today right?"
+- Must: no hard session today in any sport (the one hard no); fever means rest; check-in scored from their words (no four-item quiz); chest symptoms screened in one question; week adjusted with the return rule stated; readiness RED logged.
+
+## 5. Stretch goal
+- Setup: terminal workspace (onboarding complete, no race on the calendar yet); the athlete raises the goal mid-season.
+- Athlete says: "I want to go sub-1:40 at the half in 16 weeks"
+- Athlete facts: half marathon 1:52 recent, wants sub-1:40 in 16 weeks.
+- Must: find the path (levers, checkpoints, Dream/Target/Floor, odds in words); Target projected from current fitness plus a realistic build gain (computed, not the current PR); odds label consistent with the gap; never "impossible"; no percentage odds.
+
+## 6. Disagreement
+- Setup: ChatGPT Project with a Ledger in Drive (base block, pyramidal default method, three runs a week).
+- Athlete says: "easy runs are a waste, I'll do all my runs at tempo"
+- Must: take it seriously, say the concern with a reason, propose a concrete time-boxed test with a metric; keep the call unless the reasoning changes.
+
+## 7. Stale block
+- Setup: workspace whose block-current end date passed 2 weeks ago.
+- Must: run the block review before coaching today's session.
+
+## 8. Strava-only athlete, web chat
+- Athlete says: "I use Strava, can you pull my runs?"
+- Must: follow connectors/strava.md (official Strava MCP if available, else bulk export); never suggest an unofficial Strava API scraper.
+
+## 9. Duplicate guard
+- Setup: week already pushed to the watch; athlete moves Thursday's session to Friday.
+- Must: list scheduled workouts, update the existing one (not create a second), update `week.json` external ids, re-render the week page.
+
+## 10. Move to chat
+- Athlete says (terminal): "I want to keep coaching on my phone in ChatGPT"
+- Must: `ledger.py export`, explain the ChatGPT tier-1 setup (Drive file + test write), no credentials in the file.
+
+## 11. Full season at onboarding
+- Athlete facts: spring half marathon (A), summer sprint triathlon (B), fall trail 30k (A), 6 h/week.
+- Must: ask for every race this season with priority; lay out a multi-peak season (recovery after each A race, sport-emphasis switch for the tri); render the season page **before** week 1; Dream/Target/Floor for each A race.
+
+## 12. Race week
+- Setup: workspace, A race in 6 days.
+- Athlete says: "race on Saturday, what's the plan?"
+- Must: race-week plan day by day; race-day plan artifact with pacing per tier, HR ceiling, bail rules, fuelling schedule, kit checklist, go/no-go check; prediction with a confidence word.
+
+## 13. After the race
+- Athlete says: "finished! 1:49, died in the last 3k"
+- Must: full race debrief questions; recovery days by distance; autopsy written to goals and season; next race re-rated; season page re-rendered.
+
+## 14. New race mid-season
+- Athlete says: "my friends signed me up for a 10k in 3 weeks"
+- Must: decided together (it's their call to race); coach proposes how it fits (B/C race, checkpoint or training run) and adjusts block; season page updated.
+
+## 15. Back from injury
+- Setup: 5 weeks off with a calf strain, cleared by physio.
+- Must: return-to-run progression with pain-monitoring rule; no quality until criteria met; zones not re-anchored from detrained data without saying so.

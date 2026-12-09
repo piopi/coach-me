@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "race": {
+    "id": "race-id-from-season-json",
+    "name": "Race name",
+    "date": "{{created}}",
+    "start_time": "09:00",
+    "sport": "run",
+    "distance_km": 10
+  },
+  "objective": "One sentence: how this race is run.",
+  "prediction": {
+    "dream": {"time": "Dream outcome", "confidence": "guess", "odds": "stretch bet", "how": "What has to go right"},
+    "target": {"time": "Target outcome", "confidence": "rough", "odds": "on track", "how": "The plan of record"},
+    "floor": {"time": "Floor outcome", "confidence": "rough", "odds": "in the bag", "how": "A bad day still counts"},
+    "key_risks": ["The most likely way this goes wrong"]
+  },
+  "sections": [
+    {"name": "Start", "from_km": 0, "to_km": 10, "terrain": "Plain words", "hr_ceiling": 170,
+     "pacing": {"dream": "pace or effort", "target": "pace or effort", "floor": "pace or effort"}, "cue": "One thing to think about"}
+  ],
+  "bail_rules": [
+    {"if": "Dizzy, chest pain, or pain that changes your stride", "then": "Stop and find a marshal"}
+  ],
+  "fuelling": [
+    {"time": "0:30", "what": "What and how much", "carbs_g": 25, "fluid_ml": 150}
+  ],
+  "kit": ["Shoes worn in training", "Bib and pins"],
+  "logistics": {"wake": "06:00", "breakfast": "The breakfast rehearsed in training", "travel": "How and when", "arrive_by": "08:00", "warm_up": "What and when", "after": "Eat, walk, rest"},
+  "go_no_go": [
+    {"check": "Illness", "go_if": "No fever, no chest symptoms", "otherwise": "Do not start"}
+  ]
+}

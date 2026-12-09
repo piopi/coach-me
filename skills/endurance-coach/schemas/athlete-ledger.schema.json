@@ -1,0 +1,2090 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/piopi/endurance-coach/schemas/athlete-ledger.schema.json",
+  "title": "Athlete Ledger",
+  "description": "Draft v1. One versioned JSON document holding everything the coach must remember about one athlete (references/storage/ledger.md). SI units in storage. Target <= 40 KB minified, hard cap 60 KB (ledger.py compact enforces). Never holds credentials, tokens, raw FIT/GPX or device serials. Minor versions add optional fields only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "created_at",
+    "rev",
+    "parent_rev",
+    "updated_at",
+    "updated_by",
+    "onboarding",
+    "profile",
+    "health",
+    "schedule",
+    "connectors",
+    "method",
+    "goals",
+    "zones",
+    "season",
+    "block_current",
+    "week_current",
+    "week_next",
+    "load",
+    "activities",
+    "readiness",
+    "progress",
+    "decisions",
+    "portrait",
+    "summaries",
+    "conflicts"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "semver; this file describes 1.x"
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "stable for the athlete's lifetime"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO 8601 time"
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parent_rev": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "ISO 8601 time"
+    },
+    "updated_by": {
+      "type": "string",
+      "description": "<surface>/<model>, e.g. workspace/ledger.py, claude.ai/opus"
+    },
+    "onboarding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "in_progress",
+            "complete"
+          ]
+        },
+        "last_step": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "birth_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sex": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "height_cm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weight": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kg": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "units": {
+          "type": "string",
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience_years": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "experience_level": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "new",
+            "returning",
+            "regular",
+            "experienced",
+            "competitive",
+            null
+          ]
+        },
+        "sports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "modules_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_hr": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "resting_hr_baseline": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "units"
+      ]
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "history",
+                  "prevention"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ]
+          }
+        },
+        "medications_affecting_training": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name_or_class": {
+                "type": "string"
+              },
+              "effect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name_or_class"
+            ]
+          },
+          "description": "optional, athlete-owned"
+        },
+        "illness_now": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "boolean"
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "injury_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "available_days": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked_days": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "long_day": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality_days": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hours_per_week": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_session_min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_weekday_minutes": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "time_of_day": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength_pref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixed_sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "what": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "day",
+              "what"
+            ]
+          },
+          "description": "club runs, swim squads: sessions the plan builds around"
+        },
+        "life_load": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      }
+    },
+    "connectors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "primary": {
+          "type": "string"
+        },
+        "watch_push": {
+          "type": "boolean"
+        },
+        "last_sync_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "store": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tier": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "drive",
+                "notion",
+                "download",
+                "workspace",
+                "workspace+ledger",
+                null
+              ],
+              "description": "Where the Ledger lives: chat tiers drive (Tier 1), notion (Tier 2), download (Tier 3, attach each session); a workspace's storage.mode workspace or workspace+ledger"
+            },
+            "location_hint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "description": "file name or page title only"
+        }
+      },
+      "required": [
+        "primary"
+      ]
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chosen_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "athlete",
+            "coach",
+            null
+          ]
+        },
+        "why": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adopted_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "race",
+              "non_race"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "A",
+              "B",
+              "C",
+              null
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "sport": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dream": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "floor": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "time_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "odds_label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "stretch bet",
+              "on the edge",
+              "on track",
+              "in the bag",
+              null
+            ]
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "marker": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "marker"
+              ]
+            }
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name"
+        ]
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tested_on": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "hr": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "words": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "low": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          },
+          "description": "bpm"
+        },
+        "pace": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "low_s_per_km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high_s_per_km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          },
+          "description": "low = faster"
+        },
+        "power": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "low": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          },
+          "description": "watts"
+        },
+        "swim": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "low_s_per_100m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high_s_per_100m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        "reanchor_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "old": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "new": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "maxItems": 5
+        }
+      }
+    },
+    "season": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "exit_criteria": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "exit_result": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phase": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "base",
+                  "build",
+                  "peak",
+                  "taper",
+                  "recovery",
+                  "bridge",
+                  "transition",
+                  null
+                ]
+              },
+              "emphasis": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "run",
+                  "trail",
+                  "bike",
+                  "swim",
+                  "triathlon",
+                  "strength",
+                  "mixed",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "objective": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calendar": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Goal ids of this season's races, in date order"
+        }
+      },
+      "description": "The season record: its id and year, the race calendar (goal ids in date order; Goals stays the home of each race's tiers) and the blocks in order."
+    },
+    "races": {
+      "type": "array",
+      "description": "One item per race, keyed by its goal id: race-day plan (schemas/race.schema.json shape), result and autopsy. Completed races compact to result + autopsy.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "description": "The goal id"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "File name stem in data/races/"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "done",
+              "dnf",
+              "cancelled"
+            ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "placing": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tier_reached": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "dream",
+                  "target",
+                  "floor",
+                  "below floor",
+                  null
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "autopsy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 400
+          },
+          "plan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The race-day plan; checked against schemas/race.schema.json by ledger.py validate"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "block_current": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "purpose": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weekly_template": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "session": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "day",
+              "session"
+            ]
+          }
+        },
+        "anchor_lineages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "best": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "deload_pattern": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "week_current": {
+      "$ref": "#/$defs/week_slot"
+    },
+    "week_next": {
+      "$ref": "#/$defs/week_slot"
+    },
+    "load": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "weekly": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "week_id": {
+                "type": "string",
+                "pattern": "^\\d{4}-W\\d{2}$"
+              },
+              "by_sport": {
+                "type": "object",
+                "description": "sport family -> {km, h}",
+                "additionalProperties": true
+              },
+              "pct_moderate_plus": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sessions_planned": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sessions_done": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "week_id",
+              "by_sport"
+            ]
+          },
+          "maxItems": 16
+        },
+        "ctl": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "atl": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tsb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "longest_recent": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sport": {
+              "type": "string"
+            },
+            "km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "moving_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      }
+    },
+    "activities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "recent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^act_[a-z][a-z0-9]*_.+$"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sport": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "moving_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "avg_hr": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "classification": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "score_1to10": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rpe": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "key_note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 400
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "date"
+            ]
+          },
+          "description": "last 28 days"
+        },
+        "weekly_rollups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "week_id": {
+                "type": "string",
+                "pattern": "^\\d{4}-W\\d{2}$"
+              },
+              "by_sport": {
+                "type": "object",
+                "description": "sport family -> {km, h}",
+                "additionalProperties": true
+              },
+              "sessions": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "key_session_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "best_score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "week_id",
+              "by_sport"
+            ]
+          },
+          "description": "weeks 5-16"
+        },
+        "monthly_rollups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "by_sport": {
+                "type": "object",
+                "description": "sport family -> {km, h}",
+                "additionalProperties": true
+              },
+              "sessions": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "month",
+              "by_sport"
+            ]
+          },
+          "description": "older, season to date"
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "recent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sleep_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 24,
+                "description": "hours slept last night; the workspace Sleep cell writes it with an 'h': '7.0 h, 83'"
+              },
+              "sleep_score": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "the device's sleep score; in the workspace Sleep cell the bare number after the hours: '7.0 h, 83'"
+              },
+              "hrv": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rhr": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "energy": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5,
+                "description": "check-in item 1-5 (5 = best); a string only when the cell holds no score, e.g. 'none'"
+              },
+              "soreness": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5,
+                "description": "check-in item 1-5 (5 = best); a string only when the cell holds no score, e.g. 'none'"
+              },
+              "stress_illness": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5,
+                "description": "check-in item 1-5 (5 = best); a string only when the cell holds no score, e.g. 'none'"
+              },
+              "call": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "G",
+                  "A",
+                  "R",
+                  null
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "context": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "text after a workspace readiness cell's value, e.g. hrv '(7d 61, band 60-66)'; the cell is the value, a space, then this. For the Sleep cell (hours and score) the key is sleep_score",
+                "properties": {
+                  "sleep_score": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "hrv": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "rhr": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "energy": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "soreness": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "stress_illness": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "required": [
+              "date"
+            ]
+          },
+          "description": "last 28 days"
+        },
+        "baselines": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hrv_mean": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "hrv_sd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rhr_mean": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "window_days": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "maximum": 60
+            },
+            "computed_on": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "description": "The last 60-day baseline, computed at onboarding, each monthly checkpoint and after a medication change (readiness.md, The baseline). Compaction never recomputes it."
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "next_test": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "protocol": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "noise_band": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "baseline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "best": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "trend": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next_test": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "wins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ]
+          },
+          "maxItems": 20
+        },
+        "year_over_year": {
+          "type": "array",
+          "description": "Each marker now vs the same point a year ago, filled at the season review (season.md, Season review)",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "marker"
+            ],
+            "properties": {
+              "marker": {
+                "type": "string"
+              },
+              "year_ago": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "now": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "change": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          }
+        },
+        "closed_recent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "maxItems": 20
+        },
+        "archive_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "portrait": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "story": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 600
+        },
+        "loves": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dislikes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "what_works_on_them": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "voice_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "overrides_pattern": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000,
+          "description": "Portrait text the sections don't hold, kept verbatim: bullets or prose above the sections, sections the template doesn't have, non-bullet lines in a list section"
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "season_so_far": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 800
+        },
+        "last_session": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "kept": {},
+          "dropped": {}
+        },
+        "required": [
+          "at",
+          "field"
+        ]
+      },
+      "maxItems": 10,
+      "description": "merge audit"
+    }
+  },
+  "$defs": {
+    "week_slot": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "week"
+      ],
+      "properties": {
+        "_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO time this section last changed; merges use it"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^wk_\\d{4}-W\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "confirmed",
+            "done"
+          ]
+        },
+        "week": {
+          "type": "object",
+          "description": "the week.json shape (schemas/week.schema.json); ledger.py validate checks it with week_model"
+        },
+        "done_activity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "data": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "would_change_if": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisit_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "decision"
+      ]
+    }
+  }
+}
