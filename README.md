@@ -103,16 +103,20 @@ coach me
 
 ## What it does
 
-The first session sets you up in about 10 minutes. It connects to your watch, pulls your past activities and works out where you are now. Then it asks about the things your data can't show: injuries, races coming up, how you like to train. If you follow a method (Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, Lydiard, Maffetone) it uses that one; if not, it picks one and tells you why.
+![How coach-me works](docs/features/how-it-works.png)
 
-After that, most days you'll only need one of these:
+The first session takes about 10 minutes. It connects to your watch, reads your past activities and works out where you are now. Then it asks about the things your data can't show. If you follow a method (Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, Lydiard, Maffetone) it uses that one; if not, it picks one and tells you why.
 
-- **"what's today?"**: today's workout, why you're doing it, and a shorter or easier version if you're not feeling it.
-- **"done"**: it pulls the workout from your watch and compares it with the last time you did the same session.
-- **"I'm tired"**, **"I'm sick"**, **"short on time"**: it adjusts the day and the rest of the week. Being sick always means no hard sessions.
-- **"plan my week"**: it asks what your week looks like, builds the plan, and shows it as a page. Nothing goes to your watch until you say so.
+After every workout it scores how well you ran it against what was planned, and compares it with the last time you did the same session. Every hard workout comes with shorter and easier versions for days you're not feeling it.
 
-It also keeps a season plan for your races, plans race week and race day, and adjusts after races, injuries and time off.
+### What you see
+
+These are the real pages the coach makes (shown with example data).
+
+| Your week | Your season | Race day |
+|---|---|---|
+| ![Week page](docs/features/week-page.png) | ![Season page](docs/features/season-page.png) | ![Race-day plan](docs/features/race-page.png) |
+| The week at a glance, what each session is for, and an easier option for each hard day | Every race, the training blocks leading to them, checkpoints, and where you are now | Pacing for three goals, go/no-go checks, fuelling and kit |
 
 ## Watches
 
@@ -128,9 +132,9 @@ Setup for each is in [connectors](skills/coach-me/references/connectors/index.md
 
 ## Your data
 
-In a terminal, everything is stored as text files in your folder. In Claude, ChatGPT or Gemini, it's one JSON file kept in your own Google Drive or Notion, or one you attach each time. Nothing goes through a server of ours, and no passwords or keys are stored.
+![Where your data lives](docs/features/your-data.png)
 
-You can switch between the two with `ledger.py export` and `ledger.py import`.
+Nothing goes through a server of ours, and no passwords or keys are stored.
 
 ## Contributing
 
