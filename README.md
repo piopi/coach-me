@@ -20,7 +20,43 @@ For runners, trail runners, triathletes, cyclists and swimmers, from first 5k to
 
 </details>
 
-Using Claude Code, Codex or another terminal agent? See [Install](#install) below.
+### Copy, paste, done
+
+**First message in Claude or ChatGPT** (after installing):
+
+```
+coach me
+```
+
+**Claude Code**: paste these two lines into Claude Code, one at a time:
+
+```
+/plugin marketplace add piopi/coach-me
+```
+
+```
+/plugin install coach-me@coach-me
+```
+
+**Codex**: paste into your terminal:
+
+```sh
+codex plugin marketplace add piopi/coach-me
+```
+
+**Any terminal agent** (Gemini CLI, Cursor, Codex, Claude Code): paste into your terminal:
+
+```sh
+git clone https://github.com/piopi/coach-me.git && cd coach-me && ./install.sh
+```
+
+**Just want the zip from the terminal?**
+
+```sh
+curl -LO https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip
+```
+
+More options in [Install](#install) below.
 
 ## What using it feels like
 
