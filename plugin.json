@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "coach-me",
   "version": "0.1.0",
-  "description": "Personal endurance coach: onboarding, daily readiness, weekly plans, activity review and race prep for running, trail, triathlon, cycling, swimming and strength.",
+  "description": "Training coach for running, trail, triathlon, cycling, swimming and strength: reads your watch data, plans your weeks and syncs workouts to your watch.",
   "author": {
     "name": "piopi"
   },
@@ -16,5 +16,10 @@
     "training-plan",
     "agent-skills"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/coach-me/SKILL.md"
+    }
+  }
 }

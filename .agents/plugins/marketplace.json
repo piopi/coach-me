@@ -1,0 +1,20 @@
+{
+  "name": "coach-me",
+  "interface": {
+    "displayName": "coach-me"
+  },
+  "plugins": [
+    {
+      "name": "coach-me",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
