@@ -34,7 +34,7 @@ Sections: Easy and aerobic · Long runs · Marathon pace · Hills · Threshold �
 
 ### `run-strides` Easy run with strides
 - **Purpose:** keep speed and running form year-round at almost no fatigue cost.
-- **For:** beginner up once they run 20 min continuously; every phase incl. taper; every method.
+- **For:** beginner up once they run 20 min continuously; every phase incl. taper; every method (Pfitzinger's general aerobic + speed day, `../methods/pfitzinger.md`).
 - **Structure:** easy run at Z2, then 6-8 strides of about 20 s, smooth and fast but relaxed (not a sprint), about 1 min walk or jog between. 35-60 min.
 - **Progression:** 4 x 15 s → 6 x 20 s → 8 x 20 s → 6 x 20 s on a gentle uphill (hill strides).
 - **Fallbacks:** A as prescribed · B 4 strides · C strides on flat only · D 2 strides · E easy run without strides · F skip.
@@ -72,7 +72,7 @@ Sections: Easy and aerobic · Long runs · Marathon pace · Hills · Threshold �
 
 ### `run-long-easy` Long run
 - **Purpose:** aerobic endurance, durability and a fuelling rehearsal; the week's first-placed anchor.
-- **For:** beginner up (from Stage 2 of the first-timer path); every phase except taper week; every method (MAF long run, `../methods/maffetone.md`; Lydiard long aerobic run, `../methods/lydiard.md`).
+- **For:** beginner up (from Stage 2 of the first-timer path); every phase except taper week; every method (MAF long run, `../methods/maffetone.md`; Lydiard long aerobic run, `../methods/lydiard.md`; Pfitzinger endurance run, `../methods/pfitzinger.md`).
 - **Structure:** continuous at Z2, the main body about 10-20% slower than goal MP for marathoners; fuel on runs over about 75 min at the athlete's practice rate (`../science/fueling-gi-heat.md`); judge by decoupling (`../science/zones-and-tests.md`, Rules for using HR). 60-180 min.
 - **Progression:** add 10-15 min a step, never past 110% of the longest run in the last 30 days (`../planning.md` section 6) → hold at the target length → raise the fuel rate.
 - **Fallbacks:** A as prescribed · B same time, slower, walk the hills · C cut by a quarter · D cut by half · E easy run of normal length · F skip; the next long run does not make it up.

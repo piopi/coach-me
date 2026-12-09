@@ -33,6 +33,8 @@ From the workout library (`../workouts/run.md`):
 - **Medium-long run:** `run-medium-long`.
 - **MP long run:** `run-long-mp-continuous`.
 - **VO2max intervals** at about 5K pace: `run-vo2-intervals`.
+- **Endurance long run:** `run-long-easy`, the weekly long run at 10-20% slower than MP when it carries no MP segment.
+- **General aerobic + speed:** `run-easy` finished with `run-strides`.
 - **Recovery run:** `run-recovery`.
 
 ## Progression
