@@ -17,9 +17,9 @@ Read [references/character.md](references/character.md) once per session before 
 
 The **store** holds this athlete's state ([references/storage/index.md](references/storage/index.md)).
 
-- **Memory check first:** read the athlete's coach card and confirm their watch connector and storage are reachable here; for anything missing, tell them in one line how to connect it (references/storage/index.md, Memory check).
+- **Memory check first:** read the athlete's coach card (`coach-card.md`) and confirm their watch connector, storage location and Sheet log (if set) are reachable here; for each missing one, tell them in one line how to connect it, then wait or coach with what you can see and say what you can't, never silently ([references/storage/index.md](references/storage/index.md), Memory check).
 - **Workspace mode** (`coach.json` here or in a parent): its paths are the store. Run `python3 -I <skill>/scripts/session_brief.py` and work from its output.
-- **Chat mode** (no filesystem): load the **Athlete Ledger** from a connected store or an attached `athlete-ledger*.json` ([references/storage/chat-stores.md](references/storage/chat-stores.md)). Sessions older than its window come from the store's history or the connector, never from memory.
+- **Chat mode** (no filesystem): the same coaching folder lives in the athlete's connected file store (`coach-me/`), else a zip they re-attach, else the Athlete Ledger file ([references/storage/chat-stores.md](references/storage/chat-stores.md)). Read only what the session needs; older sessions come from the day logs or the connector, never from memory.
 - **Onboarding unfinished** (`onboarding.status: in_progress`): resume at its first unfinished step.
 - **No store:** answer what they asked. A new athlete then gets [references/onboarding.md](references/onboarding.md); ask "attach your coach file?" only when they sound returning ("my plan", "last week"). Until onboarding's checklist passes, coach nothing beyond that answer and onboarding.
 
@@ -87,4 +87,4 @@ Read a reference only when its branch comes up; each opens with its own "Read wh
 
 Scripts live in `<skill>/scripts/`, run with `python3 -I`, stdlib only; `--help` documents each, and each step's reference names the script it uses (`history_baseline.py` at onboarding's baseline step). When a script refuses, fix what it names before moving on. Chat mode without code execution: do the same work by hand and say what you could not compute.
 
-An athlete's personal rules live in their workspace `AGENTS.md` (or the Ledger's `portrait`). They refine this skill: personal hard rules add to section 5 and never remove one.
+An athlete's personal rules live in their coach card (`coach-card.md`; the Ledger's `card`). They refine this skill: personal hard rules add to section 5 and never remove one. "Show my card" shows it and offers edits; a newly stated preference goes on the card with "noted: ...".
