@@ -56,7 +56,44 @@ git clone https://github.com/piopi/coach-me.git && cd coach-me && ./install.sh
 curl -LO https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip
 ```
 
-Other options: [Install](#install).
+Other options: [More install options](#more-install-options).
+
+### More install options
+
+#### Easiest: download and upload (claude.ai, ChatGPT, Gemini)
+
+1. Download **[coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip)** from the latest release.
+2. Upload it as a skill: claude.ai ([how](adapters/claude-ai/README.md)), ChatGPT ([how](adapters/chatgpt/README.md); personal plans use the Project kit in the same release), Gemini ([how](adapters/gemini/README.md)).
+3. Start a chat and say **"coach me"**.
+
+#### Claude Code: two commands
+
+```
+/plugin marketplace add piopi/coach-me
+/plugin install coach-me@coach-me
+```
+
+#### Codex
+
+```sh
+codex plugin marketplace add piopi/coach-me
+```
+
+#### Any terminal agent (Codex, Gemini CLI, Cursor, Claude Code)
+
+```sh
+git clone https://github.com/piopi/coach-me && cd coach-me
+./install.sh
+```
+
+Then open an empty folder for your coaching, start your agent there and say **"coach me"**. Your data is stored as plain markdown in that folder. `./install.sh --help` shows the project-level, copy and uninstall options. To build the upload zip yourself: `python3 -I scripts/package.py`.
+
+Web chats have no folder, so the coach saves your state as one small JSON file, the **Athlete Ledger**. It goes in your own Google Drive (best), in Notion, or in a file you re-attach. You can move between terminal and chat at any time: `ledger.py export` / `import`.
+
+## Start it
+
+- **Claude Code:** type `/coach-me` (installed as a plugin, it's `/coach-me:coach-me`).
+- **Everywhere else** (claude.ai, ChatGPT, Gemini, Codex, Cursor): say **coach me** and the skill picks it up.
 
 ## How it works
 
@@ -78,38 +115,6 @@ The first time, it onboards you in about 10 minutes:
 5. It picks a training method, or follows the one you name.
 
 Methods it can follow: Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, Lydiard and Maffetone. If you don't know them, it picks for you and explains why.
-
-## Install
-
-### Easiest: download and upload (claude.ai, ChatGPT, Gemini)
-
-1. Download **[coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip)** from the latest release.
-2. Upload it as a skill: claude.ai ([how](adapters/claude-ai/README.md)), ChatGPT ([how](adapters/chatgpt/README.md); personal plans use the Project kit in the same release), Gemini ([how](adapters/gemini/README.md)).
-3. Start a chat and say **"coach me"**.
-
-### Claude Code: two commands
-
-```
-/plugin marketplace add piopi/coach-me
-/plugin install coach-me@coach-me
-```
-
-### Codex
-
-```sh
-codex plugin marketplace add piopi/coach-me
-```
-
-### Any terminal agent (Codex, Gemini CLI, Cursor, Claude Code)
-
-```sh
-git clone https://github.com/piopi/coach-me && cd coach-me
-./install.sh
-```
-
-Then open an empty folder for your coaching, start your agent there and say **"coach me"**. Your data is stored as plain markdown in that folder. `./install.sh --help` shows the project-level, copy and uninstall options. To build the upload zip yourself: `python3 -I scripts/package.py`.
-
-Web chats have no folder, so the coach saves your state as one small JSON file, the **Athlete Ledger**. It goes in your own Google Drive (best), in Notion, or in a file you re-attach. You can move between terminal and chat at any time: `ledger.py export` / `import`.
 
 ## Watches and data
 
