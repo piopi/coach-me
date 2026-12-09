@@ -32,7 +32,7 @@ The MCP itself asks the athlete before deletes, changes to more than one calenda
 
 1. Athlete: intervals.icu → Settings → Developer Settings → create the API key, copy it.
 2. Athlete puts it where the script reads it, outside the workspace, without pasting it into chat:
-   - `mkdir -p ~/.config/endurance-coach && pbpaste > ~/.config/endurance-coach/intervals.key && chmod 600 ~/.config/endurance-coach/intervals.key` (macOS; on Linux paste into that file with an editor), or
+   - `mkdir -p ~/.config/coach-me && pbpaste > ~/.config/coach-me/intervals.key && chmod 600 ~/.config/coach-me/intervals.key` (macOS; on Linux paste into that file with an editor), or
    - `export INTERVALS_API_KEY=...` in their shell profile.
 3. Coach runs the test pull. `intervals_icu.py --help` documents every command; it refuses a key file inside the working directory and never prints the key.
 

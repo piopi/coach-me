@@ -62,14 +62,14 @@ Strength, mobility and Pilates sessions travel best on the week page and in `.ic
 
 ### A hand-written .ics (no code execution)
 
-Write one text file named `week-YYYY-Www.ics` with one `VEVENT` per session, all-day events, and give it to the athlete to open. Lines end with CRLF where the surface allows it; most calendars also accept plain newlines. Keep `UID` stable (`<week>-<session id>@endurance-coach`) so a corrected file replaces the event instead of adding a second one; bump `SEQUENCE` on each change. In `DESCRIPTION`, write line breaks as `\n` and escape commas and semicolons with a backslash.
+Write one text file named `week-YYYY-Www.ics` with one `VEVENT` per session, all-day events, and give it to the athlete to open. Lines end with CRLF where the surface allows it; most calendars also accept plain newlines. Keep `UID` stable (`<week>-<session id>@coach-me`) so a corrected file replaces the event instead of adding a second one; bump `SEQUENCE` on each change. In `DESCRIPTION`, write line breaks as `\n` and escape commas and semicolons with a backslash.
 
 ```
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//endurance-coach//week//EN
+PRODID:-//coach-me//week//EN
 BEGIN:VEVENT
-UID:2027-W03-tue-threshold@endurance-coach
+UID:2027-W03-tue-threshold@coach-me
 SEQUENCE:0
 DTSTAMP:20270110T180000Z
 DTSTART;VALUE=DATE:20270119

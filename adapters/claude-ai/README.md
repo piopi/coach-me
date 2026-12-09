@@ -1,6 +1,6 @@
 # Endurance coach on claude.ai
 
-The skill itself is the adapter: the same `skills/endurance-coach/` folder that terminal agents read, uploaded as a zip. Claude desktop works the same way.
+The skill itself is the adapter: the same `skills/coach-me/` folder that terminal agents read, uploaded as a zip. Claude desktop works the same way.
 
 ## Install
 
@@ -10,7 +10,7 @@ The skill itself is the adapter: the same `skills/endurance-coach/` folder that 
    python3 -I scripts/package.py
    ```
 
-   This writes `dist/endurance-coach-skill.zip`. The zip's root folder is `endurance-coach/`, with `SKILL.md` inside. The packager first checks every limit claude.ai enforces (below) and stops with a precise message if one fails.
+   This writes `dist/coach-me-skill.zip`. The zip's root folder is `coach-me/`, with `SKILL.md` inside. The packager first checks every limit claude.ai enforces (below) and stops with a precise message if one fails.
 2. In claude.ai, turn on **Settings → Capabilities → Code execution and file creation**. Skills need it.
 3. Open **Customize → Skills → + → Upload a skill** and choose the zip ([Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude)).
 4. Start any chat and say "coach me". The first run onboards you.
@@ -21,11 +21,11 @@ Skills work in any chat, including inside Projects. A skill uploaded to claude.a
 
 claude.ai has no workspace folder, so the coach keeps your state in the **Athlete Ledger** (`athlete-ledger.json`):
 
-1. Google Drive connector (best): the coach creates `Endurance Coach/athlete-ledger.json` and overwrites it on every save.
+1. Google Drive connector (best): the coach creates `Coach Me/athlete-ledger.json` and overwrites it on every save.
 2. Notion page "Athlete Ledger".
 3. Download and re-attach: the coach hands you the file and you attach it in your next chat.
 
-Coming from a terminal workspace: ask the coach there to export your Ledger (`ledger.py export`), then attach the file to your first chat here (or upload it to Drive as `Endurance Coach/athlete-ledger.json`); the coach takes over storage from there.
+Coming from a terminal workspace: ask the coach there to export your Ledger (`ledger.py export`), then attach the file to your first chat here (or upload it to Drive as `Coach Me/athlete-ledger.json`); the coach takes over storage from there.
 
 An optional Project named "Coach" keeps your coaching chats together. Artifacts render the week page, but they never store your data.
 

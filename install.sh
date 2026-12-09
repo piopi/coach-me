@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install the endurance-coach skill for terminal agents by linking (or copying)
-# skills/endurance-coach into each agent family's skills folder.
+# Install the coach-me skill for terminal agents by linking (or copying)
+# skills/coach-me into each agent family's skills folder.
 #
 #   ./install.sh                 user level: ~/.agents/skills (Codex, Gemini CLI, Cursor,
 #                                Antigravity, generic agents) and ~/.claude/skills (Claude Code);
@@ -18,8 +18,8 @@
 
 set -euo pipefail
 
-NAME="endurance-coach"
-MARKER=".installed-by-endurance-coach"
+NAME="coach-me"
+MARKER=".installed-by-coach-me"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 SRC="$REPO/skills/$NAME"
 
@@ -66,7 +66,7 @@ fi
 # Real path of a directory (following links), or empty if it doesn't resolve.
 realdir() { (cd "$1" 2>/dev/null && pwd -P) || true; }
 
-# What is at $1/endurance-coach? ours-link | ours-copy | foreign-link | broken-link | dir | file | none
+# What is at $1/coach-me? ours-link | ours-copy | foreign-link | broken-link | dir | file | none
 state_of() {
   local dest="$1/$NAME"
   if [ -L "$dest" ]; then

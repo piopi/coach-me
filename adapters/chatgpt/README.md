@@ -8,12 +8,12 @@ Build the files first, from the repo root:
 python3 -I scripts/package.py
 ```
 
-That writes `dist/endurance-coach-skill.zip` and `dist/chatgpt-project-kit/`.
+That writes `dist/coach-me-skill.zip` and `dist/chatgpt-project-kit/`.
 
 ## Business, Enterprise, Healthcare, Edu: upload the skill
 
 1. Open **Plugins → Skills → Upload from your computer** ([Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)). Your admin may need to allow uploads.
-2. Upload `dist/endurance-coach-skill.zip`. Its root folder is `endurance-coach/`, with `SKILL.md` inside.
+2. Upload `dist/coach-me-skill.zip`. Its root folder is `coach-me/`, with `SKILL.md` inside.
 3. Start a chat and say "coach me". The skill runs onboarding the first time.
 
 Or install the whole repo as a plugin. The repo root has `plugin.json`, and the skills in `skills/` are found automatically. The ChatGPT desktop app also reads `.claude-plugin/marketplace.json`.
@@ -32,7 +32,7 @@ Use this route when your plan has no skill upload. On 2026-12-08 OpenAI document
 4. Optional, recommended: connect **Google Drive** (Settings → Apps), so the coach can save your Athlete Ledger there. Without it, the coach gives you a file to download and re-attach, or to keep in the Project's files.
 5. Start a chat in the Project and say "coach me".
 
-Run `python3 -I adapters/chatgpt/build_knowledge.py --skill skills/endurance-coach --out <dir>` to rebuild only the bundles.
+Run `python3 -I adapters/chatgpt/build_knowledge.py --skill skills/coach-me --out <dir>` to rebuild only the bundles.
 
 ### Limits the kit is built to
 
@@ -48,7 +48,7 @@ Already coaching in Claude Code, Codex or another terminal agent? Your data come
 
 1. Install the skill on ChatGPT by the route for your plan (above).
 2. In the terminal, ask the coach to export your Ledger (`ledger.py export`). It writes `athlete-ledger-<date>-r<rev>.json` in your workspace.
-3. Put that file where ChatGPT can read it: upload it to Google Drive as `Endurance Coach/athlete-ledger.json`, or attach it to the first chat (or add it to the Coach Project's files).
+3. Put that file where ChatGPT can read it: upload it to Google Drive as `Coach Me/athlete-ledger.json`, or attach it to the first chat (or add it to the Coach Project's files).
 4. Say "coach me". The coach loads the Ledger, sets up Drive storage with a test write, and carries on from your current week.
 
 Back on the terminal later, the coach imports the newer Ledger from the chat (`ledger.py import`) before coaching.

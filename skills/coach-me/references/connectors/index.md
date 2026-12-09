@@ -28,7 +28,7 @@ Record the choice (connector, push path, surface) in `coach.json` / the Ledger's
 ## 2. Hard rules
 
 - **One writer per watch.** Exactly one connector pushes workouts to a given watch. COROS athletes who also link intervals.icu push through the COROS MCP and leave intervals.icu's COROS upload off, else the watch gets every session twice and workouts deleted in intervals.icu linger on COROS. Record the writer in the store and push only through it.
-- **Credentials never touch the store.** API keys, tokens and passwords live in the connector's own config, an environment variable, or a file outside the workspace (`~/.config/endurance-coach/`). Nothing secret goes into the workspace, `coach.json`, a daily log, the Ledger, or the chat transcript; when an athlete pastes a key into chat, tell them to revoke it and make a new one.
+- **Credentials never touch the store.** API keys, tokens and passwords live in the connector's own config, an environment variable, or a file outside the workspace (`~/.config/coach-me/`). Nothing secret goes into the workspace, `coach.json`, a daily log, the Ledger, or the chat transcript; when an athlete pastes a key into chat, tell them to revoke it and make a new one.
 - **Nothing reaches the watch before the athlete says yes** to the week page, and never as a duplicate (section 4).
 - **Official paths only.** Recommend vendor MCPs, documented personal APIs and the athlete's own exports. Strava API code, TrainingPeaks session-cookie tools and Garmin password libraries stay out of the recommendation (the Garmin one only as the athlete's explicit opt-in, `garmin.md`).
 

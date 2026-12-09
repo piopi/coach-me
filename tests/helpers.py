@@ -8,7 +8,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # no __pycache__ inside the skill folder
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "endurance-coach"
+SKILL = ROOT / "skills" / "coach-me"
 SCRIPTS = SKILL / "scripts"
 EXAMPLE_WEEK = SKILL / "templates" / "examples" / "week.example.json"
 if str(SCRIPTS) not in sys.path:

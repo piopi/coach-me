@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/piopi/endurance-coach/schemas/race.schema.json",
+  "$id": "https://github.com/piopi/coach-me/schemas/race.schema.json",
   "title": "Race-day plan",
   "description": "Everything the athlete needs on race morning: three outcome tiers, the course in sections with pacing per tier and an HR ceiling, bail rules, the fuelling schedule, kit, logistics and go/no-go checks. season_page.py race renders it as a race-day card. Rules JSON Schema cannot express (sections in order without overlap, fuelling in order, each fuel line placed by time or km, ceiling and tiers present) are enforced by scripts/coachlib/season_model.py. Paces and times here come from the athlete's data or a checked source, like every number the coach states.",
   "type": "object",

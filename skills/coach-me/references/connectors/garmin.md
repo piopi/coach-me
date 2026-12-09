@@ -20,7 +20,7 @@ intervals.icu alone covers read and push on every surface, so it is the default;
 
 1. Sign in at connect.garmin.com on a computer, open Settings → **Personal API key** (`https://connect.garmin.com/app/settings/personalApiToken`).
 2. **Create Key**, accept the terms, pick an expiry (365 days means fewest repeats), and copy the key: it is shown once.
-3. Save it outside the workspace without pasting it into the chat: `mkdir -p ~/.config/endurance-coach && pbpaste > ~/.config/endurance-coach/garmin.key && chmod 600 ~/.config/endurance-coach/garmin.key` (macOS), or set `GARMIN_PERSONAL_API_KEY` in their shell profile.
+3. Save it outside the workspace without pasting it into the chat: `mkdir -p ~/.config/coach-me && pbpaste > ~/.config/coach-me/garmin.key && chmod 600 ~/.config/coach-me/garmin.key` (macOS), or set `GARMIN_PERSONAL_API_KEY` in their shell profile.
 4. Put a reminder in their calendar for the expiry date: the key can't be refreshed, only re-created.
 
 **Agent side**: exchange the key for a 24-hour access token, then call the GET endpoints with it:

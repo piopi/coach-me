@@ -374,7 +374,7 @@ def render_html(week, base_dir=Path("."), link_images=False, today=None, push=Tr
                    + (CONFIRM_PUSH if push else CONFIRM_NO_PUSH) + '<output aria-live="polite"></output></section>')
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="week" content="{E(week['week'])}"><meta name="generator" content="endurance-coach week_page.py">
+<meta name="week" content="{E(week['week'])}"><meta name="generator" content="coach-me week_page.py">
 <title>{E(title)}</title><style>{CSS}</style></head>
 <body><main>
 <header><p class="when">{E(title)}, {E(status)}</p><h1>{E(week['objective'])}</h1>{ctx}</header>

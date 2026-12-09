@@ -2,7 +2,7 @@
 
 Run from the repo root:  python3 -m unittest tests/test_package.py -v
 Every test builds a throwaway fixture skill in a temp dir; the real skill is only
-checked by test_real_skill_if_present (skipped until skills/endurance-coach/SKILL.md exists).
+checked by test_real_skill_if_present (skipped until skills/coach-me/SKILL.md exists).
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ pkg = _load("package", REPO / "scripts" / "package.py")
 kb = _load("build_knowledge", REPO / "adapters" / "chatgpt" / "build_knowledge.py")
 
 GOOD_FM = """---
-name: endurance-coach
+name: coach-me
 description: Personal endurance coach for running, trail, triathlon, cycling and swimming. Use for training plans, workouts and races.
 license: MIT
 compatibility: Python 3.10+ for scripts; works without them.
@@ -42,7 +42,7 @@ metadata:
 
 
 def make_skill(root: Path, frontmatter: str = GOOD_FM, body: str = "# Coach\n\nBody.\n") -> Path:
-    skill = root / "endurance-coach"
+    skill = root / "coach-me"
     (skill / "references" / "methods").mkdir(parents=True)
     (skill / "scripts" / "coachlib").mkdir(parents=True)
     (skill / "schemas").mkdir()
@@ -89,7 +89,7 @@ class ValidateTests(unittest.TestCase):
         self.assertEqual(self.errors(skill), [])
         code, out = run_main("--check", "--skill", str(skill))
         self.assertEqual(code, 0, out)
-        self.assertIn("OK: endurance-coach is portable", out)
+        self.assertIn("OK: coach-me is portable", out)
 
     def test_extra_frontmatter_key(self) -> None:
         skill = make_skill(self.root, GOOD_FM.replace("license: MIT\n", "license: MIT\nallowed-tools: Bash\nwhen_to_use: x\n"))
@@ -121,11 +121,11 @@ class ValidateTests(unittest.TestCase):
         self.assertError(make_skill(self.root, fm), r"'description' is required")
 
     def test_name_must_match_folder(self) -> None:
-        fm = GOOD_FM.replace("name: endurance-coach", "name: run-coach")
-        self.assertError(make_skill(self.root, fm), r"name 'run-coach' must equal the folder name 'endurance-coach'")
+        fm = GOOD_FM.replace("name: coach-me", "name: run-coach")
+        self.assertError(make_skill(self.root, fm), r"name 'run-coach' must equal the folder name 'coach-me'")
 
     def test_name_with_claude(self) -> None:
-        skill = make_skill(self.root, GOOD_FM.replace("name: endurance-coach", "name: claude-coach"))
+        skill = make_skill(self.root, GOOD_FM.replace("name: coach-me", "name: claude-coach"))
         self.assertError(skill, r"must not contain 'claude'")
 
     def test_no_frontmatter(self) -> None:
@@ -213,19 +213,19 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.code, 0, self.out)
 
     def test_zip_layout(self) -> None:
-        with zipfile.ZipFile(self.dist / "endurance-coach-skill.zip") as zf:
+        with zipfile.ZipFile(self.dist / "coach-me-skill.zip") as zf:
             names = zf.namelist()
-            self.assertIn("endurance-coach/SKILL.md", names)
-            self.assertIn("endurance-coach/scripts/coachlib/__init__.py", names)
-            self.assertTrue(all(n.startswith("endurance-coach/") for n in names))
+            self.assertIn("coach-me/SKILL.md", names)
+            self.assertIn("coach-me/scripts/coachlib/__init__.py", names)
+            self.assertTrue(all(n.startswith("coach-me/") for n in names))
             self.assertFalse(any("__pycache__" in n or n.endswith(".pyc") for n in names))
             self.assertEqual(zf.testzip(), None)
 
     def test_zip_is_reproducible(self) -> None:
-        first = (self.dist / "endurance-coach-skill.zip").read_bytes()
+        first = (self.dist / "coach-me-skill.zip").read_bytes()
         code, out = run_main("--skill", str(self.skill), "--dist", str(self.dist))
         self.assertEqual(code, 0, out)
-        self.assertEqual(first, (self.dist / "endurance-coach-skill.zip").read_bytes())
+        self.assertEqual(first, (self.dist / "coach-me-skill.zip").read_bytes())
 
     def test_chatgpt_kit(self) -> None:
         kit = self.dist / "chatgpt-project-kit"
@@ -333,9 +333,9 @@ class RealRepoTests(unittest.TestCase):
         self.assertLessEqual(n, pkg.MAX_PROJECT_INSTRUCTIONS, f"{n} chars")
 
     def test_real_skill_if_present(self) -> None:
-        skill = REPO / "skills" / "endurance-coach"
+        skill = REPO / "skills" / "coach-me"
         if not (skill / "SKILL.md").is_file():
-            self.skipTest("skills/endurance-coach/SKILL.md not written yet")
+            self.skipTest("skills/coach-me/SKILL.md not written yet")
         rep, _ = pkg.validate(skill)
         self.assertEqual(rep.errors, [], "\n".join(rep.errors))
 

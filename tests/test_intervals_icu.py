@@ -1,4 +1,4 @@
-"""Tests for skills/endurance-coach/scripts/intervals_icu.py with a mocked HTTP transport."""
+"""Tests for skills/coach-me/scripts/intervals_icu.py with a mocked HTTP transport."""
 import base64
 import contextlib
 import importlib.util
@@ -9,7 +9,7 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "endurance-coach" / "scripts" / "intervals_icu.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "coach-me" / "scripts" / "intervals_icu.py"
 spec = importlib.util.spec_from_file_location("intervals_icu", SCRIPT)
 icu = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icu)

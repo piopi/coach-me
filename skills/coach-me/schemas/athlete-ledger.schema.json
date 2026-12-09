@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/piopi/endurance-coach/schemas/athlete-ledger.schema.json",
+  "$id": "https://github.com/piopi/coach-me/schemas/athlete-ledger.schema.json",
   "title": "Athlete Ledger",
   "description": "Draft v1. One versioned JSON document holding everything the coach must remember about one athlete (references/storage/ledger.md). SI units in storage. Target <= 40 KB minified, hard cap 60 KB (ledger.py compact enforces). Never holds credentials, tokens, raw FIT/GPX or device serials. Minor versions add optional fields only.",
   "type": "object",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the endurance-coach skill into a few knowledge files for a ChatGPT Project.
+"""Bundle the coach-me skill into a few knowledge files for a ChatGPT Project.
 
 ChatGPT Projects on personal plans can't load a skill, but they read uploaded files.
 A Project holds Free 5 / Go and Plus 25 / Pro 40 files
@@ -13,7 +13,7 @@ so the skill's ~60 files are concatenated into bundles:
 file landed; project-instructions.md tells the model to read it first.
 
 Normally run by scripts/package.py. Standalone:
-    python3 -I adapters/chatgpt/build_knowledge.py --skill skills/endurance-coach --out dist/chatgpt-project-kit
+    python3 -I adapters/chatgpt/build_knowledge.py --skill skills/coach-me --out dist/chatgpt-project-kit
 Standard library only.
 """
 

@@ -1,10 +1,10 @@
-# Spec: endurance-coach skill v1
+# Spec: coach-me skill v1
 
 Status: draft. Sections marked (research) are finalised when tickets 01-03 resolve.
 
 ## What it is
 
-One skill folder, `skills/endurance-coach/`, in the open Agent Skills format (`SKILL.md` + `references/` + `scripts/`), that turns any capable LLM into a personal endurance coach. It works in two places:
+One skill folder, `skills/coach-me/`, in the open Agent Skills format (`SKILL.md` + `references/` + `scripts/`), that turns any capable LLM into a personal endurance coach. It works in two places:
 
 - **Workspace mode** (terminal agents: Claude Code, Codex, Gemini CLI, Cursor, any agent that reads AGENTS.md and can run python3). The athlete's data lives as markdown + one JSON config in an **athlete workspace** folder.
 - **Chat mode** (claude.ai, ChatGPT, Gemini web). No filesystem; state lives in the **Athlete Ledger** (one versioned JSON document) kept in a connected store (research ticket 03).
@@ -26,7 +26,7 @@ HARNESS.md           why each piece exists, incident log, how to port (mobile-ap
 README.md            what it is, install per surface, first run
 GLOSSARY.md          the words above
 install.sh           installs the skill folder into each agent's skills dir (symlink or copy)
-skills/endurance-coach/
+skills/coach-me/
   SKILL.md           entry point (< ~250 lines): mode detection, onboarding trigger, character, hard rules, rituals index, reference map
   references/
     onboarding.md            first-run flow (below)

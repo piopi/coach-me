@@ -14,11 +14,11 @@ How should one skill package serve Claude Code, Codex CLI, Gemini CLI, Cursor, c
 
 Findings with sources: [research/01-package-format.md](../research/01-package-format.md).
 
-- **One portable `SKILL.md` folder works on every surface in scope.** Claude Code, Codex, Gemini CLI, Antigravity and Cursor load it natively. claude.ai, ChatGPT (Business/Enterprise/Edu) and Gemini web accept it as an uploaded folder or zip. `skills/endurance-coach/` stays the single source.
+- **One portable `SKILL.md` folder works on every surface in scope.** Claude Code, Codex, Gemini CLI, Antigravity and Cursor load it natively. claude.ai, ChatGPT (Business/Enterprise/Edu) and Gemini web accept it as an uploaded folder or zip. `skills/coach-me/` stays the single source.
 - **Drop the Custom GPT and Gem adapters.** Custom GPTs retire on 2026-12-11, and personal plans can no longer create them. Gems are removed on 2026-12-17 and replaced by Gemini skills. The web adapters become packaging scripts plus a README per surface. ChatGPT also gets a Projects kit as the fallback for personal plans (instructions ≤8,000 chars, ≤25 knowledge files, with a 5-file bundle for Free).
 - **Portable limits the skill must meet:**
   - Frontmatter keys: only `name`, `description`, `license`, `compatibility`, `metadata` (claude.ai hard-errors on any other key).
-  - `name: endurance-coach`, matching the folder name.
+  - `name: coach-me`, matching the folder name.
   - `description` ≤200 chars, because the claude.ai help center says 200 while the spec says 1,024.
   - SKILL.md under 500 lines and under 24 KB (Antigravity truncates beyond that).
   - At most 100 files in the whole folder, none of them `.ts`/`.tsx` or nested zips (Gemini).

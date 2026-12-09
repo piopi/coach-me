@@ -164,7 +164,7 @@ def to_zwo(s, ftp, threshold_pace):
         else:
             rows.append(f'<SteadyState Duration="{sec}" Power="{p:.3f}">{text}</SteadyState>')
     sport_type = "run" if family == "run" else "bike"
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<workout_file>\n  <author>endurance-coach</author>\n'
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<workout_file>\n  <author>coach-me</author>\n'
             f'  <name>{xml_escape(s["title"])}</name>\n  <description>{xml_escape(s["purpose"])}</description>\n'
             f'  <sportType>{sport_type}</sportType>\n  <tags/>\n  <workout>\n    ' + "\n    ".join(rows) +
             "\n  </workout>\n</workout_file>\n")
@@ -209,11 +209,11 @@ def session_description(s, units):
 
 def to_ics(week, picked, tz=None):
     stamp = week["start_date"].replace("-", "") + "T000000Z"
-    out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//endurance-coach//week plan//EN", "CALSCALE:GREGORIAN",
+    out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//coach-me//week plan//EN", "CALSCALE:GREGORIAN",
            f"X-WR-CALNAME:{ics_escape('Training ' + week['week'])}"]
     for date, s in picked:
         mins = wm.session_minutes(s) or 30
-        out += ["BEGIN:VEVENT", f"UID:{week['week']}-{s['id']}@endurance-coach", f"DTSTAMP:{stamp}"]
+        out += ["BEGIN:VEVENT", f"UID:{week['week']}-{s['id']}@coach-me", f"DTSTAMP:{stamp}"]
         if s.get("time_of_day"):
             h, m = map(int, s["time_of_day"].split(":"))
             start = dt.datetime.combine(date, dt.time(h, m))

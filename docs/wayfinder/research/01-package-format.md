@@ -69,7 +69,7 @@ Note on Cursor: on 2026-12-08, `cursor.com/docs/context/skills` redirected (308)
 
 ## Constraints this imposes on our package
 
-- **Frontmatter:** use only `name: endurance-coach`, `description`, `license`, `compatibility` and `metadata`. claude.ai hard-errors on any other key. Surface-specific extras go in sidecar files (`agents/openai.yaml`) or are omitted.
+- **Frontmatter:** use only `name: coach-me`, `description`, `license`, `compatibility` and `metadata`. claude.ai hard-errors on any other key. Surface-specific extras go in sidecar files (`agents/openai.yaml`) or are omitted.
 - **Description:** must be ≤1,024 chars by spec. Aim for **≤200 chars** so the conflicting claude.ai help-center rule cannot bite. Put the trigger words ("training plan", "run", "COROS/Garmin/Strava", "race") in the first 200 characters.
 - **SKILL.md body:** < 500 lines and < 5,000 tokens. It must also stay **< 24,000 bytes** (Antigravity truncation). The spec's ~250-line target satisfies all three.
 - **File count:** the whole skill folder must hold **≤100 files** (Gemini). Use only `.md`, `.py`, `.json`, `.yaml`, `.sh` and `.html` templates; no `.ts`/`.tsx`, no nested zips, no `__pycache__`. Exercise photos (if ever bundled) would blow the count and are stripped by Gemini, so they stay out of the skill folder.
@@ -86,7 +86,7 @@ Note on Cursor: on 2026-12-08, `cursor.com/docs/context/skills` redirected (308)
 ### Repo layout (amends the spec)
 
 ```
-skills/endurance-coach/          canonical skill, the only copy of instructions
+skills/coach-me/          canonical skill, the only copy of instructions
   SKILL.md                       portable frontmatter only; < 24 KB, < 500 lines
   references/ scripts/ schemas/ templates/
   agents/openai.yaml             optional Codex/ChatGPT UI metadata (ignored elsewhere)
@@ -99,24 +99,24 @@ adapters/claude-ai/ adapters/chatgpt/ adapters/gemini/
 
 ### install.sh behaviour
 
-- Create **one symlink per agent family**, pointing at `skills/endurance-coach`. Fall back to a copy with `--copy` (Windows or no-symlink filesystems). Never duplicate the content.
+- Create **one symlink per agent family**, pointing at `skills/coach-me`. Fall back to a copy with `--copy` (Windows or no-symlink filesystems). Never duplicate the content.
 - **User level (default):**
-  - `~/.agents/skills/endurance-coach`: Codex, Gemini CLI (alias), Cursor, Antigravity CLI workspace parents, generic agents.
-  - `~/.claude/skills/endurance-coach`: Claude Code, which does not read `.agents`.
-  - `~/.gemini/config/skills/endurance-coach`, only if `~/.gemini/config` exists (Antigravity App + CLI).
+  - `~/.agents/skills/coach-me`: Codex, Gemini CLI (alias), Cursor, Antigravity CLI workspace parents, generic agents.
+  - `~/.claude/skills/coach-me`: Claude Code, which does not read `.agents`.
+  - `~/.gemini/config/skills/coach-me`, only if `~/.gemini/config` exists (Antigravity App + CLI).
   - Do **not** also link `~/.gemini/skills`, `~/.cursor/skills` or `~/.codex/skills`. Those surfaces already read `~/.agents/skills`, and a second copy risks duplicate listings.
-- **Project level (`--project DIR`):** link `DIR/.agents/skills/endurance-coach` and `DIR/.claude/skills/endurance-coach`.
+- **Project level (`--project DIR`):** link `DIR/.agents/skills/coach-me` and `DIR/.claude/skills/coach-me`.
 - **Detection:** only create links for agents whose home dir exists. Print what was linked.
 - **`--uninstall`:** removes only links that point at this repo.
 - **`--check`:** verifies the frontmatter, file count ≤100 and SKILL.md bytes <24,000.
 - **Workspace init:** `install.sh` does not touch athlete data. `scripts/coach_init.py` writes the workspace's `AGENTS.md`, plus `CLAUDE.md` containing `@AGENTS.md` only if needed (Claude Code reads AGENTS.md when no CLAUDE.md exists). For Gemini CLI, it prints the one-line `context.fileName` setting.
-- **Codex/ChatGPT plugin route:** document `codex plugin marketplace add piopi/endurance-coach` as the alternative to symlinks. For Claude Code, document `/plugin marketplace add piopi/endurance-coach`.
+- **Codex/ChatGPT plugin route:** document `codex plugin marketplace add piopi/coach-me` as the alternative to symlinks. For Claude Code, document `/plugin marketplace add piopi/coach-me`.
 
 ### adapters/claude-ai
 
 - `README.md`:
   - Turn on code execution in Settings → Capabilities.
-  - Upload `dist/endurance-coach-claude.zip` (zip root = `endurance-coach/`) via Customize → Skills.
+  - Upload `dist/coach-me-claude.zip` (zip root = `coach-me/`) via Customize → Skills.
   - Optionally create a Project named "Coach" to hold the Athlete Ledger (storage choice deferred to ticket 03).
 - No separate instructions file: the skill itself is the adapter.
 - The packager strips non-portable keys and asserts description ≤200 chars.
@@ -131,7 +131,7 @@ adapters/claude-ai/ adapters/chatgpt/ adapters/gemini/
 
 ### adapters/gemini
 
-- `README.md`: upload the skill folder or `dist/endurance-coach-gemini.zip` via gemini.google.com → Customize → Skills (web or Mac app).
+- `README.md`: upload the skill folder or `dist/coach-me-gemini.zip` via gemini.google.com → Customize → Skills (web or Mac app).
 - The packager drops anything Gemini strips and asserts ≤100 files and no network-dependent scripts on the chat path.
 - The skill renders the week page as a markdown table on Gemini, since skills don't work with Canvas yet.
 - **No Gem** (removed 2026-12-17 for personal accounts). Workspace accounts keep Gems until March 2027 but get the same skill.

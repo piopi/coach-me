@@ -59,7 +59,7 @@ Legend for "R/W": whether the model can read and write it from chat with no huma
 
 | Surface | Tier 1 (connected) | Tier 2 | Tier 3 (always works) |
 |---|---|---|---|
-| claude.ai | Google Drive connector: `Endurance Coach/athlete-ledger.json` created by Claude, then read and overwritten via `update_file`; optional Sheet `Endurance Coach log` for readiness/activities | Notion page "Athlete Ledger" (JSON split across code blocks of ≤2,000 chars) | Download `athlete-ledger.json` at session end; re-attach it (or keep it in the Project's files) next session |
+| claude.ai | Google Drive connector: `Coach Me/athlete-ledger.json` created by Claude, then read and overwritten via `update_file`; optional Sheet `Coach Me log` for readiness/activities | Notion page "Athlete Ledger" (JSON split across code blocks of ≤2,000 chars) | Download `athlete-ledger.json` at session end; re-attach it (or keep it in the Project's files) next session |
 | ChatGPT | Google Drive app with write actions: same file. Verify with a test write at onboarding | Notion app with write actions | Download the ledger file; re-attach it, or add it to the Project's files (≤25 on Plus) |
 | Gemini | Read: Google Doc "Athlete Ledger" linked as Gem knowledge (auto-synced) or fetched with `@Google Drive`. Write: the coach generates the updated ledger as a file and the athlete replaces the Doc's content (one paste) or uploads the new file to Drive | n/a | Download and re-attach |
 | Terminal (workspace mode) | Workspace markdown is the source of truth; `ledger.py export` writes the Ledger for chat use and `import` merges it back | n/a | n/a |

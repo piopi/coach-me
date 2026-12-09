@@ -186,7 +186,7 @@ if(t&&n&&t.scrollWidth>t.clientWidth){var x=parseFloat(n.dataset.now)/760*t.scro
 def page(title, meta, css, body, js="", body_attr=""):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{meta}<meta name="generator" content="endurance-coach season_page.py">
+{meta}<meta name="generator" content="coach-me season_page.py">
 <title>{E(title)}</title><style>{TOKENS}{BASE_CSS}{css}</style></head>
 <body{body_attr}><main>
 {body}

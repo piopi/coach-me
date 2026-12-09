@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/piopi/endurance-coach/schemas/week.schema.json",
+  "$id": "https://github.com/piopi/coach-me/schemas/week.schema.json",
   "title": "Week plan",
   "description": "The single week data model. week_page.py (HTML + markdown), export_workouts.py (FIT, ZWO, ICS) and the watch push all read this. Rules JSON Schema cannot express (7 consecutive dates matching the ISO week, key sessions need fallbacks except races, a session moved after its push is flagged, repeat steps need children, low <= high) are enforced by scripts/week_model.py.",
   "type": "object",

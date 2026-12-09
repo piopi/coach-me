@@ -1,4 +1,4 @@
-"""Shared helpers for the endurance-coach scripts (stdlib only).
+"""Shared helpers for the coach-me scripts (stdlib only).
 
 Entry-point scripts add their own directory to sys.path (they run with `python3 -I`,
 which drops it) and import from here.

@@ -27,7 +27,7 @@ class CoachInitTest(unittest.TestCase):
             for rel in ("data/plans/weeks", "data/plans/blocks", "data/training-log"):
                 self.assertTrue((ws / rel / "README.md").is_file(), rel)
             self.assertEqual(list(ws.rglob(".gitkeep")), [])
-            self.assertIn("endurance-coach", (ws / "AGENTS.md").read_text())
+            self.assertIn("coach-me", (ws / "AGENTS.md").read_text())
             before = (ws / "coach.json").read_text()
             r = run("coach_init.py", ws, "--name", "Other")
             self.assertEqual(r.returncode, 1)

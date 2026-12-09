@@ -1,4 +1,4 @@
-# endurance-coach
+# coach-me
 
 An AI endurance coach you run on your own LLM: Claude, ChatGPT, Gemini, Codex, Cursor. It onboards you, reads your watch data, plans your week as a visual page, sends workouts to your watch when you say yes, and adjusts when life happens.
 
@@ -27,24 +27,33 @@ Methods it can follow: Pfitzinger, Daniels, Hansons, 80/20, Norwegian, Canova, L
 
 ## Install
 
-### Terminal agents (Claude Code, Codex, Gemini CLI, Cursor)
+### Easiest: download and upload (claude.ai, ChatGPT, Gemini)
+
+1. Download **[coach-me-skill.zip](https://github.com/piopi/coach-me/releases/latest/download/coach-me-skill.zip)** from the latest release.
+2. Upload it as a skill: claude.ai ([how](adapters/claude-ai/README.md)), ChatGPT ([how](adapters/chatgpt/README.md); personal plans use the Project kit in the same release), Gemini ([how](adapters/gemini/README.md)).
+3. Start a chat and say **"coach me"**.
+
+### Claude Code: two commands
+
+```
+/plugin marketplace add piopi/coach-me
+/plugin install coach-me@coach-me
+```
+
+### Codex
 
 ```sh
-git clone https://github.com/piopi/endurance-coach && cd endurance-coach
+codex plugin marketplace add piopi/coach-me
+```
+
+### Any terminal agent (Codex, Gemini CLI, Cursor, Claude Code)
+
+```sh
+git clone https://github.com/piopi/coach-me && cd coach-me
 ./install.sh
 ```
 
-Then open an empty folder for your coaching, start your agent there and say **"coach me"**. Your data is stored as plain markdown in that folder. `./install.sh --help` shows the project-level, copy and uninstall options.
-
-### Web chats
-
-```sh
-python3 -I scripts/package.py   # builds dist/endurance-coach-skill.zip and the ChatGPT Project kit
-```
-
-- **claude.ai**: upload the zip as a skill ([adapters/claude-ai](adapters/claude-ai/README.md)).
-- **ChatGPT**: upload the zip as a skill, or use the Project kit on personal plans ([adapters/chatgpt](adapters/chatgpt/README.md)).
-- **Gemini**: upload the zip as a skill ([adapters/gemini](adapters/gemini/README.md)).
+Then open an empty folder for your coaching, start your agent there and say **"coach me"**. Your data is stored as plain markdown in that folder. `./install.sh --help` shows the project-level, copy and uninstall options. To build the upload zip yourself: `python3 -I scripts/package.py`.
 
 Web chats have no folder, so the coach saves your state as one small JSON file, the **Athlete Ledger**. It goes in your own Google Drive (best), in Notion, or in a file you re-attach. You can move between terminal and chat at any time: `ledger.py export` / `import`.
 
@@ -58,7 +67,7 @@ Web chats have no folder, so the coach saves your state as one small JSON file, 
 | Strava only | Strava's official MCP, or your Strava bulk export |
 | Nothing | Feel-only mode: talk test and effort scale |
 
-The details are in [connectors/index.md](skills/endurance-coach/references/connectors/index.md). Nothing goes to your watch until you say yes, and a moved session updates the existing workout instead of creating a duplicate.
+The details are in [connectors/index.md](skills/coach-me/references/connectors/index.md). Nothing goes to your watch until you say yes, and a moved session updates the existing workout instead of creating a duplicate.
 
 ## Privacy
 

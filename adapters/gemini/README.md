@@ -10,8 +10,8 @@ There is no Gem. Google is replacing Gems with Gemini skills: personal accounts 
    python3 -I scripts/package.py
    ```
 
-   This writes `dist/endurance-coach-skill.zip`, with root folder `endurance-coach/`.
-2. On gemini.google.com (or the Mac app; upload doesn't work on mobile), open **Customize → Skills → Create → Upload** and choose the zip or the `skills/endurance-coach` folder ([manage skills](https://support.google.com/gemini/answer/17094296?hl=en)).
+   This writes `dist/coach-me-skill.zip`, with root folder `coach-me/`.
+2. On gemini.google.com (or the Mac app; upload doesn't work on mobile), open **Customize → Skills → Create → Upload** and choose the zip or the `skills/coach-me` folder ([manage skills](https://support.google.com/gemini/answer/17094296?hl=en)).
 3. Start a chat and say "coach me".
 
 ### Limits the packager enforces for Gemini

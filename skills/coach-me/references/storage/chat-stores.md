@@ -10,7 +10,7 @@ A store of record is a file the coach can both read and **overwrite**. Pick the 
 
 | Surface | Tier 1 | Tier 2 | Tier 3 (always works) |
 |---|---|---|---|
-| claude.ai | Google Drive connector: `athlete-ledger.json` in the folder `Endurance Coach`, created by the coach | Notion page "Athlete Ledger" | Download and re-attach |
+| claude.ai | Google Drive connector: `athlete-ledger.json` in the folder `Coach Me`, created by the coach | Notion page "Athlete Ledger" | Download and re-attach |
 | ChatGPT | Google Drive app with write actions: the same file | Notion app with write actions | Download and re-attach (or keep it in the Project's files) |
 | Gemini web | Google Doc "Athlete Ledger": the coach reads it, the athlete pastes the update (Gemini cannot overwrite Drive files) | none | Download and re-attach |
 
@@ -30,11 +30,11 @@ The same Drive file serves claude.ai and ChatGPT, so an athlete can switch provi
 
 1. Connect Google Drive: the + menu in the chat box (or Settings → Connectors) → Google Drive → sign in and allow.
 2. Say "set up my coach storage". The coach then:
-   1. creates the folder `Endurance Coach` if the Drive tool allows, else works at the Drive root;
+   1. creates the folder `Coach Me` if the Drive tool allows, else works at the Drive root;
    2. **creates** `athlete-ledger.json` itself with the Ledger from onboarding (`create_file`). Claude can edit only files it created, so an uploaded or copied ledger is read once and re-saved as a new file the coach creates;
    3. reads it back (`read_file_content` or `download_file_content`) and checks `ledger_id` and `rev`;
-   4. tells the athlete in one line: "Your coach notes live in Drive → Endurance Coach → athlete-ledger.json."
-3. Optional: the Google Sheets connector and a Sheet `Endurance Coach log` that the coach appends readiness rows and activity summaries to, as the full history the Ledger compacts away.
+   4. tells the athlete in one line: "Your coach notes live in Drive → Coach Me → athlete-ledger.json."
+3. Optional: the Google Sheets connector and a Sheet `Coach Me log` that the coach appends readiness rows and activity summaries to, as the full history the Ledger compacts away.
 
 No Drive: offer Notion (connect it the same way; the coach creates a page "Athlete Ledger" and stores the JSON split across code blocks of at most 2,000 characters, in order). Neither: Tier 3.
 
@@ -53,12 +53,12 @@ No Drive: offer Notion (connect it the same way; the coach creates a page "Athle
 
 ## ChatGPT
 
-The skill has to be installed on ChatGPT before any of this works: skill upload on Business, Enterprise and Edu plans, the Project kit on personal plans (install guide: the `adapters/chatgpt` folder of https://github.com/piopi/endurance-coach). An athlete moving from a terminal exports the Ledger there first (`workspace.md`, Moving between modes).
+The skill has to be installed on ChatGPT before any of this works: skill upload on Business, Enterprise and Edu plans, the Project kit on personal plans (install guide: the `adapters/chatgpt` folder of https://github.com/piopi/coach-me). An athlete moving from a terminal exports the Ledger there first (`workspace.md`, Moving between modes).
 
 ### First-time setup (the athlete does this once)
 
 1. Connect Google Drive: Settings → Apps (Connectors) → Google Drive → connect, granting write access when offered.
-2. Say "set up my coach storage". The coach creates `Endurance Coach/athlete-ledger.json`, reads it back and checks `rev`. ChatGPT may ask the athlete to confirm each write: tell them to approve it.
+2. Say "set up my coach storage". The coach creates `Coach Me/athlete-ledger.json`, reads it back and checks `rev`. ChatGPT may ask the athlete to confirm each write: tell them to approve it.
 3. **The test write decides the tier.** Write actions on personal plans are not documented; if the create or the read-back fails, try the Notion app with write actions the same way, else use Tier 3. Say which tier you landed on in one line.
 
 ### Load

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/piopi/endurance-coach/schemas/season.schema.json",
+  "$id": "https://github.com/piopi/coach-me/schemas/season.schema.json",
   "title": "Season plan",
   "description": "One season: its race calendar (each race points at its goal; the tiers and checkpoints here are a copy of the goal's, which stays the home) and its blocks (phase, purpose, exit criteria). season_page.py renders it as a timeline; ledger.py maps it to the Ledger's season and races sections. Rules JSON Schema cannot express (real dates, end after start, blocks not overlapping, checkpoints before their race, unique ids, an A race needs a Target, a finished race needs a result, a done or cut block scores its exit_result, a cut block ends by today) are enforced by scripts/coachlib/season_model.py. The 'you are here' marker and countdowns are computed at render time, never stored.",
   "type": "object",

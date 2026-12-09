@@ -19,7 +19,7 @@ returns is the connector's id: store that one as watch.external_id in week.json.
 A .zwo workout can ride along as "filename" + "file_contents".
 
 The key never enters the workspace: it is read from the INTERVALS_API_KEY environment
-variable, else from --key-file (default ~/.config/endurance-coach/intervals.key), and a key
+variable, else from --key-file (default ~/.config/coach-me/intervals.key), and a key
 file inside the current directory is refused. The key is never printed or logged.
 Athlete id defaults to 0 (the key's own athlete).
 
@@ -37,9 +37,9 @@ import urllib.request
 from pathlib import Path
 
 BASE = "https://intervals.icu/api/v1"
-DEFAULT_KEY_FILE = Path("~/.config/endurance-coach/intervals.key").expanduser()
+DEFAULT_KEY_FILE = Path("~/.config/coach-me/intervals.key").expanduser()
 # Cloudflare in front of intervals.icu blocks the default Python-urllib user agent.
-USER_AGENT = "endurance-coach/1 (+https://github.com/piopi/endurance-coach)"
+USER_AGENT = "coach-me/1 (+https://github.com/piopi/coach-me)"
 
 
 class ApiError(Exception):

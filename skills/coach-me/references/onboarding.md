@@ -243,7 +243,7 @@ Run step 2's test pull, then steps 3 and 4 again in delta form: sync the history
 
 **Save as you go.** After every round, save the working copy with an `onboarding` status: the last completed step and the facts so far.
 
-- Workspace mode: the first save runs `python3 -I <skill>/scripts/coach_init.py <dir> --last-step N` with whatever is known (name, units, timezone, connector; every option is optional, `--help` lists them), in the working directory, or in a new `endurance-coach/` folder inside it when it already holds unrelated files (said in one line). Later saves write into its files and update `coach.json`'s `onboarding` block (`last_step` is the last completed step, 0-9).
+- Workspace mode: the first save runs `python3 -I <skill>/scripts/coach_init.py <dir> --last-step N` with whatever is known (name, units, timezone, connector; every option is optional, `--help` lists them), in the working directory, or in a new `coach-me/` folder inside it when it already holds unrelated files (said in one line). Later saves write into its files and update `coach.json`'s `onboarding` block (`last_step` is the last completed step, 0-9).
 - Chat mode, before step 8: if the athlete says they have to go, run step 8 now with what you have; if the store isn't connected yet, hand them the partial Ledger as a download (Tier 3) in one line: "Attach this next time and we'll pick up where we stopped."
 
 **Resume.** When the store shows onboarding incomplete, greet them back in one line, say what's done ("We have your history and goals; schedule and your first week are left."), and start at the first step whose done-when isn't true. Re-ask nothing already in the store.

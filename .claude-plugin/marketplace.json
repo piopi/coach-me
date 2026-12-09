@@ -1,10 +1,10 @@
 {
-  "name": "endurance-coach",
+  "name": "coach-me",
   "description": "Open, provider-agnostic endurance coach skill.",
   "owner": { "name": "piopi" },
   "plugins": [
     {
-      "name": "endurance-coach",
+      "name": "coach-me",
       "source": "./",
       "description": "Personal endurance coach: onboarding, daily readiness, weekly plans, activity review and race prep for running, trail, triathlon, cycling, swimming and strength.",
       "version": "0.1.0"

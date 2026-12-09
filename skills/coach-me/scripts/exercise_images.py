@@ -59,7 +59,7 @@ class Offline(Exception):
 def fetch(url, timeout=TIMEOUT):
     """GET a URL and return its bytes. Raises Offline when the network is unreachable. Tests patch this."""
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "endurance-coach/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "coach-me/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read()
     except urllib.error.HTTPError as e:

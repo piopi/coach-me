@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the endurance-coach skill against portable limits and build upload packages.
+"""Validate the coach-me skill against portable limits and build upload packages.
 
 Usage (from the repo root):
     python3 -I scripts/package.py            validate, then build dist/
     python3 -I scripts/package.py --check    validate only (no files written)
 
 Outputs:
-    dist/endurance-coach-skill.zip   zip root = endurance-coach/ ; upload to claude.ai, ChatGPT
+    dist/coach-me-skill.zip   zip root = coach-me/ ; upload to claude.ai, ChatGPT
                                      (Business/Enterprise/Edu) and Gemini web
     dist/chatgpt-project-kit/        project-instructions.md + knowledge bundles for ChatGPT
                                      Projects on personal plans
@@ -32,11 +32,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-SKILL_NAME = "endurance-coach"
+SKILL_NAME = "coach-me"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SKILL_DIR = REPO_ROOT / "skills" / SKILL_NAME
 DEFAULT_DIST = REPO_ROOT / "dist"
-ZIP_NAME = "endurance-coach-skill.zip"
+ZIP_NAME = "coach-me-skill.zip"
 KIT_NAME = "chatgpt-project-kit"
 
 ALLOWED_KEYS = ("name", "description", "license", "compatibility", "metadata")
@@ -596,9 +596,9 @@ def build_chatgpt_kit(skill_dir: Path, files: list[Path], dist: Path, repo_root:
 # ---------------------------------------------------------------- main
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Validate the endurance-coach skill and build upload packages.")
+    ap = argparse.ArgumentParser(description="Validate the coach-me skill and build upload packages.")
     ap.add_argument("--check", action="store_true", help="validate only; write nothing")
-    ap.add_argument("--skill", type=Path, default=DEFAULT_SKILL_DIR, help="skill folder (default: skills/endurance-coach)")
+    ap.add_argument("--skill", type=Path, default=DEFAULT_SKILL_DIR, help="skill folder (default: skills/coach-me)")
     ap.add_argument("--dist", type=Path, default=DEFAULT_DIST, help="output folder (default: dist/)")
     ap.add_argument("--quiet", action="store_true", help="print only errors and warnings")
     args = ap.parse_args(argv)

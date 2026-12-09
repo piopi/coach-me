@@ -1,6 +1,6 @@
-# Maintaining endurance-coach
+# Maintaining coach-me
 
-This repo ships one skill, `skills/endurance-coach/`. You are editing the coach, not being it. To coach someone, install the skill and open an athlete workspace instead. Why each piece exists is in HARNESS.md; the words are in GLOSSARY.md.
+This repo ships one skill, `skills/coach-me/`. You are editing the coach, not being it. To coach someone, install the skill and open an athlete workspace instead. Why each piece exists is in HARNESS.md; the words are in GLOSSARY.md.
 
 ## Gotchas
 
@@ -16,7 +16,7 @@ This repo ships one skill, `skills/endurance-coach/`. You are editing the coach,
 ## Where knowledge lives
 
 - Past decisions and their reasons: `docs/wayfinder/map.md` → tickets and research. Read the relevant ticket before reopening a decision.
-- Week data model: `skills/endurance-coach/schemas/week.schema.json`; Ledger: `schemas/athlete-ledger.schema.json`.
+- Week data model: `skills/coach-me/schemas/week.schema.json`; Ledger: `schemas/athlete-ledger.schema.json`.
 - Scenarios a fresh coach must handle: `evals/`.
 
 ## After a change

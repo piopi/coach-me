@@ -6,7 +6,7 @@ What each piece of this coach is, **why** it exists, the incident that shaped it
 
 - **The coach should never have to guess.** Every recurring task has a ritual or a script; every trap is one line in the right reference.
 - **Enforce before you explain.** A script that refuses the mistake (`log_lint.py`, `package.py --check`, `ledger.py validate`, the week schema) beats a sentence that warns about it. When a script starts enforcing a rule, delete the warning.
-- **One skill, every surface.** The same `skills/endurance-coach/` folder runs on terminal agents and uploads to web chats. Surfaces differ only in where the store lives and how the week page renders.
+- **One skill, every surface.** The same `skills/coach-me/` folder runs on terminal agents and uploads to web chats. Surfaces differ only in where the store lives and how the week page renders.
 - **The athlete's data is theirs.** It lives in their workspace or their own Drive/Notion. The skill ships no backend, holds no credentials and phones nowhere.
 - **Proof, not claims.** Every verdict cites a number from the athlete's own history; every fitness claim comes from a tracked marker.
 - **Character over rules.** Behaviour is carried by six traits with worked examples; hard rules are kept only for costly, irreversible acts.
