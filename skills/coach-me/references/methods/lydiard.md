@@ -1,6 +1,6 @@
 # Lydiard (periodised aerobic base)
 
-Read when: the athlete names Lydiard, "base building then sharpening", or has a long lead-in to one goal race.
+Read when: this is the athlete's method (the store names it), or they name Lydiard, "base building then sharpening", or the athlete has a long lead-in to one goal race.
 
 ## Core idea
 

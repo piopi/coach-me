@@ -167,6 +167,18 @@ Sessions without a table here (easy long runs, strength, swims, rides) get their
 
 Build each week from the athlete's real week (calendar, life load, energy outlook) with priorities set in advance, rather than planning a template and patching it. Work, family, travel and sleep draw on the same recovery account as training (allostatic load, McEwen 1998): higher self-rated stress goes with smaller gains from identical training (Ruuska 2012) and slower muscle recovery (Stults-Kolehmainen 2012, 2014).
 
+**Weekly build steps** (the order every week follows; the tables below feed them):
+1. Pick the variant from the life-load score (below) and say why in one line. A travel or holiday week adds the travel plan (end of this section).
+2. Place anchors on the days that fit, not the template's days (section 3 order).
+3. Place the strength minimum in a slot that really exists, tied to a weekly cue.
+4. Write each day's downgrade (busy and crashed versions) on the week page.
+5. Write 2-3 **if-then plans** for this week's likely obstacles. Implementation intentions improve follow-through (d = 0.65 across goals, Gollwitzer & Sheeran 2006; smaller for physical activity, larger when the plan names the barrier, Bélanger-Gravel 2013). Examples:
+   - If work runs late on strength day, strength is the 25-min version at home.
+   - If Saturday morning is taken, the long run moves to Sunday, fueled, and the bike drops.
+   - If I feel great and want to go hard, I do the next planned quality session today, or one tier up; not an extra one.
+   - If I slept under 6 h, the readiness rule decides and the session drops a tier instead of disappearing.
+6. When a day breaks mid-week, re-shuffle the rest in the same turn and write it down. Sessions don't carry into next week.
+
 **Life-load score** (asked in the weekly life check, `rituals.md`): one number 1-5 covering work, home, social calendar and sleep outlook.
 
 | Score | Variant | What changes |
@@ -176,19 +188,6 @@ Build each week from the athlete's real week (calendar, life load, energy outloo
 | 4-5 | **Crashed** | Priority-1 sessions (below) + strength minimum + fixed social sessions only; no progression, no tests. It's the plan, not a failure |
 
 Add a point for anything that hits recovery or fueling that week (a medication dose change, illness at home, travel). The daily readiness call still runs on top of the variant. A travel or holiday week also gets the travel variant (below) on top of its life-load variant.
-
-**Travel and holiday weeks.** Ask in the life check what the trip has: travel days, time zones crossed, gym or treadmill access, pool, safe running routes, the heat or altitude there, and whether it's a holiday they want to train on or rest through.
-
-| Constraint | Plan |
-|---|---|
-| Travel days | Rest or a short easy run or walk after arriving; no key session on a flight day |
-| No equipment | A hotel gym or any heavy load first (`sports/strength.md`, Minimum dose when time collapses). With none, a bodyweight session as an ordered table keeps the habit and the movement but sits below the effective dose (`sports/strength.md`, Placement); for a short trip that's fine, and normal loading resumes at home |
-| Hotel treadmill | Quality by HR and RPE rather than the treadmill's pace; a 1% incline best matches the energy cost of outdoor running (Jones & Doust 1996); treadmill pace isn't logged as a fitness marker |
-| Time zones and jet lag | Easy sessions in daylight in the first days; key sessions only once sleep and readiness are back. Adaptation takes days and is slower flying east (Waterhouse 2007, *Lancet*) |
-| Heat or altitude at the destination | Early or indoor sessions in heat (`science/fueling-gi-heat.md`, Heat); easier efforts by HR at altitude |
-| A holiday they want off | Plan it as a deliberate easy week or mini-transition: the strength minimum and whatever movement they enjoy. Logged as planned, not missed |
-
-Anchors that can't happen on the trip move before or after it if spacing holds, otherwise they drop (section 3, Missed session). Travel to a race: `racing.md` section 2.
 
 **Session priority** (what survives when time collapses):
 
@@ -208,17 +207,18 @@ Why the minimums hold: endurance is maintained for up to 15 weeks on as few as 2
 - Time-limited (calendar full, body fine): keep intensity, cut volume.
 - Recovery-limited (poor sleep, AMBER/RED, athlete tired): cut the hardest intensity first, then volume, steady work last. When the athlete flags fatigue, less wins.
 
-**Weekly build steps:**
-1. Pick the variant from the life-load score and say why in one line.
-2. Place anchors on the days that fit, not the template's days (section 3 order).
-3. Place the strength minimum in a slot that really exists, tied to a weekly cue.
-4. Write each day's downgrade (busy and crashed versions) on the week page.
-5. Write 2-3 **if-then plans** for this week's likely obstacles. Implementation intentions improve follow-through (d = 0.65 across goals, Gollwitzer & Sheeran 2006; smaller for physical activity, larger when the plan names the barrier, Bélanger-Gravel 2013). Examples:
-   - If work runs late on strength day, strength is the 25-min version at home.
-   - If Saturday morning is taken, the long run moves to Sunday, fueled, and the bike drops.
-   - If I feel great and want to go hard, I do the next planned quality session today, or one tier up; not an extra one.
-   - If I slept under 6 h, the readiness rule decides and the session drops a tier instead of disappearing.
-6. When a day breaks mid-week, re-shuffle the rest in the same turn and write it down. Sessions don't carry into next week.
+**Travel and holiday weeks.** Ask in the life check what the trip has: travel days, time zones crossed, gym or treadmill access, pool, safe running routes, the heat or altitude there, and whether it's a holiday they want to train on or rest through.
+
+| Constraint | Plan |
+|---|---|
+| Travel days | Rest or a short easy run or walk after arriving; no key session on a flight day |
+| No equipment | A hotel gym or any heavy load first (`sports/strength.md`, Minimum dose when time collapses). With none, a bodyweight session as an ordered table keeps the habit and the movement but sits below the effective dose (`sports/strength.md`, Placement); for a short trip that's fine, and normal loading resumes at home |
+| Hotel treadmill | Quality by HR and RPE rather than the treadmill's pace; a 1% incline best matches the energy cost of outdoor running (Jones & Doust 1996); treadmill pace isn't logged as a fitness marker |
+| Time zones and jet lag | Easy sessions in daylight in the first days; key sessions only once sleep and readiness are back. Adaptation takes days and is slower flying east (Waterhouse 2007, *Lancet*) |
+| Heat or altitude at the destination | Early or indoor sessions in heat (`science/fueling-gi-heat.md`, Heat); easier efforts by HR at altitude |
+| A holiday they want off | Plan it as a deliberate easy week or mini-transition: the strength minimum and whatever movement they enjoy. Logged as planned, not missed |
+
+Anchors that can't happen on the trip move before or after it if spacing holds, otherwise they drop (section 3, Missed session). Travel to a race: `racing.md` section 2.
 
 ## 10. Self-prescribed and social sessions
 

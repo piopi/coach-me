@@ -1,6 +1,6 @@
 # Default: volume-first pyramidal
 
-Read when: the athlete has not named a method, a named method needs a base to blend into, or the athlete is a first-timer (section First-timers).
+Read when: the store's method is the default or empty (the athlete named none), a named method needs a base to blend into, or the athlete is a first-timer (section First-timers).
 
 ## Core idea
 

@@ -11,7 +11,28 @@ Grades: **A** = meta-analysis or several consistent controlled studies. **B** = 
 - Day-to-day submax HR under lab control varies ~1-2% (typical error, Lamberts 2004, n=44; Buchheit 2014 uses ~3% for field use). At 150-170 bpm that is ~2-5 bpm. Easy intensities are noisier than 80-90% HRmax.
 - Field runs are noisier still. **A gap under ~5 bpm is noise.** 5-10 bpm needs the checklist. Over 10 bpm almost always means two or more factors, or a sensor problem.
 
-## Factor table
+## Analysis protocol (key session or same-route comparison)
+
+1. **Set the expected HR** from lineage history, same-route history and the current zone table (current RHR). Write the range down before looking for causes.
+2. **Quantify the gap** like for like: same segment, steady state (skip the first ~10 min), flat or GAP, same window. Give bpm and % HR reserve. Under ~5 bpm: noise, stop.
+3. **Check the sensor first** (HR vs cadence and pace). If the trace is suspect, say so and stop attributing.
+4. **Walk every row** with the data (weather for both runs from the Weather lookup, device sleep/HRV/RHR/stress, medication timing, 72 h load, time of day, surface) plus debrief answers.
+5. **Rank contributors** with rough bpm and grade; check they sum to about the gap. Mind direction: summer heat should *raise* HR, so a higher winter HR on the same loop is more surprising, not less. An unexplained remainder is the real question.
+6. **Separate fitness from confounders.** Fitness shows across sessions and conditions over 2-3 weeks and in time trials; confounders are one-offs that track a condition. Low HR with high RPE: think fatigue before fitness.
+7. **State confidence and the confirming test**, e.g. "likely medication offset plus sensor; moderate confidence; confirm with the fixed submax test, same route and temperature band, chest strap if available." Write it into the activity's coach analysis.
+
+## Debrief questions to add (only when an HR anomaly is in play, only what data can't show)
+
+- Caffeine: how much, how long before the start.
+- Alcohol the night before: none / 1-2 / 3+.
+- Life or work stress today, 1-5.
+- Food and fluid in the 3 h before, and during.
+- Clothing vs weather: too hot, right, cold. Watch under a sleeve or loose?
+- HR vs breathing: could they talk? Did the number seem wrong in the moment?
+- Footing: mud, leaves, ice, rocks, walking breaks.
+- Illness signs: throat, gut, people sick at home.
+
+## Factor table (walk every row in step 4)
 
 | Factor | Typical effect on exercise HR (source) | Ev. | Check from data | Ask the athlete if data can't tell |
 |---|---|---|---|---|
@@ -68,27 +89,6 @@ How to use it:
 5. Write the numbers and the source into the activity's coach analysis.
 
 In chat surfaces with web fetch, fetch the URL directly; in workspace mode, `curl` it. Without network access, ask the athlete for the temperature and how it felt.
-
-## Analysis protocol (key session or same-route comparison)
-
-1. **Set the expected HR** from lineage history, same-route history and the current zone table (current RHR). Write the range down before looking for causes.
-2. **Quantify the gap** like for like: same segment, steady state (skip the first ~10 min), flat or GAP, same window. Give bpm and % HR reserve. Under ~5 bpm: noise, stop.
-3. **Check the sensor first** (HR vs cadence and pace). If the trace is suspect, say so and stop attributing.
-4. **Walk every row** with the data (weather for both runs from the Weather lookup, device sleep/HRV/RHR/stress, medication timing, 72 h load, time of day, surface) plus debrief answers.
-5. **Rank contributors** with rough bpm and grade; check they sum to about the gap. Mind direction: summer heat should *raise* HR, so a higher winter HR on the same loop is more surprising, not less. An unexplained remainder is the real question.
-6. **Separate fitness from confounders.** Fitness shows across sessions and conditions over 2-3 weeks and in time trials; confounders are one-offs that track a condition. Low HR with high RPE: think fatigue before fitness.
-7. **State confidence and the confirming test**, e.g. "likely medication offset plus sensor; moderate confidence; confirm with the fixed submax test, same route and temperature band, chest strap if available." Write it into the activity's coach analysis.
-
-## Debrief questions to add (only when an HR anomaly is in play, only what data can't show)
-
-- Caffeine: how much, how long before the start.
-- Alcohol the night before: none / 1-2 / 3+.
-- Life or work stress today, 1-5.
-- Food and fluid in the 3 h before, and during.
-- Clothing vs weather: too hot, right, cold. Watch under a sleeve or loose?
-- HR vs breathing: could they talk? Did the number seem wrong in the moment?
-- Footing: mud, leaves, ice, rocks, walking breaks.
-- Illness signs: throat, gut, people sick at home.
 
 ## Sources
 

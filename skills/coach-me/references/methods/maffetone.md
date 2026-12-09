@@ -1,6 +1,6 @@
 # Maffetone (MAF, Maximum Aerobic Function)
 
-Read when: the athlete names Maffetone, MAF or "180 minus age", or is injury-prone, returning from a break, or building an ultra base.
+Read when: this is the athlete's method (the store names it), or they name Maffetone, MAF or "180 minus age", or the athlete is injury-prone, returning from a break, or building an ultra base.
 
 ## Core idea
 

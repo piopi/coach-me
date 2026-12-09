@@ -1,6 +1,6 @@
 # Canova (percent of goal race pace)
 
-Read when: the athlete names Canova, special blocks or "% of marathon pace", or a marathon/HM block needs a race-pace progression language.
+Read when: this is the athlete's method (the store names it), or they name Canova, special blocks or "% of marathon pace", or a marathon/HM block needs a race-pace progression language.
 
 ## Core idea
 

@@ -1,6 +1,6 @@
 # Pfitzinger (Advanced Marathoning, Faster Road Racing)
 
-Read when: the athlete names Pfitzinger / Pfitz / Advanced Marathoning, or a marathon block borrows medium-long runs, LT runs or MP long runs.
+Read when: this is the athlete's method (the store names it), or they name Pfitzinger / Pfitz / Advanced Marathoning, or a marathon block borrows medium-long runs, LT runs or MP long runs.
 
 ## Core idea
 

@@ -1,6 +1,6 @@
 # Hansons (Hansons Marathon Method)
 
-Read when: the athlete names Hansons, or a marathoner can run often but has no time for very long runs.
+Read when: this is the athlete's method (the store names it), or they name Hansons, or a marathoner can run often but has no time for very long runs.
 
 ## Core idea
 

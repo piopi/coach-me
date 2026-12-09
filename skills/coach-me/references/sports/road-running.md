@@ -1,6 +1,6 @@
 # Road running (5k to marathon)
 
-Read when: prescribing a road session, building a 5k/10k/half/marathon block, setting a race target, planning a taper or a race plan, or shoes and gear (rotation, replacement, race shoes).
+Read when: the road-running module is on and you are prescribing a road session, building a 5k/10k/half/marathon block, setting a race target, planning a taper or a race plan, or answering shoes and gear questions (rotation, replacement, race shoes).
 
 All paces here are zone- or race-pace-relative. Convert to the athlete's current numbers from the store (`../storage/index.md`) and the zone table (`../science/zones-and-tests.md`) at prescription time. Fallback tiers for every hard session live in `../planning.md`.
 

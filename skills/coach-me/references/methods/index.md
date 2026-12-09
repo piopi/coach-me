@@ -1,6 +1,6 @@
 # Methods: how to pick one
 
-Read when: onboarding asks about method, the athlete names a book or coach, a block review considers a change, or a session prescription needs its method's language.
+Read when: choosing or switching a method: onboarding asks about method, the athlete names a book or coach, or a block review considers a change. The athlete's own method file holds its session language.
 
 ## The pick
 

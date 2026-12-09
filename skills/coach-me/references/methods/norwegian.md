@@ -1,6 +1,6 @@
 # Norwegian method (double threshold, singles)
 
-Read when: the athlete names the Norwegian method, double threshold, Norwegian singles or sirpoc; or a block uses sub-threshold reps.
+Read when: this is the athlete's method (the store names it), or they name the Norwegian method, double threshold, Norwegian singles or sirpoc; or a block uses sub-threshold reps.
 
 ## Core idea
 

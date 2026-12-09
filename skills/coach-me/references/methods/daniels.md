@@ -1,6 +1,6 @@
 # Daniels (Daniels' Running Formula, VDOT)
 
-Read when: the athlete names Daniels or VDOT, wants precise paces per session type, or a recent race needs converting into training paces.
+Read when: this is the athlete's method (the store names it), or they name Daniels or VDOT, the athlete wants precise paces per session type, or a recent race needs converting into training paces.
 
 ## Core idea
 

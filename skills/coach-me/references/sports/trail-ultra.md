@@ -1,6 +1,6 @@
 # Trail and ultra
 
-Read when: planning a trail or ultra block, back-to-back weekends, vertical or downhill work, ultra fueling, or analysing a trail or hilly run.
+Read when: the trail module is on and you are planning a trail or ultra block, back-to-back weekends, vertical or downhill work, ultra fueling, or analysing a trail or hilly run.
 
 Race facts (distance, vertical gain, cutoffs, terrain, poles allowed) live in the store (`../storage/index.md`). Road threshold and long-run material is in `road-running.md`.
 
