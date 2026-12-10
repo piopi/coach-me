@@ -148,7 +148,7 @@ Total time at MP matters most across a build; the MP progression across a build 
 
 ### `run-long-mp-hotspots` MP hotspots long run
 - **Purpose:** first contact with MP, or MP reminders in a tired week, inside aerobic volume.
-- **For:** intermediate up; early build or a busy week; also tier E of an MP long run.
+- **For:** intermediate up; early build or a busy week; also tier E of an MP long run; 80/20 long run with speed play (bursts at Zone 3, `../methods/80-20.md`).
 - **Structure:** easy long run at Z2 with 1 km at goal MP every 4-5 km. 90-140 min.
 - **Progression:** 3 hotspots → 4 → 5 → switch to `run-long-mp-alternating`.
 - **Fallbacks:** A as prescribed · B 2 hotspots · C hotspots of 500 m · D 4 strides at the end instead · E easy long run · F skip.
@@ -186,14 +186,26 @@ Total time at MP matters most across a build; the MP progression across a build 
 
 ### `run-hills-long` Long hill repeats
 - **Purpose:** strength-endurance and VO2 stimulus with less impact than flat speed; the hill phase of a base-to-build block.
-- **For:** intermediate up; late base and early build; Lydiard hill resistance (`../methods/lydiard.md`), 80/20 hill repeats (`../methods/80-20.md`).
-- **Structure:** 6-10 x 60-90 s uphill at hard effort (Z5 by feel, pace-free) on a 4-8% grade, strong arms and tall posture, jog back down as recovery. 50-65 min.
+- **For:** intermediate up; late base and early build; 80/20 hill repetitions (`../methods/80-20.md`), the Norwegian elite weekly hard session (200 m variant, `../methods/norwegian.md`). Lydiard's hill phase uses the circuit instead: `run-hill-circuit`.
+- **Structure:** 6-10 x 60-90 s uphill at hard effort (Z5 by feel, pace-free) on a 4-8% grade, strong arms and tall posture, jog back down as recovery. Norwegian variant: 20 x 200 m uphill (about 35-50 s) at Z4b-Z5, jog back down. 50-65 min.
 - **Progression:** 6 x 60 s → 8 x 60 s → 6 x 90 s → 8 x 90 s → 10 x 90 s.
 - **Fallbacks:** the VO2max / speed table in `../planning.md` section 8.
-- **Source:** Lydiard hill circuits (`../methods/lydiard.md`); rep lengths practitioner convention.
+- **Source:** Fitzgerald, *80/20 Running* (hill repetitions, parts in Zone 5); Casado, Foster, Bakken & Tjelta 2023, *IJERPH* 20:3782 (20 x 200 m uphill, jog back); rep lengths and grade practitioner convention.
 
 ```json
 [{"type": "warmup", "label": "Easy", "duration": {"type": "time", "value": 900}}, {"type": "repeat", "count": 8, "steps": [{"type": "interval", "label": "Uphill hard", "intensity": "vo2", "duration": {"type": "time", "value": 75}, "target": {"type": "rpe", "low": 8, "high": 9, "unit": "rpe"}}, {"type": "recovery", "label": "Jog down", "duration": {"type": "open"}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
+```
+
+### `run-hill-circuit` Lydiard hill circuit
+- **Purpose:** leg power, ankle strength and flexibility, knee lift and a first, controlled dose of anaerobic running; the core of Lydiard's hill-resistance phase.
+- **For:** intermediate up with a solid aerobic base; the hill phase after base, 4-6 weeks, three days a week alternating with leg-speed days; Lydiard (`../methods/lydiard.md`), trail strength-endurance blocks.
+- **Structure:** 15 min warm-up; a circuit: spring up a steep hill (Lydiard used about 1 in 3, 200-300 m) with a bouncing action and slow forward progress, lifting the body, not just the knees; jog about 3 min at the top; stride down fast and relaxed; at the bottom, windsprints of 50-400 m on the flat (on a short circuit, only every 15 min). Repeat for up to about an hour; 15 min cool-down. Pace-free; amateurs start with a shorter, gentler hill. 45-90 min.
+- **Progression:** 20 min of circuits → 30 → 45 → 60 min (Lydiard's full session), the hill phase running 4 → 6 weeks.
+- **Fallbacks:** VO2max / speed table, `../planning.md` section 8.
+- **Source:** Lydiard, *Arthur Lydiard's Athletic Training* (1999 Brooks / American Track & Field lecture-tour guide: hill circuit training and leg-speed); progression steps practitioner convention.
+
+```json
+[{"type": "warmup", "label": "Easy", "duration": {"type": "time", "value": 900}}, {"type": "repeat", "count": 4, "steps": [{"type": "interval", "label": "Spring uphill, bouncing", "intensity": "threshold", "duration": {"type": "distance", "value": 250}, "target": {"type": "rpe", "low": 7, "high": 8, "unit": "rpe"}}, {"type": "recovery", "label": "Jog at the top", "duration": {"type": "time", "value": 180}}, {"type": "active", "label": "Stride down, fast and relaxed", "intensity": "steady", "duration": {"type": "distance", "value": 250}}, {"type": "interval", "label": "Windsprint on the flat", "intensity": "vo2", "duration": {"type": "distance", "value": 100}, "target": {"type": "rpe", "low": 8, "high": 9, "unit": "rpe"}}, {"type": "recovery", "label": "Jog to the hill", "duration": {"type": "time", "value": 120}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 900}}]
 ```
 
 ## Threshold
@@ -203,10 +215,10 @@ Fallbacks for every session in this section: the Threshold / sub-threshold table
 ### `run-tempo-continuous` Continuous tempo
 - **Purpose:** hold threshold effort unbroken; mental and physical rehearsal for HM and 10k.
 - **For:** intermediate up once cruise intervals are comfortable; build and peak; Daniels T tempo, Pfitzinger LT run (`../methods/daniels.md`, `../methods/pfitzinger.md`).
-- **Structure:** warm-up; 20-40 min continuous at Z4a-Z4b (T pace, "comfortably hard"); cool-down; single-session T volume cap: `../methods/daniels.md`. 50-75 min.
+- **Structure:** warm-up; 20-40 min continuous at Z4a-Z4b (T pace, "comfortably hard"); Daniels' tempo is a steady 20 min at T, and past 20 min he slows it (about 6-12 s/km slower for 40 min); cool-down; single-session T volume cap: `../methods/daniels.md`. 50-75 min.
 - **Progression:** 20 min → 25 → 30 → 35 → 40 min at the same pace (Pfitzinger builds toward 35-45 min at LT).
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
-- **Source:** Daniels, *Daniels' Running Formula* (about 20 min at T); Pfitzinger & Douglas, *Advanced Marathoning* 4th ed. (LT by time).
+- **Source:** Daniels, *Daniels' Running Formula* and VDOT O2 ("Get the most out of your threshold training": steady 20 min at T, slower for longer tempos); Pfitzinger & Douglas, *Advanced Marathoning* 4th ed. (LT by time).
 
 ```json
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 900}}, {"type": "interval", "label": "Tempo Z4a-Z4b", "intensity": "threshold", "duration": {"type": "time", "value": 1500}, "target": {"type": "rpe", "low": 7, "high": 8, "unit": "rpe"}}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
@@ -215,7 +227,7 @@ Fallbacks for every session in this section: the Threshold / sub-threshold table
 ### `run-cruise-intervals` Cruise intervals
 - **Purpose:** more total time at threshold than a tempo allows, with lactate kept steady by short rests.
 - **For:** intermediate up; base and build, the year-round threshold anchor; Daniels, Pfitzinger LT intervals (a few long reps with easy jogs, `../methods/pfitzinger.md`).
-- **Structure:** warm-up; reps of 3-15 min (or 1-3 km) at T pace, Z4a-Z4b, with about 1 min rest per 5 min of running; cool-down. 50-75 min.
+- **Structure:** warm-up; reps of about 5-15 min (or 1.6-3.2 km) at T pace, Z4a-Z4b, with about 1 min rest per 5 min of running (1 mile reps: 1 min; 2 mile reps: 2 min); cool-down. 50-75 min.
 - **Progression:** 4 x 1.6 km → 5 x 1.6 km → 4 x 2 km → 3 x 3 km → 2 x 20 min bridge to `run-tempo-continuous`.
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
 - **Source:** Daniels, *Daniels' Running Formula* (cruise intervals: 1 min rest per 5 min at T); Pfitzinger & Douglas, *Advanced Marathoning* (LT intervals at 15K-HM pace with easy jogs; 3rd ed. 2-3 x 8-18 min).
@@ -231,14 +243,14 @@ Fallbacks for every session in this section: the Threshold / sub-threshold table
 
   | Format | Time-based | Distance-based | Anchor pace |
   |---|---|---|---|
-  | Short | 8-12 x 3-4 min, 60 s rest | 8-12 x 1 km, 60 s rest | 15K pace |
-  | Medium | 4-6 x 6-8 min, 60 s rest | 4-6 x 2 km, 60 s rest | HM pace |
-  | Long | 3 x 10-12 min, 60 s rest | 3 x 3 km, 60 s rest | 30K pace |
+  | Short | 8-12 x 3 min, 60 s rest | 8-12 x 1 km, 60 s rest | 15K (10-mile) pace |
+  | Medium | 4-6 x 6 min, 60-90 s rest | 4-6 x 2 km, 60-90 s rest | HM pace |
+  | Long | 3-4 x 10 min, 60-120 s rest | 3-4 x 3 km, 60-120 s rest | 30K to marathon pace |
 
-  Rest can be standing, walking or jogging; keep it short. Other common formats: 10 x 3 min (60 s), 6 x 5 min (75 s), 3 x 10 min (90 s).
+  Rest can be standing, walking or jogging; keep it short. sirpoc's own rotation: 10 x 3 min, 5 x 6 min, 3 x 10 min, all with 60 s rest. Marathon block: lengthen the long format (e.g. 3 x 16 min) once the easy long run has grown.
 - **Progression:** add reps or lengthen reps at the same anchor pace before changing pace: 8 x 1 km → 10 x 1 km → 5 x 2 km → 6 x 2 km → 3 x 3 km. Rotate formats across weeks.
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
-- **Source:** Norwegian singles as popularised online (sirpoc); no amateur RCT, Opinion (`../methods/norwegian.md`).
+- **Source:** Norwegian singles as popularised online by James Copeland (sirpoc, LetsRun thread "Modifying the Norwegian approach to lower mileage"); formats and rests as summarised in Polar's sub-threshold training guide; no amateur RCT, Opinion (`../methods/norwegian.md`).
 
 ```json
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 900}}, {"type": "repeat", "count": 10, "steps": [{"type": "interval", "label": "Z4a, 15K pace", "intensity": "threshold", "duration": {"type": "distance", "value": 1000}, "target": {"type": "rpe", "low": 6, "high": 7, "unit": "rpe"}}, {"type": "rest", "label": "Stand or walk", "duration": {"type": "time", "value": 60}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
@@ -259,10 +271,10 @@ Fallbacks for every session in this section: the Threshold / sub-threshold table
 ### `run-hansons-strength` Hansons strength reps
 - **Purpose:** long reps just faster than goal MP to make MP feel controlled late in a marathon build.
 - **For:** intermediate up; the later half of a marathon build; Hansons strength (`../methods/hansons.md`).
-- **Structure:** warm-up; about 10 km of work at goal MP minus 6 s/km (10 s/mile), Z3-Z4a, as 6 x 1.6 km, 4 x 2.4 km, 3 x 3.2 km or 2 x 4.8 km with recoveries well under the rep length; cool-down. 70-90 min.
+- **Structure:** warm-up; about 10 km of work at goal MP minus 6 s/km (10 s/mile), Z3-Z4a, as 6 x 1.6 km, 4 x 2.4 km, 3 x 3.2 km or 2 x 4.8 km with jog recoveries of 400 m after 1.6 km reps, 800 m after 2.4 and 3.2 km reps, 1.6 km after 4.8 km reps; cool-down. 70-90 min.
 - **Progression:** 6 x 1.6 km → 4 x 2.4 km → 3 x 3.2 km → 2 x 4.8 km (same pace, longer reps).
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
-- **Source:** Humphrey, Hanson & Hanson, *Hansons Marathon Method* (strength workouts).
+- **Source:** Humphrey, Hanson & Hanson, *Hansons Marathon Method* (strength workouts: about 6 miles at MP minus 10 s/mile); reps and recovery jogs per Luke Humphrey, "Workout Variables: Strength Recovery Jogs" (lukehumphreyrunning.com).
 
 ```json
 [{"type": "warmup", "label": "Easy", "duration": {"type": "time", "value": 900}}, {"type": "repeat", "count": 6, "steps": [{"type": "interval", "label": "MP - 6 s/km", "intensity": "tempo", "duration": {"type": "distance", "value": 1600}, "target": {"type": "rpe", "low": 6, "high": 7, "unit": "rpe"}}, {"type": "recovery", "label": "Easy jog", "duration": {"type": "distance", "value": 400}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
@@ -308,6 +320,18 @@ Fallbacks for every session in this section: the VO2max / speed table in `../pla
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 1200}}, {"type": "repeat", "count": 8, "steps": [{"type": "interval", "label": "R pace, relaxed", "intensity": "vo2", "duration": {"type": "distance", "value": 400}, "target": {"type": "rpe", "low": 8, "high": 9, "unit": "rpe"}}, {"type": "recovery", "label": "Jog 400 m", "duration": {"type": "distance", "value": 400}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
 ```
 
+### `run-windsprints` Windsprints (sharpening)
+- **Purpose:** keep anaerobic capacity sharp with little volume: tired muscles without a deep acid load; Lydiard's sharpener.
+- **For:** intermediate up after an anaerobic block; the coordination phase and freshening up, about once a week; Lydiard (`../methods/lydiard.md`), pre-race sharpening in blends.
+- **Structure:** warm-up with drills; 50 m sprint every 100 m (50 m float) or 100 m every 200 m, 10-20 times, about 2-4 km in all; cool-down. Freshening weeks: 10-20 x 50 m. 40-55 min.
+- **Progression:** 10 x 50/50 → 20 x 50/50 → 10 x 100/100 → 20 x 100/100.
+- **Fallbacks:** VO2max / speed table, `../planning.md` section 8.
+- **Source:** Lydiard, *Arthur Lydiard's Athletic Training* (1999 lecture-tour guide: sharpening, wind-sprints of 2000-4000 m as 50 m every 100 m or 100 m every 200 m, once a week).
+
+```json
+[{"type": "warmup", "label": "Easy + drills", "duration": {"type": "time", "value": 1200}}, {"type": "repeat", "count": 20, "steps": [{"type": "interval", "label": "Sprint 50 m", "intensity": "vo2", "duration": {"type": "distance", "value": 50}, "target": {"type": "rpe", "low": 8, "high": 9, "unit": "rpe"}}, {"type": "recovery", "label": "Float 50 m", "intensity": "easy", "duration": {"type": "distance", "value": 50}}]}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 900}}]
+```
+
 ## Fartlek
 
 Fartlek reps scale with recovery: 1:1 work:recovery allows about 6-8 reps; 2:1 at most 5-6 (`../planning.md` section 4).
@@ -326,7 +350,7 @@ Fartlek reps scale with recovery: 1:1 work:recovery allows about 6-8 reps; 2:1 a
 
 ### `run-fartlek-mp-surge` MP surge fartlek
 - **Purpose:** MP efficiency under surges; the body learns to recover while still at race effort.
-- **For:** intermediate up; marathon build about 6-12 weeks out; default and Canova blends.
+- **For:** intermediate up; marathon build about 6-12 weeks out; default and Canova blends (Canova's 105% alternation, 8-10 x (1 km at 105%, 1 km at 90% of goal MP), is the marathon-fartlek step, `../methods/canova.md`).
 - **Structure:** warm-up; 8 x (3 min just faster than MP / 2 min just slower than MP), Z3 throughout; cool-down. 60-70 min.
 - **Progression:** 6 x (3/2) → 8 x (3/2) → 6 x (4/2) → 8-12 x (1 km at MP / 1 km easy) as the marathon fartlek → long fartlek: 45-60 min alternating 5 min MP / 3 min easy (8-16 weeks out).
 - **Fallbacks:** Threshold table, `../planning.md` section 8.
@@ -375,11 +399,11 @@ Protocols, noise bands and cadence live in `../science/zones-and-tests.md`; a te
 
 ### `run-time-trial` Time trial
 - **Purpose:** an honest race-like result that anchors VDOT, paces and LTHR.
-- **For:** beginner (first 5 km, Stage 2 of the first-timer path) up; deload week of each cycle; every method (Daniels raises VDOT only from a race or trial).
+- **For:** beginner (first 5 km, Stage 2 of the first-timer path) up; deload week of each cycle; every method (Daniels raises VDOT only from a race or trial; Lydiard's coordination phase runs time trials at or near race distance, `../methods/lydiard.md`).
 - **Structure:** 15-20 min easy with strides; all-out solo effort: 5 km, or 30 min for LTHR (average HR of the last 20 min); 10 min easy. A race replaces it. 45-60 min.
 - **Progression:** none in effort; rotate 5 km → 30 min → 10 km across months.
 - **Fallbacks:** A as prescribed · B run it as a tempo (Z4b) and take no test result · C postpone a week · D swap to `run-submax-test` · E easy run · F skip.
-- **Source:** Friel 30-min test (`../science/zones-and-tests.md`); Daniels, *Daniels' Running Formula*.
+- **Source:** Friel 30-min test (`../science/zones-and-tests.md`); Daniels, *Daniels' Running Formula*; Lydiard, *Athletic Training* (1999 lecture-tour guide: time trials coordinate the training and expose weaknesses).
 
 ```json
 [{"type": "warmup", "label": "Easy + strides", "duration": {"type": "time", "value": 1200}}, {"type": "interval", "label": "5 km all-out", "intensity": "race", "duration": {"type": "distance", "value": 5000}, "target": {"type": "rpe", "low": 9, "high": 10, "unit": "rpe"}}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]
@@ -388,10 +412,10 @@ Protocols, noise bands and cadence live in `../science/zones-and-tests.md`; a te
 ### `run-submax-test` Submax aerobic test
 - **Purpose:** the aerobic marker: same pace, lower HR (or same HR, faster pace) means fitness; also the re-anchor test.
 - **For:** beginner up with an HR strap or reliable wrist HR; every 2-4 weeks; MAF test (`../methods/maffetone.md`).
-- **Structure:** 10-15 min easy; fixed pace steps (or a fixed HR for the MAF version) on the same route or treadmill, same time of day, similar temperature; record HR and RPE per step; easy to finish. 35-50 min.
+- **Structure:** 10-15 min easy; fixed pace steps on the same route or treadmill, same time of day, similar temperature; record HR and RPE per step; easy to finish. MAF version: a thorough warm-up, then about 3-5 miles (5-8 km) on a track at MAF HR, timing each mile; each mile slower than the last is normal, and the trend in mile 1 across months is the marker. 35-50 min.
 - **Progression:** none; conditions stay fixed so results compare.
 - **Fallbacks:** A as prescribed · B shorter steps, same paces · C postpone a few days · D any easy run, no test · E rest · F skip.
-- **Source:** `../science/zones-and-tests.md` (aerobic marker, re-anchoring); Maffetone MAF test.
+- **Source:** `../science/zones-and-tests.md` (aerobic marker, re-anchoring); Maffetone, "What is the MAF Test?" (philmaffetone.com/maf-test).
 
 ```json
 [{"type": "warmup", "label": "Easy", "duration": {"type": "time", "value": 900}}, {"type": "active", "label": "Fixed pace step 1", "intensity": "easy", "duration": {"type": "distance", "value": 2000}}, {"type": "active", "label": "Fixed pace step 2", "intensity": "steady", "duration": {"type": "distance", "value": 2000}}, {"type": "cooldown", "label": "Easy", "duration": {"type": "time", "value": 600}}]

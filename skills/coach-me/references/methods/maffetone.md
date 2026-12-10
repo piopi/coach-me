@@ -7,11 +7,11 @@ Read when: this is the athlete's method (the store names it), or they name Maffe
 Build the aerobic system first with heart-rate-capped training, before any anaerobic work. Most training sits below the MAF heart rate; the athlete walks hills if needed to stay under it. Progress is measured by a MAF test: the same HR should produce a faster pace over time. Nutrition, stress and lifestyle are part of the method. Requires an HR monitor.
 
 **MAF HR = 180 − age, then adjust:**
-- −10 for a major illness or recovery from one (any operation or hospital stay), rehabilitation, any regular medication, or chronic overtraining;
-- −5 for injury, regression or no improvement in MAF tests or racing, more than two colds/flu a year, allergies or asthma, early overtraining, or being inconsistent, just starting or returning;
+- −10 for a major illness or recovery from one (heart disease, any operation or hospital stay), rehabilitation, any regular medication, or chronic (stage 3) overtraining;
+- −5 for injury, regression or no improvement in MAF tests or racing, more than two colds, flu or other infections a year, seasonal allergies or asthma, being overfat, stage 1-2 overtraining, or being inconsistent, just starting or returning;
 - 0 for training consistently (at least 4x/week) for up to 2 years without those issues;
 - +5 for more than 2 years of such training with improving MAF tests and racing and no injury.
-The result is a ceiling; the training range is the 10 bpm below it.
+The result is a ceiling; the training range is the 10 bpm below it (Maffetone's *The MAF Method*). Over 65, category (d) athletes may need up to +10 on honest self-assessment; at 16 and under the formula does not apply and 165 is used (philmaffetone.com/180-formula).
 
 ## Intensity distribution
 
@@ -27,19 +27,19 @@ The formula is population-based. Compare the MAF number with the athlete's measu
 
 ## Weekly structure
 
-Template: easy MAF runs most days (30-45 min), rest or easy cross-training 2-3 days, one MAF long run (60-120 min). Strength is allowed in this template; Maffetone himself counts weight work as anaerobic and leaves it out of the base.
+Template (practitioner convention): easy MAF runs most days (30-45 min), rest or easy cross-training 2-3 days, one MAF long run (60-120 min). Strength is allowed in this template; Maffetone himself counts weight work as anaerobic and leaves it out of the base.
 
 ## Signature sessions
 
 From the workout library (`../workouts/run.md`):
-- MAF easy run, entirely below the ceiling, walking hills to stay there: `run-easy`.
+- MAF easy run, entirely at or below the ceiling, slowing or walking hills to stay there: `run-easy`.
 - MAF long run, time on feet, not pace: `run-long-easy`.
-- MAF test (monthly, as Maffetone recommends): `run-submax-test` in its MAF version: warm up, then a fixed distance (e.g. several km) on a flat route at MAF HR, recording pace per km; same route, similar weather and time of day.
+- MAF test (monthly, as Maffetone recommends): `run-submax-test` in its MAF version: warm up, then about 3-5 miles on a track (or a fixed flat route) at MAF HR, recording each mile; each mile slower than the one before is normal; same route, similar weather and time of day.
 
 ## Progression
 
-- Base phase of at least 3 months with no intensity; some athletes need 6 or more.
-- Add anaerobic work only after the MAF tests have improved steadily through the base; if they have not, extend the base.
+- Base phase of at least 3 months of aerobic-only training (Maffetone: 3-6 months); extend it if MAF tests have not improved.
+- Add anaerobic work only after at least three consecutive months of measurable MAF-test improvement (philmaffetone.com/aerobic-training-guidelines); if they have not improved, extend the base.
 - If MAF pace regresses, look at sleep, stress, illness and nutrition before adding load.
 
 ## Who it suits / who it doesn't

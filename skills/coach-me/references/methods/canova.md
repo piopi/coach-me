@@ -12,8 +12,8 @@ Intensities as % of goal MP (Running Writings' summary of Canova):
 
 | Canova band | % of goal MP | Canonical zone | Use |
 |---|---|---|---|
-| Regeneration | no % target, truly easy | Z1 | recovery between sessions |
-| Fundamental / general | about 80-85% and slower (plus short general speed at 115%+) | Z2 | base volume, long easy-to-steady runs |
+| Regeneration | very easy, pace unimportant (Running Writings' gloss: about 60-70%) | Z1 | recovery between sessions |
+| Fundamental / general | about 80-85% for long runs (base work spans about 70-90%), plus short general speed at 115%+ | Z2 | base volume, long easy-to-steady runs |
 | Special | 90% and 110% | Z3 and Z4b | race-supportive endurance and speed |
 | Specific | 95-105% | Z3-Z4a | race-pace extension, the core of the build |
 
@@ -23,16 +23,20 @@ Running Writings applies the percentage to pace (pace at X% = MP × (2 − X/100
 
 - One specific session plus one special or fundamental session, with a long run that often carries the specific work.
 - Easy/regeneration runs between.
-- Advanced athletes use special blocks (two sessions the same day, morning and evening, both near race pace); for amateurs, keep one session a day.
+- Advanced athletes use special blocks every 3-4 weeks in the special and specific periods (two sessions the same day, morning and afternoon, both around race pace, followed by 5-7 days without quality); for amateurs, keep one session a day.
 
 ## Signature sessions
 
-From the workout library (`../workouts/run.md`); recoveries are floats, not jogs, so the body never fully stops, as in a race:
+From the workout library (`../workouts/run.md`); in race-pace alternations the recoveries are floats at about 90%, not jogs, so the body never fully stops, as in a race. Marathon examples are Running Writings' percentage workouts:
+- Long continuous runs at 80-95% (e.g. 24-35 km at 90%, race-supportive endurance): `run-long-easy` at 80-85%, `run-long-mp-continuous` keyed to 90-95%.
 - Alternating MP long run, e.g. 5 x (4 km at 100%, 1 km at 90%): `run-long-mp-alternating`.
+- Faster alternation, 8-10 x (1 km at 105%, 1 km at 90%): `run-fartlek-mp-surge` (marathon-fartlek step).
 - Continuous block late in the build, once the alternating formats are solid: `run-long-mp-continuous`.
 - Progressive long run, just slower than MP to just faster: `run-long-progressive`.
-- Special sessions at about 110% (reps around threshold that make MP feel relatively easier): `run-cruise-intervals` keyed to 110% of goal MP.
-- Specific reps for the half: `run-race-pace`.
+- Special speed at 110%, e.g. 3 x 3 km with 3 min jog (reps around threshold that make MP feel relatively easier): `run-cruise-intervals` keyed to 110% of goal MP, with the longer jog.
+- General speed at 115%, e.g. 8 x 800 m with 1.5-2 min jog: `run-vo2-intervals` keyed to 115%.
+- Regeneration runs between sessions: `run-recovery`.
+- Specific reps for the half, e.g. 5-6 x (3 km at 100%, 1 km at 90%): `run-race-pace`.
 
 ## Progression
 

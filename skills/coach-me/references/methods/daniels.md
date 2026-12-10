@@ -4,11 +4,11 @@ Read when: this is the athlete's method (the store names it), or they name Danie
 
 ## Core idea
 
-One number, VDOT, computed from a recent race, sets every training pace. Each session has a purpose (easy, marathon, threshold, interval, repetition) and the pace that serves that purpose; running faster than the purpose needs adds stress without adding the intended adaptation. A season moves through four phases: foundation and injury prevention, early quality, transition quality, final quality.
+One number, VDOT, computed from a recent race, sets every training pace. Each session has a purpose (easy, marathon, threshold, interval, repetition) and the pace that serves that purpose; running faster than the purpose needs adds stress without adding the intended adaptation. A season moves through four phases, ideally six weeks each: foundation and injury prevention, early quality, transition quality, final quality.
 
 ## Intensity distribution
 
-Pyramidal in practice: mostly E, with limited T, I and R volume. Daniels caps each single quality session as a share of weekly mileage: T up to 10%, I the lesser of 8% or 10 km, R the lesser of 5% or 5 miles (8 km).
+Pyramidal in practice: mostly E, with limited T, I and R volume. Daniels caps each single quality session as a share of weekly mileage: T up to 10%, I the lesser of 8% or 10 km, R the lesser of 5% or 5 miles (8 km; 3rd edition, earlier editions 5 km); a single M run stays under about 110 min or 29 km. Rep rules: cruise-interval reps of about 5-15 min at T (e.g. 1 mile with 1 min rest, 2 miles with 2 min) with about 1 min rest per 5 min of running; I reps of 3-5 min with recovery equal to or a little less than the rep; R reps of 2 min or less with recovery 2-3 times the rep (or a jog of the same distance).
 
 | Daniels pace | Purpose | Canonical zone |
 |---|---|---|
@@ -20,7 +20,7 @@ Pyramidal in practice: mostly E, with limited T, I and R volume. Daniels caps ea
 
 ## Weekly structure
 
-- Two quality days (Q1, Q2) plus a long run in most phases; a third quality day only for experienced athletes.
+- Two quality days a week (Q1, Q2), with 2-3 easy days between them. In the marathon "2Q" programme Q1 is usually the long run with M (or T) work inside it and Q2 is a threshold or interval session, so the long run is not a third hard day.
 - Long run capped at the lesser of 25-30% of weekly mileage (30% only for runners at about 40 miles/week or less) or 150 min.
 - E runs fill the rest.
 
@@ -28,17 +28,17 @@ Pyramidal in practice: mostly E, with limited T, I and R volume. Daniels caps ea
 
 From the workout library (`../workouts/run.md`), at the athlete's VDOT paces:
 - Cruise intervals at T: `run-cruise-intervals`.
-- Continuous T tempo, about 20 min: `run-tempo-continuous`.
+- Continuous T tempo, about 20 min steady (longer T volume goes in as cruise intervals; a longer continuous tempo is run a little slower than T): `run-tempo-continuous`.
 - I session: `run-vo2-intervals`.
-- R session: `run-r-reps`.
-- M run in the marathon phase: `run-long-mp-continuous` or `run-mp-tempo`.
+- R session, full recovery so every rep is fast and relaxed: `run-r-reps`.
+- M run in the marathon phase, within the single-session M cap above: `run-long-mp-continuous` or `run-mp-tempo`.
 - Strides after E runs: `run-strides`.
 
 ## Progression
 
 - Raise VDOT (and every pace) only after a race or time trial shows it, never by guessing. Compute VDOT with the Daniels formula, never from memory (`../science/zones-and-tests.md`).
 - Within a phase, progress volume of quality before pace.
-- Phase order: foundation (E + strides) → early quality (R and some T) → transition quality (I and T, the hardest phase) → final quality (race-specific T and M, sharpening).
+- Phase order: foundation (E + strides) → early quality (R, mechanics and economy) → transition quality (I and T, the hardest phase) → final quality (race-specific T and M, sharpening). Daniels' ideal season is 24 weeks, four phases of 6; with fewer weeks his priority order gives foundation its weeks first, then final quality, and the two middle phases shrink (6 weeks: 3 foundation + 3 final quality).
 
 ## Who it suits / who it doesn't
 
