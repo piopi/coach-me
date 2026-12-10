@@ -1,0 +1,390 @@
+{
+ "schema_version": "1.0",
+ "week": "2027-W03",
+ "start_date": "2027-01-18",
+ "status": "draft",
+ "units": "metric",
+ "objective": "Build the engine for 21 km: your longest run yet, finishing the last 3 km at goal pace.",
+ "context": "Week 6 of 12, build block. Your 58:00 10K already points to a 2:08:33 half (VDOT 33.6), so sub-2:10 is on track: the work now is endurance, not speed.",
+ "days": [
+  {
+   "date": "2027-01-18",
+   "note": "No running today",
+   "sessions": [
+    {
+     "id": "mon-strength",
+     "sport": "strength",
+     "title": "Strength for runners, 20 min",
+     "purpose": "Stronger calves and hips handle the extra kilometres of the long run and keep niggles away.",
+     "intensity": "strength",
+     "intensity_label": "Controlled, two reps left in the tank",
+     "duration_min": 20,
+     "exercises": [
+      {
+       "name": "Warm-up: leg swings, bodyweight squats",
+       "dose": "10 each",
+       "rounds": "1",
+       "time": "3 min"
+      },
+      {
+       "name": "Goblet squat",
+       "dose": "10 reps",
+       "rounds": "2",
+       "time": "5 min",
+       "cue": "Chest up, knees over toes.",
+       "ref": "Goblet_Squat"
+      },
+      {
+       "name": "Single-leg calf raise",
+       "dose": "12 each leg, 3 s down",
+       "rounds": "2",
+       "time": "5 min",
+       "ref": "Standing_Dumbbell_Calf_Raise"
+      },
+      {
+       "name": "Side plank",
+       "dose": "30 s each side",
+       "rounds": "2",
+       "time": "4 min",
+       "ref": "Side_Bridge"
+      }
+     ],
+     "alternative": "Do it after Wednesday's easy run instead.",
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  },
+  {
+   "date": "2027-01-19",
+   "sessions": [
+    {
+     "id": "tue-run-vo2-intervals",
+     "sport": "run",
+     "title": "Intervals 5 x 3 min",
+     "purpose": "Raises your top-end engine so goal pace feels easier. One of only two harder sessions this week.",
+     "key": true,
+     "intensity": "vo2",
+     "intensity_label": "Hard: only a word or two",
+     "time_of_day": "18:30",
+     "duration_min": 47,
+     "targets": {
+      "pace": "Reps 5:20-5:30/km, easy 7:01/km or slower",
+      "rpe": "Reps 8 of 10, easy 3 of 10"
+     },
+     "steps": [
+      {
+       "type": "warmup",
+       "label": "Easy jog",
+       "duration": {
+        "type": "time",
+        "value": 720
+       },
+       "target": {
+        "type": "pace",
+        "low": 421,
+        "high": 462,
+        "unit": "s/km"
+       }
+      },
+      {
+       "type": "repeat",
+       "count": 5,
+       "steps": [
+        {
+         "type": "interval",
+         "label": "Hard",
+         "duration": {
+          "type": "time",
+          "value": 180
+         },
+         "target": {
+          "type": "pace",
+          "low": 320,
+          "high": 330,
+          "unit": "s/km"
+         }
+        },
+        {
+         "type": "recovery",
+         "label": "Jog",
+         "duration": {
+          "type": "time",
+          "value": 120
+         },
+         "target": {
+          "type": "open"
+         }
+        }
+       ]
+      },
+      {
+       "type": "cooldown",
+       "label": "Easy jog",
+       "duration": {
+        "type": "time",
+        "value": 600
+       },
+       "target": {
+        "type": "pace",
+        "low": 421,
+        "high": 462,
+        "unit": "s/km"
+       }
+      }
+     ],
+     "alternative": "Treadmill at 1% incline, same times.",
+     "fallbacks": [
+      {
+       "tier": 2,
+       "when": "Legs heavy but fine after the warm-up",
+       "do": "4 x 3 min instead of 5."
+      },
+      {
+       "tier": 3,
+       "when": "Reps feel like a race from the start",
+       "do": "6 x 2 min at the same effort, 2 min jog."
+      },
+      {
+       "tier": 5,
+       "when": "Poor sleep or a cold coming on",
+       "do": "35 min easy, no reps."
+      }
+     ],
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  },
+  {
+   "date": "2027-01-20",
+   "sessions": [
+    {
+     "id": "wed-run-easy",
+     "sport": "run",
+     "title": "Easy 40 min + 6 strides",
+     "purpose": "Easy time on your feet builds endurance; the strides keep your legs quick without tiring you.",
+     "intensity": "easy",
+     "intensity_label": "Easy: you can talk in full sentences",
+     "duration_min": 42,
+     "targets": {
+      "pace": "7:01/km or slower (slower is fine)",
+      "rpe": "3 of 10; strides 7 of 10, relaxed"
+     },
+     "steps": [
+      {
+       "type": "interval",
+       "label": "Easy",
+       "duration": {
+        "type": "time",
+        "value": 2160
+       },
+       "target": {
+        "type": "pace",
+        "low": 421,
+        "high": 462,
+        "unit": "s/km"
+       }
+      },
+      {
+       "type": "repeat",
+       "count": 6,
+       "steps": [
+        {
+         "type": "interval",
+         "label": "Stride",
+         "duration": {
+          "type": "time",
+          "value": 20
+         },
+         "target": {
+          "type": "rpe",
+          "low": 7,
+          "high": 7,
+          "unit": "rpe"
+         }
+        },
+        {
+         "type": "recovery",
+         "label": "Walk back",
+         "duration": {
+          "type": "time",
+          "value": 40
+         },
+         "target": {
+          "type": "open"
+         }
+        }
+       ]
+      }
+     ],
+     "alternative": "Skip the strides if your calves feel tight.",
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  },
+  {
+   "date": "2027-01-21",
+   "sessions": [
+    {
+     "id": "thu-run-easy",
+     "sport": "run",
+     "title": "Easy 45 min",
+     "purpose": "More easy minutes: this is where most of the endurance for 21 km comes from.",
+     "intensity": "easy",
+     "intensity_label": "Easy: you can talk in full sentences",
+     "duration_min": 45,
+     "targets": {
+      "pace": "7:01/km or slower",
+      "rpe": "3 of 10"
+     },
+     "steps": [
+      {
+       "type": "interval",
+       "label": "Easy",
+       "duration": {
+        "type": "time",
+        "value": 2700
+       },
+       "target": {
+        "type": "pace",
+        "low": 421,
+        "high": 462,
+        "unit": "s/km"
+       }
+      }
+     ],
+     "alternative": "Bike or elliptical 50 min easy if your legs need a break from impact.",
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  },
+  {
+   "date": "2027-01-22",
+   "note": "Fresh legs for the weekend",
+   "sessions": []
+  },
+  {
+   "date": "2027-01-23",
+   "sessions": [
+    {
+     "id": "sat-run-easy",
+     "sport": "run",
+     "title": "Easy 30 min",
+     "purpose": "A short, easy run to loosen up before tomorrow's long run.",
+     "intensity": "easy",
+     "intensity_label": "Very easy",
+     "duration_min": 30,
+     "targets": {
+      "pace": "7:10/km or slower",
+      "rpe": "2-3 of 10"
+     },
+     "steps": [
+      {
+       "type": "interval",
+       "label": "Easy",
+       "duration": {
+        "type": "time",
+        "value": 1800
+       },
+       "target": {
+        "type": "pace",
+        "low": 430,
+        "high": 470,
+        "unit": "s/km"
+       }
+      }
+     ],
+     "alternative": "Rest instead if the week has been busy.",
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  },
+  {
+   "date": "2027-01-24",
+   "sessions": [
+    {
+     "id": "sun-run-long-fast-finish",
+     "sport": "run",
+     "title": "Long run 15 km, last 3 km at goal pace",
+     "purpose": "Your longest run yet, and practice holding goal pace on tired legs: exactly what the last part of the half asks.",
+     "key": true,
+     "intensity": "steady",
+     "intensity_label": "Easy, then steady for the last 3 km",
+     "time_of_day": "09:00",
+     "duration_min": 105,
+     "targets": {
+      "pace": "12 km easy (7:01-7:42/km), last 3 km at 6:05-6:15/km",
+      "rpe": "Easy 3 of 10, finish 6 of 10",
+      "other": "Take a gel or sports drink around 50 min to practise race fuelling"
+     },
+     "steps": [
+      {
+       "type": "interval",
+       "label": "Easy",
+       "duration": {
+        "type": "distance",
+        "value": 12000
+       },
+       "target": {
+        "type": "pace",
+        "low": 421,
+        "high": 462,
+        "unit": "s/km"
+       }
+      },
+      {
+       "type": "interval",
+       "label": "Goal half pace",
+       "duration": {
+        "type": "distance",
+        "value": 3000
+       },
+       "target": {
+        "type": "pace",
+        "low": 365,
+        "high": 375,
+        "unit": "s/km"
+       }
+      }
+     ],
+     "alternative": "Flat route; if hilly, run the finish by effort, not pace.",
+     "fallbacks": [
+      {
+       "tier": 2,
+       "when": "Goal pace feels hard after 1 km",
+       "do": "Finish the last 2 km easy instead."
+      },
+      {
+       "tier": 3,
+       "when": "Tired legs from the week",
+       "do": "13 km all easy, no fast finish."
+      },
+      {
+       "tier": 5,
+       "when": "Sick or something hurts",
+       "do": "Rest; the long run moves to next week."
+      }
+     ],
+     "watch": {
+      "status": "not_sent",
+      "external_id": null
+     }
+    }
+   ]
+  }
+ ]
+}
