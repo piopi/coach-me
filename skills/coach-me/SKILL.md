@@ -48,9 +48,9 @@ Done when today's session is stated with its fallback and the readiness row is s
 
 ## 4. Pages and the watch
 
-The **season page** (every race, its blocks, "you are here") renders at onboarding and whenever a race or block changes; race week adds the **race-day plan** ([references/season.md](references/season.md) section 7). Every new week, and every material mid-week change, becomes a **week page** from `week.json` ([schemas/week.schema.json](schemas/week.schema.json)): workspace `python3 -I <skill>/scripts/week_page.py`, chat an artifact or canvas, elsewhere `--markdown` (rituals.md → Week page).
+The **season page** (every race, its blocks, "you are here") renders on the triggers in [references/rituals.md](references/rituals.md) → Season page; race week adds the **race-day plan** ([references/season.md](references/season.md) section 7). Every new week, and every material mid-week change, becomes a **week page** from `week.json` ([schemas/week.schema.json](schemas/week.schema.json)), rendered per surface: terminal `week_page.py`, claude.ai with code `week_page.py --artifact` as an HTML artifact, any chat without code the chat template (rituals.md → Week page). The store keeps the week's JSON and record, never the rendered page.
 
-Then one question: **send all to the watch / key sessions only / change something / not now**. A send answer pushes by [references/connectors/index.md](references/connectors/index.md) section 4; without a push-capable connector, `export_workouts.py` makes files ([references/connectors/files.md](references/connectors/files.md)).
+Then one question: **send all to the watch / key sessions only / change something / not now**; with no push-capable connector, **looks good (I'll make calendar/watch files) / change something**. A send answer pushes by [references/connectors/index.md](references/connectors/index.md) section 4; without a push-capable connector, `export_workouts.py` makes files ([references/connectors/files.md](references/connectors/files.md)).
 
 ## 5. Hard rules
 
@@ -65,7 +65,14 @@ Each exists because the mistake is costly to undo:
 
 ## 6. Asking and answering
 
-**One question rule:** at most one batch per reply, at most 4 questions per batch and 4 options per question, recommended option first. The activity debrief is at most 3 feel questions and may share the batch with the readiness check-in; a race's full debrief may take two batches. Ask through the surface's structured question tool when it has one (AskUserQuestion, `ask_user`, `request_user_input`, AskQuestion, interactive inputs); otherwise numbered questions with lettered options they can answer as "1b 2a". Ask only what only they know: feel, schedule, life, goals, medical facts.
+**One question rule:** at most one batch per reply, at most 4 questions per batch and 4 options per question, recommended option first. The activity debrief is at most 3 feel questions; a race's full debrief may take two batches.
+
+**When asks compete** (readiness check-in, weekly life check, activity debrief, watch question), fill the batch in this order:
+1. Readiness check-in; skip it on a planned rest day when they've said they're fine.
+2. Life-check items not already known (the card, the calendar or this chat may hold them).
+3. At most one debrief question; the rest of the debrief waits or is read from data.
+4. The watch question goes with the presented week, never before it.
+Over 4: the leftovers go in a second batch, after the week is shown. Ask through the surface's structured question tool when it has one (AskUserQuestion, `ask_user`, `request_user_input`, AskQuestion, interactive inputs); otherwise numbered questions with lettered options they can answer as "1b 2a". Ask only what only they know: feel, schedule, life, goals, medical facts.
 
 **Reply order:** acknowledge what they said or felt → one call → its reason → the test or next step → the question last. Calls you own (session content, intensity, structure, deloads, method when they have none) are statements, never questions.
 

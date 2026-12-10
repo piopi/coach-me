@@ -351,6 +351,27 @@ class RoundTrip(unittest.TestCase):
             else:
                 self.assertEqual(new, old, k)
 
+    def test_pace_only_zones_round_trip(self):
+        """A pace-only zone table (HR n/a, RPE column) exports and imports byte for byte."""
+        zp = self.a / "data/plans/zones.md"
+        table = run("paces.py", "zones", "--pace-only", "--race", "10k", "50:00").stdout
+        rows = "\n".join(ln for ln in table.splitlines() if ln.startswith("|")) + "\n"
+        text = zp.read_text()
+        start = text.index("| Zone |")
+        end = text.index("\n\n", start)
+        zp.write_text(text[:start] + rows.rstrip("\n") + text[end:])
+        b = self.root / "b"
+        shutil.copytree(self.a, b)
+        before = zp.read_text()
+        out = self.root / "ledger.json"
+        r = self.export(self.a, out)
+        self.assertNotIn("zones.md", r.stderr)  # n/a and RPE cells are data, not warnings
+        L = json.loads(out.read_text())
+        z2 = [z for z in L["zones"]["hr"] if z["zone"] == "Z2 Easy"][0]
+        self.assertEqual(z2, {"zone": "Z2 Easy", "words": "easy, chatty", "low": None, "high": None, "hr_na": True, "rpe": "3-4"})
+        self.import_(b, out)
+        self.assertEqual((b / "data/plans/zones.md").read_text(), before)
+
     def test_chat_appends_readiness_row(self):
         out = self.root / "ledger.json"
         self.export(self.a, out)

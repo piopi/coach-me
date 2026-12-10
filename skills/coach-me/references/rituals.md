@@ -4,7 +4,7 @@ Read when: a session starts, the athlete says they're back from a session ("done
 
 The rituals run in both modes. "The store" means wherever this athlete's state lives: the coaching folder (local on a terminal, in a connected file store or a zip from a chat), or the Athlete Ledger on the single-file fallback. `storage/index.md` maps each record named below (daily log, week record, block, season plan, race record, readiness log, decisions log, progress board, portrait) to its home in each mode. "Pull" means through the athlete's connector (`connectors/index.md`); with no connector, ask the athlete for the numbers or a file export.
 
-**Asking questions:** `SKILL.md` section 6: one batch per reply, at most 4 questions, only what only they know.
+**Asking questions:** `SKILL.md` section 6: one batch per reply, at most 4 questions, only what only they know, and its priority order when the readiness check-in, life check, debrief and watch question compete.
 
 **Low-friction mode:** when the athlete just wants today's session ("just tell me what to do"), run the rituals silently and surface one line from them. They can stay in this mode forever.
 
@@ -14,6 +14,7 @@ The rituals run in both modes. "The store" means wherever this athlete's state l
 | After every activity | New activity found, or athlete says they're back | daily log, lineage history |
 | Weekly plan | Weekend before the week, or next week's record is missing or unconfirmed | week record, decisions log |
 | Week page + watch | Every new week, every material mid-week change | week page, week record (watch IDs) |
+| Season page | Onboarding (before week 1), a race or block added, moved, dropped or closed, and a workspace created mid-plan (an imported plan, a move from chat to terminal) | nothing new: renders the season plan (workspace: `python3 -I <skill>/scripts/season_page.py season data/plans/season.json`; claude.ai with code: add `--artifact` and output it as an HTML artifact; no code: `season.md` section 7 by hand) |
 | Monthly checkpoint | Deload week of each cycle, or the progress board's next-test date has passed | progress board, zones, baselines, coach card |
 | Zone re-anchor | Every 2-3 weeks while a medication or rapid weight change shifts HR | zones |
 | Block review | Block end date reached, an exit criterion hit or failed, or the block is cut | block, season plan, decisions log, coach card (What works for me) |
@@ -100,23 +101,67 @@ Runs on the weekend before the week (or whenever next week's record is missing o
 
 Run for every new week and every material mid-week change (a key session moved, swapped or dropped; a self-prescribed session folded in; volume changed). Material changes also update the week record.
 
-1. **Write the week data** (`week.json` shape: objective, days, sessions, targets, alternative, fallback tiers, exercise tables) and render it:
+1. **Write the week data** (`week.json` shape: objective, days, sessions, targets, alternative, fallback tiers, exercise tables) and save it with the week record to the store. The page is a renderer: it is rebuilt from the JSON, never stored as the record.
+2. **Render it for the surface:**
 
-   | Surface | Rendering |
+   | Surface | Do |
    |---|---|
-   | Terminal | `scripts/week_page.py` writes `week-YYYY-Www.html` beside the week file and opens it; publish it as an artifact too when the agent has that tool, reusing the same link each week |
-   | claude.ai | HTML or React artifact |
-   | ChatGPT | canvas |
-   | Gemini | canvas / immersive |
-   | Anything else | a compact markdown table |
+   | Terminal (workspace) | `python3 -I <skill>/scripts/week_page.py data/plans/weeks/YYYY-Www.json` writes `week-YYYY-Www.html` beside it and opens it. Photos are embedded; above 500 KB of photos they are linked instead (the page stays beside `data/strength/images/`). When the agent can publish an artifact, publish the `--artifact` output too, reusing the same link each week |
+   | claude.ai with code execution | Write the week JSON in the sandbox, run `python3 -I <skill>/scripts/week_page.py <week.json> --artifact`, and output its stdout unchanged as one HTML artifact (no photos inside; exercises are text cards linking their photos). A mid-week change updates the same artifact |
+   | ChatGPT, Gemini, claude.ai without code, any other chat | The chat template below, in a canvas where there is one (ChatGPT canvas, Gemini canvas), else in the reply. With code execution, `week_page.py <week.json> --markdown` prints it filled in; without, copy it by hand |
 
-2. **Content**, very few sentences: the week's objective in one line; a 7-day strip (sport, session name, duration, intensity colour); per day the session's purpose in plain words, its targets (pace/HR/power/RPE), one alternative, and fallback tiers for key sessions; the busy/crashed downgrade.
-3. **Strength, warm-up, mobility and Pilates sessions** are ordered exercise tables the athlete follows top to bottom without choosing (format: `sports/strength.md`), with photos or text cards by the rule in `sports/strength.md`, Exercise-table format (workspace: `python3 -I <skill>/scripts/exercise_images.py check <week.json> --fill` before rendering).
-4. **Race sessions** carry no fallback tiers on the week page: the race page holds the race plan (`racing.md` section 3). Race week shows both pages.
-5. **Confirm with one question:** send all to the watch / send key sessions only / change something / not now. No push-capable connector (`coach.json` `connector.watch_push` false, or chat mode without one): "looks good / change something"; the week page footer asks the same (`week_page.py --watch-push`). Transition weeks (`season.md` section 5) skip it: nothing structured goes to the watch.
-6. **Only on a send answer, push** by the procedure in `connectors/index.md` section 4 (list, match, update or create, record the ids). No push-capable connector: export files (`connectors/files.md`).
+3. **Content**, very few sentences: the week's objective in one line; the 7 days with session, time and effort colour; per key session its purpose in plain words, targets (pace/HR/power/RPE), steps, shape, one alternative and fallback tiers; the busy/crashed downgrade.
+4. **Strength, warm-up, mobility and Pilates sessions** are ordered exercise tables the athlete follows top to bottom without choosing (format: `sports/strength.md`), with photos or text cards by the rule in `sports/strength.md`, Exercise-table format (workspace: `python3 -I <skill>/scripts/exercise_images.py check <week.json> --fill` before rendering).
+5. **Race sessions** carry no fallback tiers on the week page: the race page holds the race plan (`racing.md` section 3). Race week shows both pages.
+6. **Confirm with one question**, then one real question about them (`character.md`, Voice): send all to the watch / send key sessions only / change something / not now. No push-capable connector (`coach.json` `connector.watch_push` false, or chat mode without one): "looks good (I'll make calendar/watch files) / change something"; the page footer asks the same (`week_page.py --watch-push`). Transition weeks (`season.md` section 5) skip it: nothing structured goes to the watch.
+7. **Only on a send answer, push** by the procedure in `connectors/index.md` section 4 (list, match, update or create, record the ids). No push-capable connector, on "looks good": export files (`connectors/files.md`).
 
 **Mid-week edits in workspace mode:** `week_page.py --check` validates the whole week; when an unrelated session is still incomplete in an already confirmed week, render with `--allow-incomplete` and fix that session later. Moving a session that was already sent changes its date against `watch.date`: the check warns, and the push procedure updates the watch entry (or asks the athlete to move it where the connector can't).
+
+### The chat template
+
+The layout `week_page.py --markdown` prints; a model without code writes the same by hand. Rules: one table row per session, every day listed (a rest day says why); effort colour by the week's intensity: 🟩 recovery or easy, 🟨 steady, 🟧 tempo or threshold, 🟥 VO2, speed or race, 🟪 strength or mobility, ⬜ rest. One `###` block per key session, strength session and race, in day order. Shape: one character per slice of the session's time, about 24 in all, taller for harder (▁ easy, ▃ steady, ▅ tempo, ▆ threshold, █ VO2 or race). Fallback tiers are lettered B-F under A, as written (`planning.md` section 8). Targets and paces come from the athlete's zones, never from this example.
+
+<!-- week-template -->
+```markdown
+## Week of 18-24 Jan 2027: <the week's objective in one line>
+<context: block and week in it, weeks to the race>
+
+🟩 easy · 🟨 steady · 🟧 threshold · 🟥 hard · 🟪 strength · ⬜ rest
+
+| Day | Session | Time | Effort |
+|---|---|---|---|
+| Mon 18 | Rest after the weekend's long run | | ⬜ Rest |
+| Tue 19 | **Threshold 3 x 8 min** (key) | 54 min | 🟧 Threshold |
+| Wed 20 | Easy run | 40 min | 🟩 Easy |
+| Thu 21 | Strength for runners | 40 min | 🟪 Strength |
+
+**Totals:** Run <time> (<distance>), Strength <time>
+
+### Tue 19: Threshold 3 x 8 min
+- **Purpose:** <what it builds, in plain words>
+- **Targets:** Pace: <reps, from their zones> · Heart rate: <reps> · Effort: <RPE>
+- **Steps:**
+   1. Easy jog 12 min
+   2. 3 x (Threshold 8 min + Jog 2 min)
+   3. Easy jog 12 min
+- **Shape:** `▁▁▁▁▁▆▆▆▆▁▆▆▆▆▁▆▆▆▆▁▁▁▁▁`
+- **Swap:** <one alternative>
+- **If the day is off:**
+   - B, if <trigger>: <a smaller dose of the same work>
+   - C, if <trigger>: <smaller again>
+
+### Thu 21: Strength for runners
+- **Purpose:** <why>
+- **Steps:**
+   1. Goblet squat: 8 reps (3 rounds, 8 min). <one form cue> ([photo](<free-exercise-db photo link>))
+- **Swap:** <one alternative>
+
+**Happy with it?** Reply: **send all**, **key sessions only**, **change something** or **not now**.
+<one real question about them>
+```
+No push-capable connector: the confirm line is **Happy with it?** Reply: **looks good** (I'll make calendar/watch files) or **change something**.
+<!-- /week-template -->
 
 ## Monthly checkpoint
 

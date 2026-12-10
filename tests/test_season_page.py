@@ -134,6 +134,18 @@ class SeasonPageTest(unittest.TestCase):
         self.assertIn("prefers-color-scheme:dark", page)
         self.assertNotRegex(page, r'(src|href)="https?://')
 
+    def test_artifact(self):
+        page = season_page.render_season(self.season, TODAY, EXAMPLES, artifact=True)
+        self.assertNotIn("Race-day plan", page)  # no links to local files inside an artifact
+        self.assertNotRegex(page, r'(src|href)="(?!#)|<link |@import|url\(')
+        self.assertLess(len(page.encode()), 80_000)
+        for kind, f in (("season", SEASON), ("race", RACE)):
+            r = run("season_page.py", kind, f, "--today", TODAY, "--artifact")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(r.stdout.startswith("<!doctype html>"))
+            self.assertNotRegex(r.stdout, r'(src|href)="(?!#)')
+            self.assertLess(len(r.stdout.encode()), 80_000)
+
     def test_season_outside_span_has_no_marker(self):
         page = season_page.render_season(self.season, dt.date(2030, 1, 1), EXAMPLES)
         self.assertNotIn("You are here", page)

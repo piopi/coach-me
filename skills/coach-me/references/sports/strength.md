@@ -33,15 +33,20 @@ In workspace mode the athlete's choices live in `data/strength/program.md` (the 
 
 ## Placement
 
-- At least 3 h after a hard run, or on the hard day itself, so easy days stay easy and the next quality session is protected.
-- Never the day before the long run or a key session.
-- Tie it to a fixed weekly cue (after a set run or ride) so it becomes habit; one missed day does not derail a habit (Lally 2010).
+One rule, in this order:
+
+1. **On a hard day**, after the run (same session) or at least 3 h later. Easy days stay easy and the next quality session is protected; with 3+ h between them, concurrent training showed no significant blunting (Schumann 2022).
+2. **Never the day before the long run or a key session.**
+3. **Capped weekdays** (the card's weekday cap, counted per day unless the athlete said per session, `../planning.md` section 3): when the hard day's run plus a full session won't fit, strength is the 20-25 min minimum dose (below) after that run; when even that won't fit, the minimum dose stands alone on an easy day that isn't the day before the long run or a key session.
+4. **Equipment** (the card's strength preference: gym, dumbbells or kettlebells at home, bodyweight only) picks the version: gym, barbell or trap bar; dumbbells, the dumbbells-only rule (Programming); bodyweight only, unilateral lifts with slow eccentrics, pauses and plyometrics, which keeps the habit but sits below the effective dose: say so once and suggest one heavy item (a pair of adjustable dumbbells, a gym day).
+5. Tie it to a fixed weekly cue (after a set run or ride) so it becomes habit; one missed day does not derail a habit (Lally 2010).
+
 - **Recovery weeks:** cut sets, keep the load. Bodyweight-only sessions are below the effective dose.
 - **Taper:** cut volume across the last 2-3 weeks; no heavy legs in the last 7-10 days before an A-race.
 
 ## Minimum dose when time collapses
 
-One ~25 min session: split squat, RDL, single-leg calf raise, pogos; 2-3 hard sets each at 2-3 reps in reserve, normal load. Why it holds:
+One 20-25 min session: split squat, RDL, single-leg calf raise, pogos; 2-3 hard sets each at 2-3 reps in reserve, normal load. Why it holds:
 - One weekly session at 1 set per exercise kept strength for 32 weeks in young adults (Bickel 2011).
 - One weekly session (3 x 6 at ~10RM) kept cyclists' leg strength and muscle size through a 13-week season (Rønnestad 2010).
 - Compound lifts and weekly volume matter more than frequency; supersets roughly halve session time (Iversen 2021).
@@ -78,11 +83,11 @@ Photos come from free-exercise-db (github.com/yuhonas/free-exercise-db, Unlicens
 
 1. **Find the id:** `python3 -I <skill>/scripts/exercise_images.py search split squat`. Pick the closest match; name the substitute in the plan name when it is not exact ("Pogo hops (closest: rope jumping)").
 2. **Download:** `python3 -I <skill>/scripts/exercise_images.py add <id> --name "Split squat"` saves both photos under `data/strength/images/<id>/` and regenerates `data/strength/exercise-library.md` (also on demand: `exercise_images.py library`).
-3. **Link:** set each exercise's `ref` in `week.json` to its id, then `python3 -I <skill>/scripts/exercise_images.py check data/plans/weeks/YYYY-Www.json --fill` writes the `images` paths and lists what is still missing (exit 1). Render with `week_page.py`, which embeds the photos.
+3. **Link:** set each exercise's `ref` in `week.json` to its id, then `python3 -I <skill>/scripts/exercise_images.py check data/plans/weeks/YYYY-Www.json --fill` writes the `images` paths and lists what is still missing (exit 1). Render with `week_page.py`, which embeds the photos (above 500 KB of photos it links them instead, and says so).
 
 When the program changes, add the new exercises' photos in the same session.
 
-**No network** (Gemini web, the Claude API sandbox, an offline laptop): the script says so and exits 3. The exercise goes on the page as a text card (the rule above); tell the athlete photos follow next session, and add them then. Chat surfaces without code execution: give each exercise a one-line cue and, where links are allowed, its hosted photo (`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/<id>/0.jpg`, per the database's README); an artifact that blocks outside images gets the text card.
+**No network** (Gemini web, the Claude API sandbox, an offline laptop): the script says so and exits 3. The exercise goes on the page as a text card (the rule above); tell the athlete photos follow next session, and add them then. Chat surfaces: the week page carries no photos; each exercise is a text card with its cue and, when it has a `ref`, a link to its hosted photo (`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/<id>/0.jpg`, per the database's README). `week_page.py --artifact` and `--markdown` write those cards and links; without code, write them by hand (`../rituals.md`, Week page).
 
 **Example: minimum-dose legs, 25 min**
 

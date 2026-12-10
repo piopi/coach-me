@@ -51,11 +51,13 @@ Place sessions in this order:
 1. **Long run** first, on the day that fits the athlete's week; never the day after a hard session.
 2. **Quality sessions** with at least one easy day between any two hard days. Speed the day before threshold has wrecked threshold sessions; avoid it.
 3. **The day before the long run** is the easiest day of the week.
-4. **Strength** at least 3 h after a hard run or on a hard day, never the day before the long run or a key session (`sports/strength.md`).
+4. **Strength** by the placement rule in `sports/strength.md` (Placement): on a hard day after the run or 3+ h later, never the day before the long run or a key session; a capped weekday gets the 20-25 min minimum dose.
 5. **Fixed social sessions** (club run, masters swim) as they are; they count as easy volume.
 6. **Easy volume**, then bike/swim maintenance, then doubles, up to the time budget.
 
 Rules:
+- **Time caps count per day.** "60 min on weekdays" is all of that day's sessions together, unless the athlete said per session; onboarding asks once (`onboarding.md`, step 7) and the card's Preferences hold the answer beside the number (`schedule.max_weekday_minutes`). A day's sessions fit inside its cap, warm-up and strength included.
+- **What counts as hard** in the method's intensity split: `science/zones-and-tests.md`, What counts as hard (everything above LT1).
 - **Two quality sessions plus the long run** is the default quota for amateurs; a long run with race-pace work counts as one of the two. Three hard days a week at most.
 - **One stimulus per quality session.** Combos and hybrids (reps from one protocol, recovery from another) overload athletes and fail.
 - **Steady inside an easy run** (a few minutes of Z3, a fast finish, strides) counts as moderate time in the intensity mix, not as a hard day: it doesn't use a quality slot and doesn't break hard-day spacing. It becomes a quality session when the steady block is the session's purpose (a marathon-pace run, a tempo); then it takes a slot and the spacing rules. Keep it off the day before a key session or the long run.
@@ -199,7 +201,7 @@ Add a point for anything that hits recovery or fueling that week (a medication d
 |---|---|---|
 | 1 | Long run (fueled) | Shorten, keep the fueling; can move a day |
 | 1 | One quality session | The more urgent one, fewer reps at the same pace |
-| 2 | Strength, legs first | One ~25 min session, 2-3 hard sets per exercise, normal load (`sports/strength.md`) |
+| 2 | Strength, legs first | One 20-25 min session, 2-3 hard sets per exercise, normal load (`sports/strength.md`) |
 | 2 | Second quality session | Drop it, or strides on an easy run |
 | 3 | Fixed social sessions | Keep: fixed, social, nearly free |
 | 3 | Easy volume | Cut first; one 30-40 min easy run beats none |

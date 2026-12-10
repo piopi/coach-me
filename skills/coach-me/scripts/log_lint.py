@@ -14,6 +14,8 @@ section must have:
   - a non-empty "### Coach Analysis"
   - the footer "*Activity ID: <source>_<id>*"
 A "# Training Log: YYYY-MM-DD" header is optional; when present it must match the file name.
+A day file with no workout is fine when it carries "## Readiness" or "## Decisions" table rows (a
+chat on a cloud folder writes them there; references/storage/workspace.md, Day rows).
 Prints "<path>: <workout>: <problem>" per problem and exits 1, else "OK: N logs, M workouts" and 0.
 Exit 2: bad usage or no workspace (only needed when no files are given).
 """
@@ -31,6 +33,7 @@ def lint_file(path):
     problems = []
     try:
         header, entries = wsl.parse_day(path)
+        day_rows = wsl.day_row_sections(Path(path).read_text())
     except (OSError, UnicodeDecodeError) as e:
         return [f"{path}: cannot read ({e})"], 0
     fdate = wsl.file_date(path)
@@ -38,8 +41,8 @@ def lint_file(path):
         problems.append(f"{path}: file name must start with YYYY-MM-DD")
     if header and fdate and header != fdate:
         problems.append(f"{path}: header date {header} doesn't match the file name")
-    if not entries:
-        problems.append(f'{path}: no "## Workout:" section')
+    if not entries and not day_rows:
+        problems.append(f'{path}: no "## Workout:" section (nor Readiness / Decisions rows)')
     for n, e in enumerate(entries, 1):
         where = f"{path}: workout {n} ({e['type'] or 'untitled'})"
         text = e["text"]

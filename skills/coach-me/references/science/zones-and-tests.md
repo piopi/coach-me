@@ -1,6 +1,6 @@
 # Zones and Tests
 
-Read when: building or re-anchoring an athlete's zones, publishing any pace/HR/power target, scheduling or scoring a test, or updating the progress board.
+Read when: building or re-anchoring an athlete's zones (with or without HR), publishing any pace/HR/power target, counting what is hard in the intensity split, scheduling or scoring a test, or updating the progress board.
 
 The athlete's zone table lives in the store (one table, one home; `../storage/index.md`). This file is how to build, check and re-anchor it. Never restate an athlete's zone numbers anywhere else.
 
@@ -44,6 +44,19 @@ The %HRR column is an **example starting template taken from one athlete's deriv
 - **Easy, recovery and social runs:** prescribe by feel (RPE 3-4, talk test); read HR afterwards as analysis.
 - **Long runs:** soft target, judged by decoupling (first vs last third of the steady running): under ~5% normal; 5-10% check fueling, heat, pace; over 10% ease off and find the cause. The 5% line is Friel's coaching convention, not a research threshold: recalibrate from the athlete's own long-run history after 3-4 instances.
 
+## What counts as hard: the intensity split
+
+The one definition every method, the weekly review and `trends.py` use. The line is **LT1, the Z2 ceiling**:
+
+| Side | Canonical zones | Fitzgerald 80/20 zones | Seiler three-zone (polarized) |
+|---|---|---|---|
+| Low (the "80") | Z1-Z2 | Zones 1-2 | Zone 1 |
+| Moderate-or-harder (the "20") | Z3, Z4a, Z4b, Z5 | Zones X, 3, Y, 4, 5 | Zone 2 (Z3-Z4a) + Zone 3 (Z4b-Z5) |
+
+- **The 80/20 rule counts everything above LT1 as hard**: steady and marathon-pace blocks, tempo, cruise intervals, sub-threshold and threshold reps sit in the 20% with VO2 and speed work. That is Fitzgerald's split (80% of time in his Zones 1-2, 20% in Zones 3-5; *80/20 Running*), and the moderate-or-harder share `trends.py` reports (boundary `--lt1-hr`, default the Z2 ceiling of the zone table).
+- **Polarized** is the same hard side split in two: between the thresholds (Seiler's Zone 2, canonical Z3-Z4a) and above LT2 (Zone 3, Z4b-Z5), with the between-thresholds share kept small. Apply that sub-split only when the athlete's method is strict polarized (`../methods/80-20.md`, Intensity distribution); every other method reads the two-row split above.
+- Steady minutes inside an easy run count on the hard side as time, without making the day a hard day (`../planning.md` section 3).
+
 ## Running paces
 
 Pace columns come from a **recent outdoor race or test**, computed, never recalled. Workspace and any surface with code: `python3 -I <skill>/scripts/paces.py` computes all of this (`vdot` for VDOT, equivalents and Daniels paces; `riegel`; `threshold`; `goal` for a % of goal pace table; `zones` for the HRR table; `sanity` for the check below). The formulas follow, for surfaces without code.
@@ -78,6 +91,26 @@ Find the row whose race time is closest to the athlete's recent outdoor race and
 | 70 | 14:56 | 31:02 | 1:08:25 | 2:23:17 | 3:54-4:18 | 3:14 | 2:59 |
 
 The marathon column carries the conversion caveat above.
+
+## Pace-only athletes (no HR)
+
+No HR source (no strap, no watch HR, or wrist HR they don't trust): the athlete's zone table is built from pace, RPE and the talk test, and its HR column reads `n/a`.
+
+1. **Anchor:** a recent outdoor race or time trial (feel-only athletes get one as their first checkpoint, `../onboarding.md`, Feel-only mode). `python3 -I <skill>/scripts/paces.py zones --pace-only --race DIST TIME` prints the table in the store's zone-table shape with an RPE column after Pace; paste it as is, and write `pace` as the anchor type with the race as its source.
+2. **By hand:** Z2 = Daniels E pace (VDOT table above); Z4b = threshold (T) pace to 97.5% of T speed; Z4a = 95-97.5% of T speed (the sub-threshold bands in Running paces); Z3 between Z4a and E; Z1 slower than E; Z5 faster than T. Run the pace sanity check.
+3. **RPE per zone** (1-10 scale, each zone's plain words are the talk test). Easy at RPE 3-4 and sub-threshold at about 6-7 are the targets `../planning.md` uses; the other rows are a coach convention spaced on the same scale:
+
+   | Zone | RPE |
+   |---|---|
+   | Z1 Recovery | 2-3 |
+   | Z2 Easy | 3-4 |
+   | Z3 Steady / marathon | 5-6 |
+   | Z4a Sub-threshold | 6-7 |
+   | Z4b Threshold (LT2) | 7-8 |
+   | Z5 VO2 / speed | 9-10 |
+
+4. **Prescribing:** easy, recovery and long runs by RPE and the talk test, the Z2 pace as a ceiling; quality sessions by pace with the RPE as the check. Re-anchor at every race or time trial (Re-anchoring, below). HR-based checks (decoupling, the fixed submax test) wait for an HR source; use the same-pace RPE on a fixed route as the aerobic marker meanwhile.
+5. **When HR arrives:** rebuild with `paces.py zones --max-hr N --rest-hr N`, keep the pace column, and log the re-anchor.
 
 ## Bike: FTP and power zones
 

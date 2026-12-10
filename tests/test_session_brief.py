@@ -28,6 +28,16 @@ class SessionBriefTest(unittest.TestCase):
             self.assertIn("Test due (2027-02-14)", r.stdout)
             self.assertIn("Decisions due for revisit: dec_20261228_1", r.stdout)
 
+    def test_next_week_flag_only_from_saturday(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = make_workspace(Path(tmp) / "ws")
+            for day, flagged in (("2027-01-18", False), ("2027-01-21", False), ("2027-01-23", True), ("2027-01-24", True)):
+                r = run("session_brief.py", "--today", day, cwd=ws)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual("NO PLAN YET" in r.stdout, flagged, (day, r.stdout))
+            r = run("session_brief.py", "--today", "2027-01-18", cwd=ws)  # Monday of W03
+            self.assertIn("Next week (2027-W04): not planned yet (due from Saturday)", r.stdout)
+
     def season(self, ws, **race):
         p = ws / "data/plans/season.json"
         s = json.loads(p.read_text())

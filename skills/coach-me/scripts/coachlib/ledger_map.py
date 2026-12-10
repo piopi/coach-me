@@ -363,6 +363,9 @@ def read_goals(ws):
 
 
 ZONE_HEADERS = ["Zone", "Plain words", "HR (bpm)", "Pace (/km)", "Power (W)", "Swim (/100m)"]
+# A pace-only athlete's table (paces.py zones --pace-only) adds RPE after Pace and writes HR as "n/a".
+ZONE_HEADERS_RPE = ["Zone", "Plain words", "HR (bpm)", "Pace (/km)", "RPE", "Power (W)", "Swim (/100m)"]
+HR_NA = "n/a"
 
 
 def read_zones(ws, warnings=None):
@@ -384,8 +387,14 @@ def read_zones(ws, warnings=None):
                     warnings.append(f"zones.md {r['Zone']} {head} {text!r} is not a number or range (low-high, <= N, >= N): "
                                     "it stays in the workspace and is left out of the Ledger")
             return lo, hi
-        lo, hi = cell("HR (bpm)")
-        z["hr"].append({"zone": r["Zone"], "words": none_if_empty(r.get("Plain words")), "low": lo, "high": hi})
+        hr_na = (r.get("HR (bpm)") or "").strip().lower() == HR_NA
+        lo, hi = (None, None) if hr_na else cell("HR (bpm)")
+        row = {"zone": r["Zone"], "words": none_if_empty(r.get("Plain words")), "low": lo, "high": hi}
+        if hr_na:
+            row["hr_na"] = True
+        if none_if_empty(r.get("RPE")):
+            row["rpe"] = r["RPE"].strip()
+        z["hr"].append(row)
         if r.get("Pace (/km)"):
             lo, hi = cell("Pace (/km)", clock)
             z["pace"].append({"zone": r["Zone"], "low_s_per_km": lo, "high_s_per_km": hi})
@@ -1086,11 +1095,12 @@ def write_workspace(ws, L, config_extra=None):
     rows = []
     for n in names:
         hr, pc, pw, sw = by["hr"].get(n, {}), by["pace"].get(n), by["power"].get(n), by["swim"].get(n)
-        rows.append({"Zone": n, "Plain words": hr.get("words") or "", "HR (bpm)": fmt_rng(hr.get("low"), hr.get("high")),
+        rows.append({"Zone": n, "Plain words": hr.get("words") or "", "RPE": hr.get("rpe") or "",
+                     "HR (bpm)": HR_NA if hr.get("hr_na") else fmt_rng(hr.get("low"), hr.get("high")),
                      "Pace (/km)": fmt_rng(pc["low_s_per_km"], pc["high_s_per_km"], fmt_mss) if pc else "",
                      "Power (W)": fmt_rng(pw["low"], pw["high"]) if pw else "",
                      "Swim (/100m)": fmt_rng(sw["low_s_per_100m"], sw["high_s_per_100m"], fmt_mss) if sw else ""})
-    t = put_table(t, ZONE_HEADERS, rows)
+    t = put_table(t, ZONE_HEADERS_RPE if any(x.get("rpe") for x in z.get("hr", [])) else ZONE_HEADERS, rows)
     t = put_table(t, ["Date", "Old", "New", "Reason"], [{"Date": r.get("date") or "", "Old": r.get("old") or "",
                                                          "New": r.get("new") or "", "Reason": r.get("reason") or ""}
                                                         for r in z.get("reanchor_history", [])])

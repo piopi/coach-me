@@ -13,6 +13,8 @@ Who this athlete is and where their coaching folder lives, in under 60 lines. Pa
 - Coaching style:
 - Workouts they enjoy (and when allowed):
 - Training days:
+- Weekday cap (per day unless it says per session):
+- Strength equipment:
 - Dislikes:
 
 ## Setup

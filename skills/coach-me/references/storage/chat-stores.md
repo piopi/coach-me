@@ -99,6 +99,7 @@ Values follow the Ledger (`ledger.md`): `activity_id` is `<source>_<id>` (the Le
 ## Renderers are not memory
 
 - **Artifacts (claude.ai) and canvas (ChatGPT, Gemini)** render the week page, readiness tracker and progress board, seeded from the folder each session. Their stored data is not readable by the chat model as far as the docs say, is missing from data exports, and a canvas lives inside one chat. Write state to the folder; render from it. Use only personal artifact storage, never shared storage, for anything about the athlete.
+- **The week and season pages in a chat:** save the week's `YYYY-Www.json` and `YYYY-Www.md` (or the Ledger's week) first, then render from them by the surface's row in `../rituals.md`, Week page: claude.ai with code execution runs `week_page.py --artifact` (and `season_page.py ... --artifact`) in the sandbox and outputs the HTML as an artifact; a chat without code writes the chat template into a canvas or the reply. The rendered page is never saved to the store.
 - **Native memory** (all three surfaces) summarises loosely and cannot be addressed field by field. The card is what makes a fresh chat know the athlete; native memory may hold the pointer ("my coaching folder is Google Drive → coach-me"), never numbers. Tell the athlete once, at setup, that they can turn memory off for coaching because the folder and card replace it.
 - **Project files and knowledge** are read-only to the model: right for the skill's references, the card and an attached Ledger or zip, never a place the coach saves to.
 

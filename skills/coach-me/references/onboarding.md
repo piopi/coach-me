@@ -1,6 +1,6 @@
 # Onboarding: the first run
 
-Read when: no store was found and the athlete is new ("I'm new"), an onboarding was left half-done, or an athlete who started in feel-only mode connects a watch.
+Read when: no store was found and the athlete is new ("I'm new"), an onboarding was left half-done, a new athlete is already part-way through a plan, or an athlete who started in feel-only mode connects a watch.
 
 Onboarding turns a stranger into an athlete you can coach tomorrow morning. The athlete may be a sub-3 marathoner or someone who has never heard the word "threshold"; the flow is the same, only the depth of each answer changes. Run the ten steps in order. Each ends on a **done when** line; the step is finished only when that line is true. First-timers and athletes with no watch data take the **short path** (below): the same steps in at most four rounds.
 
@@ -191,14 +191,14 @@ Write `method` {name, chosen_by, why, adopted_on} (the why names the fingerprint
 
 | Question | Options | Kind |
 |---|---|---|
-| Strength training? | Yes, at a gym · Yes, at home · Open to it, show me · No | single |
+| Strength training: what can you use? | A gym · Dumbbells or kettlebells at home · Bodyweight only · None yet, show me | single |
 | When do you usually train? | Morning · Lunchtime · Evening · It varies | single |
-| Longest you can train on a weekday? | 30 min · 45 min · 60 min · 90 min or more | single |
+| On a weekday, how much time in total (all sessions that day together)? | 30 min · 45 min · 60 min · 90 min or more | single |
 | Fixed sessions to keep (club run, masters swim)? | None · Yes, I'll list them | single |
 
 **Modules.** Switch on from the sports in round 1 and the goals, and say which in one line ("Trail and strength are on; swimming stays off until you want it."). Each module's rules are in `sports/`. A triathlon goal switches on bike and swim; a trail or ultra goal switches on trail.
 
-Write `schedule` (available and blocked days, long day, hours, max session length, time of day, strength preference, fixed sessions, life load) and `profile.modules_on`. Done when every schedule field above has a value and the modules are named to the athlete.
+Write `schedule` (available and blocked days, long day, hours, max session length, weekday cap, time of day, strength preference with the equipment, fixed sessions, life load) and `profile.modules_on`. The weekday cap counts per day; when they say it's per session ("two short sessions are fine"), write that beside the number. Both answers also go on the card's Preferences ("Weekday cap: 60 min per day", "Strength: dumbbells at home"): strength placement and the week's build read them (`sports/strength.md`, Placement). Done when every schedule field above has a value and the modules are named to the athlete.
 
 ## Step 8. Store and coach card
 
@@ -218,7 +218,7 @@ Done when the store holds the working copy and a read-back confirmed it (workspa
    - **Onboarding Monday to Wednesday:** week 1 is the current week, from tomorrow; the days already gone are marked rest.
    - **Thursday or later:** the rest of this week is an easy **bridge**, written as its own week record and `week.json` like any week (so session start sees a plan), and week 1 starts Monday.
 4. **Week page.** Write `week.json` and render it for the surface (`rituals.md`, Week page). Explain it through the one weekly shape ("Tue easy with strides, Thu steady, Sat long run, everything else easy; strength Mon and Wed").
-5. **Watch question**, one round: send all to the watch / key sessions only / change something / not now. Only on a send answer, push by `connectors/index.md` section 4. No push-capable connector: offer the export files (`connectors/files.md`); no watch at all: "looks good / change something".
+5. **Watch question**, one round: send all to the watch / key sessions only / change something / not now. Only on a send answer, push by `connectors/index.md` section 4. No push-capable connector: "looks good (I'll make calendar/watch files) / change something", and "looks good" gets the export files (`connectors/files.md`); no watch at all: "looks good / change something".
 6. **Write**: season plan and race records, block, week record (`draft`, then `confirmed` on their yes), zones, progress board, and decisions (method, first block, zone derivation, week 1 volume) with their data and revisit dates. Save and read back.
 
 Done when the season page was shown before week 1, the week record is `confirmed` (or `draft` with "not now"), any push is recorded with its watch IDs, and the save read back.
@@ -247,6 +247,16 @@ End on a real question about them (`character.md`, Voice).
 - **Week page** targets are time and RPE. Activities are logged from what they tell you ("done, 30 min, felt easy, RPE 4"), with a phone-app screenshot or export welcome; a log with no heart rate writes `Avg HR: n/a`.
 - **First checkpoint** is a simple timed effort in week 3-4 that fits their level; its result becomes the first pace anchor.
 - Write `connectors.primary` as `none` and the zone anchor's source as `feel`, so a later connection knows what to replace.
+
+### Already in a plan ("I'm week 6 of a plan")
+
+They bring a plan they're following (a book plan, an app, a coach's PDF). Adopt it instead of building a new one:
+
+1. **Ask for the plan** in the goals round: its name or a paste, photo or file of the remaining weeks, and which week they're in. A named book plan maps to its method file (`methods/index.md`, Named plans).
+2. **Import what's left, not what's gone.** Write the remaining weeks as the season and current block (the plan's phases become blocks, its race the A race), each marked `assumed` in the decisions log: "imported from <plan>, week N of M; not yet checked against their data". The weeks already done are not invented as logs: the history sync (step 3) and the connector are their record; with no data, the week record says "before onboarding: followed <plan>, not logged".
+3. **This week is the plan's week N**, written as `week.json` from the plan's sessions, passed through the spike guard, the pace sanity check and their zones; anything that fails is changed and said in one line.
+4. **The first weekly review checks reality against the plan**: what they really ran in the last weeks (from the sync) against what the plan asked, the gap named in two lines, and the next block keeps the plan, adjusts it, or replaces it, as a coach decision with its why.
+5. Render the season page (`rituals.md`, Season page) so they see the rest of the plan as blocks before week N's page.
 
 ### They connect later
 

@@ -3,14 +3,19 @@
 
     python3 -I scripts/week_page.py WEEK.json                 # writes week-<id>.html next to it and opens it
     python3 -I scripts/week_page.py WEEK.json --out page.html --no-open
-    python3 -I scripts/week_page.py WEEK.json --markdown      # compact table for chats without rich rendering
+    python3 -I scripts/week_page.py WEEK.json --markdown      # the chat template (rituals.md, Week page), for any chat
+    python3 -I scripts/week_page.py WEEK.json --artifact      # small self-contained HTML on stdout, for a chat artifact
     python3 -I scripts/week_page.py WEEK.json --check         # validate only
     python3 -I scripts/week_page.py WEEK.json --check --allow-incomplete   # mid-week edit, another day unfinished
     python3 -I scripts/week_page.py WEEK.json --today 2027-01-20 --no-open
 
 The input must follow schemas/week.schema.json; every problem is printed as
-"<file>: <json path>: <what to fix>". The page has no network dependencies: CSS, icons and
-exercise photos (embedded as data URIs) are inline, so it works offline and as an artifact.
+"<file>: <json path>: <what to fix>". The page has no network dependencies: CSS and icons are
+inline, and exercise photos are embedded as data URIs, so it works offline. When the week's photos
+total more than 500 KB they are linked by relative path instead (a warning says so), so the page
+stays light; --link-images always links. --artifact is the page for a chat artifact (claude.ai with
+code execution): printed to stdout, no photos inside, each exercise a text card with its cue and a
+link to its public free-exercise-db photo when it has a `ref`; no other outside resource.
 It carries <meta name="week" content="YYYY-Www"> so session_brief.py can tell when it is stale.
 "Today" (--today, else the system date) is marked when it falls in the week.
 
@@ -32,6 +37,7 @@ import datetime as dt
 import html
 import json
 import mimetypes
+import os
 import sys
 import webbrowser
 from pathlib import Path
@@ -60,6 +66,8 @@ FAMILY_LABEL = {"run": "Run", "bike": "Bike", "swim": "Swim", "strength": "Stren
                 "mobility": "Mobility", "other": "Other"}
 FAMILY_COLOUR = {"run": "var(--i-easy)", "bike": "var(--i-steady)", "swim": "var(--i-recovery)",
                  "strength": "var(--i-strength)", "mobility": "var(--i-mobility)", "other": "var(--i-rest)"}
+EMBED_LIMIT = 500_000  # bytes of photos above which the page links them instead of embedding
+PHOTO_URL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/{ref}/{n}.jpg"  # exercise_images.py DB_IMG
 RACE_NOTE = "pacing, fuelling, go / no-go and bail rules are on your race page."
 WATCH_LABEL = {"not_sent": "Not on your watch yet", "sent": "On your watch", "updated": "Updated on your watch"}
 
@@ -155,7 +163,7 @@ def steps_svg(steps):
     return f'<svg class="steps" viewBox="0 0 600 56" preserveAspectRatio="none" role="img" aria-label="Session shape">{"".join(out)}</svg>'
 
 
-def image_src(ref, base_dir, link_images, warnings):
+def image_src(ref, base_dir, link_images, warnings, out_dir=None):
     if ref.startswith("data:"):
         return ref
     p = (base_dir / ref)
@@ -163,12 +171,38 @@ def image_src(ref, base_dir, link_images, warnings):
         warnings.append(f"image not found, skipped: {p}")
         return None
     if link_images:
-        return ref
+        return Path(os.path.relpath(p.resolve(), Path(out_dir or base_dir).resolve())).as_posix()
     mime = mimetypes.guess_type(p.name)[0] or "image/jpeg"
     return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}"
 
 
-def exercises_block(ex, base_dir, link_images, warnings):
+def photo_bytes(week, base_dir):
+    """Total size of the existing exercise photo files the week names."""
+    total = 0
+    for _n, _d, s in wm.all_sessions(week):
+        for e in s.get("exercises", []):
+            for ref in e.get("images", []):
+                p = Path(base_dir) / ref
+                if not ref.startswith("data:") and p.is_file():
+                    total += p.stat().st_size
+    return total
+
+
+def text_cards(ex):
+    """Artifact mode: one text card per exercise, its cue and a link to its public photo when it has a ref."""
+    cards = []
+    for e in ex:
+        cue = f'<p>{E(e["cue"])}</p>' if e.get("cue") else ""
+        link = ""
+        if e.get("ref"):
+            links = " / ".join(f'<a href="{E(PHOTO_URL.format(ref=e["ref"], n=n))}" target="_blank" rel="noopener">{w}</a>'
+                               for n, w in ((0, "start"), (1, "end")))
+            link = f'<p class="plink">Photos: {links}</p>'
+        cards.append(f'<div class="tcard"><b>{E(e["name"])}</b>{cue}{link}</div>')
+    return f'<div class="tcards">{"".join(cards)}</div>'
+
+
+def exercises_block(ex, base_dir, link_images, warnings, artifact=False, out_dir=None):
     rows = []
     for i, e in enumerate(ex, 1):
         cue = f'<small>{E(e["cue"])}</small>' if e.get("cue") else ""
@@ -177,9 +211,11 @@ def exercises_block(ex, base_dir, link_images, warnings):
     rows = "".join(rows)
     table = (f'<table class="ex"><thead><tr><th>#</th><th>In this order</th><th>Reps or hold</th><th>Rounds</th>'
              f'<th>Time</th></tr></thead><tbody>{rows}</tbody></table>')
+    if artifact:
+        return table + text_cards(ex)
     cards = []
     for e in ex:
-        srcs = [s for s in (image_src(r, base_dir, link_images, warnings) for r in e.get("images", [])) if s]
+        srcs = [s for s in (image_src(r, base_dir, link_images, warnings, out_dir) for r in e.get("images", [])) if s]
         if srcs:
             imgs = "".join(f'<img src="{E(s)}" alt="{E(e["name"])}, position {i}" loading="lazy">' for i, s in enumerate(srcs, 1))
             data = f' data-exercise="{E(e["ref"])}"' if e.get("ref") else ""
@@ -188,7 +224,7 @@ def exercises_block(ex, base_dir, link_images, warnings):
     return table + (f'<div class="photos">{"".join(cards)}</div>' if cards else "")
 
 
-def session_block(s, units, base_dir, link_images, warnings):
+def session_block(s, units, base_dir, link_images, warnings, artifact=False, out_dir=None):
     label, *_ = wm.INTENSITY[s["intensity"]]
     meta = []
     m = wm.session_minutes(s)
@@ -213,7 +249,7 @@ def session_block(s, units, base_dir, link_images, warnings):
         lines = "".join(f"<li>{E(line)}</li>" for line in wm.describe_steps(s["steps"], units))
         parts.append(f'<div class="shape">{steps_svg(s["steps"])}<ol class="steplist">{lines}</ol></div>')
     if s.get("exercises"):
-        parts.append(exercises_block(s["exercises"], base_dir, link_images, warnings))
+        parts.append(exercises_block(s["exercises"], base_dir, link_images, warnings, artifact, out_dir))
     if s.get("alternative"):
         parts.append(f'<p class="alt"><b>Swap if needed:</b> {E(s["alternative"])}</p>')
     if s["intensity"] == "race" and not s.get("fallbacks"):
@@ -228,15 +264,24 @@ def session_block(s, units, base_dir, link_images, warnings):
     return f'<article class="sess{done}">{"".join(parts)}</article>'
 
 
-def day_block(name, date, day, units, base_dir, link_images, warnings, today=None):
+def rest_note(note):
+    """A rest day's note that already says rest ("Rest after the long run") is the day's title on its own."""
+    return bool(note) and note.strip().lower().startswith("rest")
+
+
+def day_block(name, date, day, units, base_dir, link_images, warnings, today=None, artifact=False, out_dir=None):
     sessions = day["sessions"]
     real = [s for s in sessions if s["sport"] != "rest"]
-    title = ", ".join(s["title"] for s in real) or "Rest day"
+    note_text = day.get("note")
+    if not real and rest_note(note_text):
+        title, note_text = note_text, None
+    else:
+        title = ", ".join(s["title"] for s in real) or "Rest day"
     mins = sum(wm.session_minutes(s) for s in real)
     dots = "".join(f'<i style="background:var(--i-{s["intensity"]})"></i>' for s in real) or '<i class="restdot"></i>'
     is_open = " open" if any(s.get("key") for s in real) else ""
-    note = f'<p class="note">{E(day["note"])}</p>' if day.get("note") else ""
-    body = "".join(session_block(s, units, base_dir, link_images, warnings) for s in sessions)
+    note = f'<p class="note">{E(note_text)}</p>' if note_text else ""
+    body = "".join(session_block(s, units, base_dir, link_images, warnings, artifact, out_dir) for s in sessions)
     if not real and not body:
         body = '<p class="purpose">Nothing planned. Rest is when the work of the last days turns into fitness.</p>'
     now = " today" if date == today else ""
@@ -318,6 +363,9 @@ table.ex{width:100%;border-collapse:collapse;font-size:.88rem;margin:.8rem 0}
 .photo{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ph{display:flex}
 .ph img{width:50%;flex:1;aspect-ratio:1;object-fit:cover;background:var(--paper)}
 .photo figcaption{font-size:.8rem;padding:.35rem .5rem}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:.5rem .65rem;font-size:.85rem}
+.tcard p{margin:.2rem 0 0;color:var(--muted)}.tcard .plink a{color:var(--accent)}
 .confirm{margin-top:2.2rem;padding:1.2rem;border-radius:18px;background:var(--ink);color:var(--paper)}
 .confirm h2{font:650 1.2rem var(--display);margin:0 0 .25rem}.confirm p{margin:0 0 .9rem;opacity:.8;font-size:.92rem}
 .choices{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -341,12 +389,22 @@ else{o.textContent='Tell your coach: "'+t+'"'}}));"""
 CONFIRM_PUSH = ('<p>Nothing goes to your watch until you say so. Tell your coach one of these.</p>'
                 '<div class="choices"><button type="button" data-say="Send all">Send all</button>'
                 '<button type="button" data-say="Send key sessions only">Key sessions only</button>'
-                '<button type="button" data-say="Change something">Change something</button></div>')
-CONFIRM_NO_PUSH = ('<p>Tell your coach one of these.</p>'
+                '<button type="button" data-say="Change something">Change something</button>'
+                '<button type="button" data-say="Not now">Not now</button></div>')
+CONFIRM_NO_PUSH = ('<p>Tell your coach one of these. "Looks good" and your coach makes the calendar and watch files.</p>'
                    '<div class="choices"><button type="button" data-say="Looks good">Looks good</button>'
                    '<button type="button" data-say="Change something">Change something</button></div>')
-MD_PUSH = "Happy with it? Reply: **send all**, **key sessions only**, or **change something**."
-MD_NO_PUSH = "Happy with it? Reply: **looks good** or **change something**."
+
+# The chat template (references/rituals.md, Week page, holds it verbatim; tests keep them in step).
+MD_LEGEND = "🟩 easy · 🟨 steady · 🟧 threshold · 🟥 hard · 🟪 strength · ⬜ rest"
+MD_TABLE_HEAD = "| Day | Session | Time | Effort |"
+MD_FIELDS = ("**Purpose:**", "**Targets:**", "**Steps:**", "**Shape:**", "**Swap:**", "**If the day is off:**")
+MD_PUSH = "**Happy with it?** Reply: **send all**, **key sessions only**, **change something** or **not now**."
+MD_NO_PUSH = "**Happy with it?** Reply: **looks good** (I'll make calendar/watch files) or **change something**."
+EMOJI = {"rest": "⬜", "recovery": "🟩", "easy": "🟩", "steady": "🟨", "tempo": "🟧", "threshold": "🟧",
+         "vo2": "🟥", "race": "🟥", "strength": "🟪", "mobility": "🟪"}
+BAR_WIDTH = 24
+BAR_CHAR = {0: "▁", 1: "▁", 2: "▁", 3: "▃", 4: "▅", 5: "▆", 6: "█", 7: "█"}  # by intensity rank
 
 
 def watch_push_for(path):
@@ -358,13 +416,20 @@ def watch_push_for(path):
         return False
 
 
-def render_html(week, base_dir=Path("."), link_images=False, today=None, push=True):
+def render_html(week, base_dir=Path("."), link_images=False, today=None, push=True, artifact=False, out_dir=None):
     """Return (html, warnings). today: the date to mark (None: no mark). push: the athlete's connector can
-    send workouts to the watch (coach.json connector.watch_push); the confirm footer asks accordingly."""
+    send workouts to the watch (coach.json connector.watch_push); the confirm footer asks accordingly.
+    artifact: no photos inside, exercises as text cards linking their public photos. Photos over EMBED_LIMIT
+    in total are linked relative to out_dir (default base_dir) instead of embedded."""
     warnings = []
     units = week["units"]
+    if not artifact and not link_images and photo_bytes(week, base_dir) > EMBED_LIMIT:
+        link_images = True
+        warnings.append(f"exercise photos total {photo_bytes(week, base_dir) // 1000} KB (over {EMBED_LIMIT // 1000} KB): "
+                        "linked instead of embedded; keep the page next to its images folder")
     title = week.get("title") or f"Week of {date_range(week)}"
-    days = "".join(day_block(n, d, day, units, base_dir, link_images, warnings, today) for n, d, day in wm.days_with_dates(week))
+    days = "".join(day_block(n, d, day, units, base_dir, link_images, warnings, today, artifact, out_dir)
+                   for n, d, day in wm.days_with_dates(week))
     ctx = f'<p class="ctx">{E(week["context"])}</p>' if week.get("context") else ""
     status = {"draft": "Draft plan", "confirmed": "Confirmed plan", "done": "Finished week"}.get(week.get("status", "draft"))
     if week.get("status") in ("confirmed", "done"):
@@ -374,7 +439,7 @@ def render_html(week, base_dir=Path("."), link_images=False, today=None, push=Tr
                    + (CONFIRM_PUSH if push else CONFIRM_NO_PUSH) + '<output aria-live="polite"></output></section>')
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="week" content="{E(week['week'])}"><meta name="generator" content="coach-me week_page.py">
+<meta name="week" content="{E(week['week'])}"><meta name="generator" content="coach-me week_page.py{' --artifact' if artifact else ''}">
 <title>{E(title)}</title><style>{CSS}</style></head>
 <body><main>
 <header><p class="when">{E(title)}, {E(status)}</p><h1>{E(week['objective'])}</h1>{ctx}</header>
@@ -387,45 +452,74 @@ def render_html(week, base_dir=Path("."), link_images=False, today=None, push=Tr
     return page, warnings
 
 
+def text_bar(steps):
+    """One-line shape of a session: one character per slice of time, taller = harder."""
+    flat = wm.flatten_steps(steps)
+    if not flat:
+        return ""
+    weights = [wm.step_seconds(st) or (120 if st["duration"]["type"] == "open" else 300) for st in flat]
+    total = sum(weights)
+    return "".join(BAR_CHAR[wm.INTENSITY[wm.step_intensity(st)][3]] * max(1, round(w / total * BAR_WIDTH))
+                   for st, w in zip(flat, weights))
+
+
+def effort_cell(s):
+    return f"{EMOJI[s['intensity']]} {wm.INTENSITY[s['intensity']][0]}"
+
+
 def render_markdown(week, push=True):
+    """The chat template of references/rituals.md (Week page): header, legend, 7-day table, then one
+    block per key, strength or race session, then the confirm line."""
     units = week["units"]
-    lines = [f"**{week.get('title') or 'Week of ' + date_range(week)}**: {week['objective']}", ""]
+    lines = [f"## {week.get('title') or 'Week of ' + date_range(week)}: {week['objective']}"]
     if week.get("context"):
-        lines += [week["context"], ""]
-    lines += ["| Day | Session | Time | Effort | What it does |", "|---|---|---|---|---|"]
+        lines.append(week["context"])
+    lines += ["", MD_LEGEND, "", MD_TABLE_HEAD, "|---|---|---|---|"]
     for name, date, day in wm.days_with_dates(week):
         real = [s for s in day["sessions"] if s["sport"] != "rest"]
         note = day.get("note")
         if not real:
-            lines.append(f"| {name} {date.day} | Rest{': ' + note if note else ''} | | | |")
-        elif note:
-            lines.append(f"| {name} {date.day} | Note: {note} | | | |")
-        for s in real:
-            key = " (key)" if s.get("key") else ""
+            title = note if rest_note(note) else ("Rest" + (f"; {note}" if note else ""))
+            lines.append(f"| {name} {date.day} | {title} | | {EMOJI['rest']} Rest |")
+            continue
+        for i, s in enumerate(real):
             m = wm.session_minutes(s)
-            effort = s.get("intensity_label") or wm.INTENSITY[s["intensity"]][0]
-            lines.append(f"| {name} {date.day} | {s['title']}{key} | {wm.fmt_minutes(m) if m else ''} | {effort} | {s['purpose']} |")
+            title = f"**{s['title']}** (key)" if s.get("key") else s["title"]
+            if note and i == 0:
+                title += f"; {note}"
+            lines.append(f"| {name} {date.day} | {title} | {wm.fmt_minutes(m) if m else ''} | {effort_cell(s)} |")
     t = wm.totals(week)
-    lines += ["", "Totals: " + ", ".join(
+    lines += ["", "**Totals:** " + ", ".join(
         f"{FAMILY_LABEL[f]} {wm.fmt_minutes(v['minutes'])}" + (f" ({wm.fmt_distance(v['metres'], units)})" if v["metres"] else "")
-        for f, v in t.items())]
-    for _n, _d, s in wm.all_sessions(week):
+        for f, v in t.items() if v["minutes"])]
+    for name, date, s in wm.all_sessions(week):
         if not s.get("key") and not s.get("exercises") and s["intensity"] != "race":
             continue
-        lines += ["", f"**{s['title']}**"]
-        for k, v in (s.get("targets") or {}).items():
-            lines.append(f"- {wm.TARGET_NAMES[k]}: {v}")
-        for line in wm.describe_steps(s.get("steps", []), units):
-            lines.append(f"- {line}")
+        lines += ["", f"### {name} {date.day}: {s['title']}", f"- {MD_FIELDS[0]} {s['purpose']}"]
+        tg = s.get("targets") or {}
+        if tg:
+            lines.append(f"- {MD_FIELDS[1]} " + " · ".join(f"{wm.TARGET_NAMES[k]}: {v}" for k, v in tg.items()))
+        steps = wm.describe_steps(s.get("steps", []), units)
+        if steps:
+            lines.append(f"- {MD_FIELDS[2]}")
+            lines += [f"   {i}. {line}" for i, line in enumerate(steps, 1)]
+            lines.append(f"- {MD_FIELDS[3]} `{text_bar(s['steps'])}`")
         for i, e in enumerate(s.get("exercises", []), 1):
+            if i == 1:
+                lines.append(f"- {MD_FIELDS[2]}")
             rounds = e.get("rounds")
             rounds = rounds and (f"{rounds} round" if rounds == "1" else f"{rounds} rounds")
             extra = ", ".join(x for x in (rounds, e.get("time")) if x)
-            lines.append(f"{i}. {e['name']}: {e['dose']}" + (f" ({extra})" if extra else ""))
+            cue = f". {e['cue']}" if e.get("cue") else ""
+            photo = f" ([photo]({PHOTO_URL.format(ref=e['ref'], n=0)}))" if e.get("ref") else ""
+            lines.append(f"   {i}. {e['name']}: {e['dose']}" + (f" ({extra})" if extra else "") + cue + photo)
+        if s.get("alternative"):
+            lines.append(f"- {MD_FIELDS[4]} {s['alternative']}")
         if s["intensity"] == "race" and not s.get("fallbacks"):
             lines.append(f"- Race day: {RACE_NOTE}")
-        for f in s.get("fallbacks", []):
-            lines.append(f"- Tier {wm.tier_letter(f['tier'])}, if {wm.lower_first(f['when'])}: {f['do']}")
+        if s.get("fallbacks"):
+            lines.append(f"- {MD_FIELDS[5]}")
+            lines += [f"   - {wm.tier_letter(f['tier'])}, if {wm.lower_first(f['when'])}: {f['do']}" for f in s["fallbacks"]]
     if week.get("status") not in ("confirmed", "done"):
         lines += ["", MD_PUSH if push else MD_NO_PUSH]
     return "\n".join(lines) + "\n"
@@ -436,7 +530,11 @@ def main(argv=None):
                                  epilog="Exit codes: 0 ok, 1 week file has problems, 2 usage/output error.")
     ap.add_argument("week", help="path to a week.json")
     ap.add_argument("--out", help="output path (default: week-<id>.html next to the input)")
-    ap.add_argument("--markdown", action="store_true", help="print the compact markdown table instead of HTML")
+    ap.add_argument("--markdown", action="store_true",
+                    help="print the chat template (rituals.md, Week page) instead of HTML")
+    ap.add_argument("--artifact", action="store_true",
+                    help="print a small self-contained HTML page for a chat artifact: no photos inside, exercises as "
+                         "text cards linking their public photos (with --out: write it there)")
     ap.add_argument("--check", action="store_true", help="validate only")
     ap.add_argument("--allow-incomplete", action="store_true",
                     help="missing fallbacks or exercises are warnings, not errors (mid-week edits)")
@@ -445,7 +543,8 @@ def main(argv=None):
     ap.add_argument("--watch-push", choices=["yes", "no"],
                     help="confirm footer: offer sending to the watch (yes) or just looks good / change something (no); "
                          "default: coach.json connector.watch_push of the workspace holding the week file, else no")
-    ap.add_argument("--link-images", action="store_true", help="reference exercise photos by path instead of embedding them")
+    ap.add_argument("--link-images", action="store_true",
+                    help="reference exercise photos by path instead of embedding them (automatic above 500 KB of photos)")
     a = ap.parse_args(argv)
     try:
         today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
@@ -473,10 +572,13 @@ def main(argv=None):
             sys.stdout.write(md)
         return 0
     src = Path(a.week).resolve()
-    page, warns = render_html(week, src.parent, a.link_images, today, push)
+    out = Path(a.out) if a.out else src.parent / f"week-{week['week']}.html"
+    page, warns = render_html(week, src.parent, a.link_images, today, push, a.artifact, out.parent)
     for w in warns:
         print(f"warning: {w}", file=sys.stderr)
-    out = Path(a.out) if a.out else src.parent / f"week-{week['week']}.html"
+    if a.artifact and not a.out:
+        sys.stdout.write(page)
+        return 0
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page)
@@ -484,7 +586,7 @@ def main(argv=None):
         print(f"cannot write {out}: {e}", file=sys.stderr)
         return 2
     print(out)
-    if not a.no_open:
+    if not a.no_open and not a.artifact:
         webbrowser.open(out.resolve().as_uri())
     return 0
 

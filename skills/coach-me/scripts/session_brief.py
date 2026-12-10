@@ -10,7 +10,8 @@ watch connector, storage location, Sheet log), FOLD (day files holding readiness
 session wrote -> workspace_tool.py fold), connector, latest log, duplicate activity
 IDs, log-lint problems, this week's plan (missing / draft / week page missing or stale; no NO PLAN on
 Sunday when next week is planned, nor in the day after onboarding finished), next
-week's plan (due Sat-Mon), the current block from season.json (past its end -> block review first;
+week's plan (NO PLAN YET from Saturday, the weekend before it; this week's own missing plan is
+the NO PLAN line), the current block from season.json (past its end -> block review first;
 none active -> start the next), races from season.json (RACE WEEK inside a race's taper window,
 RACE FINISHED when a race date passed with no result; a race with a result or status done / dnf /
 cancelled triggers neither), next test date, decisions due for revisit,
@@ -292,10 +293,10 @@ def brief(ws, today):
                 say("Week page older than the week JSON -> re-render it (week_page.py)")
     if n_exists:
         say(f"Next week ({nxt}): {n_status or 'status unknown'}")
-    elif today.isoweekday() in (6, 7, 1):
+    elif today.isoweekday() in (6, 7):  # the weekend before it; on Monday "next week" is a week away
         say(f"Next week ({nxt}): NO PLAN YET -> run the weekly plan ritual")
     else:
-        say(f"Next week ({nxt}): not planned yet (due Sat-Mon)")
+        say(f"Next week ({nxt}): not planned yet (due from Saturday)")
 
     season, season_problem = read_season(ws)
     if season_problem:

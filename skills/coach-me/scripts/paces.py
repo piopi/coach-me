@@ -6,11 +6,15 @@
     python3 -I scripts/paces.py threshold --race 10k 46:00
     python3 -I scripts/paces.py goal --time 3:30:00 --dist m
     python3 -I scripts/paces.py zones --max-hr 188 --rest-hr 52 [--lt1 150] [--lthr 172]
+    python3 -I scripts/paces.py zones --pace-only --race 10k 52:00       # no HR: pace + RPE zones
     python3 -I scripts/paces.py sanity --threshold 4:40 --easy 5:40-6:15 [--logged-easy 5:20-5:35] [--race 10k 46:00]
 
 zones prints the zones.md table shape (Zone, Plain words, HR (bpm), Pace, Power, Swim) so it pastes as the
 zone table; "<= N" and ">= N" mark the open-ended Z1 and Z5. sanity's feel check allows 10 s/km: logged easy
 runs fail it only when they beat the computed band's fast end by more than that (GPS and day-to-day noise).
+zones --pace-only (athletes with no HR) prints the same table with an RPE column after Pace and "n/a" for HR:
+Z2 = Daniels E, Z4b = 97.5-100% of threshold (T) speed, Z4a = 95-97.5%, Z3 between Z4a and E, Z1 slower
+than E, Z5 faster than T; RPE (1-10) per zone is the coach convention in zones-and-tests.md.
 
 DIST: 1500, mile, 3k, 5k, 10k, 15k, hm (half), m (marathon), a km value (12, 12km, 12k),
 metres (800m) or miles (13.1mi). TIME: h:mm:ss or mm:ss. PACE: m:ss per km, or m:ss/mi.
@@ -62,6 +66,14 @@ ZONE_WORDS = {"Z1 Recovery": "very easy, could chat forever", "Z2 Easy": "easy, 
               "Z3 Steady / marathon": "comfortably steady, short sentences", "Z4a Sub-threshold": "controlled hard, 1-2 reps left",
               "Z4b Threshold (LT2)": "hard, sustainable ~1 h racing", "Z5 VO2 / speed": "very hard, few words"}
 ZONES_MD_HEADERS = ("Zone", "Plain words", "HR (bpm)", "Pace (/km)", "Power (W)", "Swim (/100m)")
+PACE_ONLY_HEADERS = ("Zone", "Plain words", "HR (bpm)", "Pace (/km)", "RPE", "Power (W)", "Swim (/100m)")
+# RPE (1-10) per zone for pace-only tables, mirrored from zones-and-tests.md (Pace-only athletes); a coach
+# convention anchored to the talk test and the RPE the planning references give (easy 3-4, sub-threshold 6-7).
+ZONE_RPE = {"Z1 Recovery": "2-3", "Z2 Easy": "3-4", "Z3 Steady / marathon": "5-6", "Z4a Sub-threshold": "6-7",
+            "Z4b Threshold (LT2)": "7-8", "Z5 VO2 / speed": "9-10"}
+# Threshold-speed fractions splitting Z4a / Z4b / Z3 for pace-only tables (zones-and-tests.md, Running paces:
+# sub-threshold 95-97% mid, 98-100% high; the split sits between them).
+Z4B_FRAC, Z4A_FRAC = 0.975, 0.95
 FEEL_TOLERANCE_S = 10  # s/km: logged easy runs may beat the band's fast end by this much before the feel check fails
 
 RIEGEL_CAVEAT = ("Caveat: Riegel assumes the athlete is equally trained for both distances; it is "
@@ -285,7 +297,49 @@ def cmd_goal(a):
     return "\n".join(out)
 
 
+def pace_only_zones(km, secs):
+    """Zone rows by pace for an athlete with no HR: [(zone, lo_s, hi_s)], lo = faster, None = open end."""
+    tp = training_paces(vdot(km, secs))
+    t = round(tp["T"])
+    e_fast, e_slow = round(tp["E"][0]), round(tp["E"][1])
+    b4b, b4a = round(tp["T"] / Z4B_FRAC), round(tp["T"] / Z4A_FRAC)
+    return [("Z1 Recovery", e_slow + 1, None), ("Z2 Easy", e_fast, e_slow), ("Z3 Steady / marathon", b4a + 1, e_fast - 1),
+            ("Z4a Sub-threshold", b4b + 1, b4a), ("Z4b Threshold (LT2)", t, b4b), ("Z5 VO2 / speed", None, t - 1)]
+
+
+def cmd_zones_pace_only(a):
+    if not a.race:
+        raise UsageError("--pace-only needs --race DIST TIME (a recent outdoor race or time trial)")
+    km, secs = parse_dist(a.race[0]), parse_time(a.race[1])
+    rows = pace_only_zones(km, secs)
+    if any(lo is not None and hi is not None and lo > hi for _z, lo, hi in rows):
+        raise UsageError("this race gives overlapping pace zones; check the distance and time")
+
+    def cell(lo, hi):
+        if lo is None:
+            return f"<= {fmt_pace(hi)}"
+        if hi is None:
+            return f">= {fmt_pace(lo)}"
+        return f"{fmt_pace(lo)}-{fmt_pace(hi)}"
+    data = {"race": {"km": round(km, 4), "time": fmt_time(secs)}, "vdot": round(vdot(km, secs), 1), "hr": None,
+            "zones": [{"zone": z, "pace_per_km": cell(lo, hi), "rpe": ZONE_RPE[z], "words": ZONE_WORDS[z]} for z, lo, hi in rows]}
+    if a.json:
+        return data
+    out = [f"Pace-only zones from {fmt_time(secs)} over {km:g} km (VDOT {data['vdot']}); no HR, so HR is n/a.",
+           "The table has the zones.md shape with an RPE column: paste it as the zone table. Easy and recovery runs still "
+           "go by RPE and the talk test; the pace is a ceiling (zones-and-tests.md, Pace-only athletes).", "",
+           "| " + " | ".join(PACE_ONLY_HEADERS) + " |", "|" + "---|" * len(PACE_ONLY_HEADERS)]
+    out += [f"| {z['zone']} | {z['words']} | n/a | {z['pace_per_km']} | {z['rpe']} | | |" for z in data["zones"]]
+    out += ["", "Derivation: Z2 = Daniels E; Z4b = 97.5-100% of threshold speed (VDOT T); Z4a = 95-97.5%; Z3 between Z4a "
+            "and E; Z1 slower than E; Z5 faster than T. Run `paces.py threshold` and `paces.py sanity` before it ships."]
+    return "\n".join(out)
+
+
 def cmd_zones(a):
+    if a.pace_only:
+        return cmd_zones_pace_only(a)
+    if a.max_hr is None or a.rest_hr is None:
+        raise UsageError("zones needs --max-hr and --rest-hr (or --pace-only --race DIST TIME when there is no HR)")
     hmax, rest = a.max_hr, a.rest_hr
     if not (25 <= rest < hmax <= 240):
         raise UsageError("need 25 <= --rest-hr < --max-hr <= 240")
@@ -405,8 +459,11 @@ def build_parser():
     p.add_argument("--dist", required=True, metavar="DIST", help="goal race distance")
     json_arg(p)
     p = sub.add_parser("zones", help="heart-rate-reserve zone table")
-    p.add_argument("--max-hr", type=int, required=True, help="HRmax, bpm (from races or max tests)")
-    p.add_argument("--rest-hr", type=int, required=True, help="resting HR, bpm (7-day mean)")
+    p.add_argument("--max-hr", type=int, help="HRmax, bpm (from races or max tests); required unless --pace-only")
+    p.add_argument("--rest-hr", type=int, help="resting HR, bpm (7-day mean); required unless --pace-only")
+    p.add_argument("--pace-only", action="store_true",
+                   help="no HR: zones by pace and RPE from --race, HR column n/a")
+    race_arg(p, required=False, help_text="with --pace-only: a recent outdoor race or time trial, e.g. --race 10k 52:00")
     p.add_argument("--lt1", type=int, help="LT1 HR, bpm: replaces the template Z2 ceiling")
     p.add_argument("--lthr", type=int, help="LTHR (LT2), bpm: checked against the template Z4b band")
     json_arg(p)

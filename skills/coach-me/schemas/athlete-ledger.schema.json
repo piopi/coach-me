@@ -777,6 +777,14 @@
                   "number",
                   "null"
                 ]
+              },
+              "hr_na": {
+                "type": "boolean",
+                "description": "no HR source: the workspace cell reads n/a"
+              },
+              "rpe": {
+                "type": "string",
+                "description": "RPE 1-10 range, pace-only tables"
               }
             },
             "required": [

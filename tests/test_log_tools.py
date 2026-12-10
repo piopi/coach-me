@@ -38,6 +38,21 @@ class LogToolsTest(unittest.TestCase):
             self.assertIn('footer must be "*Activity ID: <source>_<id>*"', out)
             self.assertNotIn("workout 2", out)  # the strength entry is fine with only Moving Time
 
+    def test_day_file_with_only_day_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "2027-01-22.md"
+            f.write_text("# Training Log: 2027-01-22\n\n## Readiness\n\n"
+                         "| Date | Sleep (h, score) | HRV | RHR | Energy | Soreness | Stress/illness | Call | Note |\n"
+                         "|---|---|---|---|---|---|---|---|---|\n"
+                         "| 2027-01-22 | 7.5 h, 84 | 63 | 51 | 4 | 4 | 4 | GREEN | |\n")
+            r = run("log_lint.py", f)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("OK: 1 logs, 0 workouts", r.stdout)
+            f.write_text("# Training Log: 2027-01-22\n\nRest day.\n")
+            r = run("log_lint.py", f)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('no "## Workout:" section', r.stdout)
+
     def test_avg_hr_na_with_note(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "2027-01-05.md"

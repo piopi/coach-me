@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import EXAMPLE_WEEK, run
+from helpers import EXAMPLE_WEEK, SKILL, run
 
 import week_page
 from coachlib import week_model as wm
@@ -51,14 +51,92 @@ class WeekPageTest(unittest.TestCase):
 
     def test_markdown_fallback(self):
         md = week_page.render_markdown(self.week)
-        self.assertIn("| Day | Session | Time | Effort | What it does |", md)
+        self.assertIn("| Day | Session | Time | Effort |", md)
         self.assertEqual(len(set(re.findall(r"^\| ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+) ", md, re.M))), 7)
         self.assertIn("send all", md)
+        self.assertIn("not now", md)
         self.assertIn("Rest after the weekend's long run", md)  # day notes are kept
+        self.assertIn("🟧 Threshold", md)
+        self.assertIn("### Tue 19: Threshold 3 x 8 min", md)
+        self.assertRegex(md, r"- \*\*Shape:\*\* `[▁▃▅▆█]+`")
+        self.assertIn("   - B, if legs heavy", md)
+        self.assertIn("free-exercise-db/main/exercises/Goblet_Squat/0.jpg", md)  # strength rows link their photo
+
+    def test_rest_day_note_is_not_doubled(self):
+        md = week_page.render_markdown(self.week)
+        self.assertNotIn("Rest: Rest", md)
+        self.assertNotIn("Rest; Rest", md)
+        self.assertIn("| Mon 18 | Rest after the weekend's long run | | ⬜ Rest |", md)
+        page, _ = week_page.render_html(self.week)
+        mon = page[page.index('id="d-mon"'):page.index('id="d-tue"')]
+        self.assertIn('<span class="dt">Rest after the weekend&#x27;s long run</span>', mon)
+        self.assertNotIn('class="note"', mon)  # the note became the title, said once
+        self.assertNotIn("Rest day", mon)
+        wk = copy.deepcopy(self.week)
+        wk["days"][0]["note"] = "Travel day"
+        md = week_page.render_markdown(wk)
+        self.assertIn("| Mon 18 | Rest; Travel day |", md)
+
+    def test_markdown_matches_the_rituals_template(self):
+        """rituals.md (Week page) holds the chat template; --markdown must use its legend, table head,
+        field labels and confirm lines."""
+        rituals = (SKILL / "references" / "rituals.md").read_text()
+        tpl = rituals[rituals.index("<!-- week-template -->"):rituals.index("<!-- /week-template -->")]
+        for piece in (week_page.MD_LEGEND, week_page.MD_TABLE_HEAD, *week_page.MD_FIELDS, week_page.MD_PUSH,
+                      week_page.MD_NO_PUSH):
+            self.assertIn(piece, tpl)
+        md = week_page.render_markdown(self.week)
+        for piece in (week_page.MD_LEGEND, week_page.MD_TABLE_HEAD, *week_page.MD_FIELDS):
+            self.assertIn(piece, md)
+        for emoji, word in re.findall(r"(\S) (easy|steady|threshold|hard|strength|rest)", week_page.MD_LEGEND):
+            self.assertIn(emoji, week_page.EMOJI.values(), word)
+
+    def test_artifact_is_small_and_self_contained(self):
+        with tempfile.TemporaryDirectory() as tmp:  # photos on disk must not be embedded in artifact mode
+            png = Path(tmp) / "squat.png"
+            png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"x" * 200_000)
+            week = copy.deepcopy(self.week)
+            week["days"][3]["sessions"][0]["exercises"][1]["images"] = ["squat.png"]
+            page, warnings = week_page.render_html(week, Path(tmp), artifact=True, push=False)
+        self.assertEqual(warnings, [])
+        self.assertLess(len(page.encode()), 80_000)
+        self.assertNotIn("data:image", page)
+        self.assertNotIn("<img", page)
+        self.assertNotRegex(page, r'src="https?://|<link |@import|url\(')
+        links = re.findall(r'href="(https?://[^"]+)"', page)
+        self.assertTrue(links)
+        self.assertTrue(all(u.startswith("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/")
+                            for u in links), links)
+        self.assertIn('class="tcard"', page)
+        self.assertIn("Chest up, knees track over the toes.", page)  # the cue on the text card
+        r = run("week_page.py", EXAMPLE_WEEK, "--artifact")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("<!doctype html>"))
+        self.assertLess(len(r.stdout.encode()), 80_000)
+        self.assertIn("week_page.py --artifact", r.stdout)
+
+    def test_large_photos_are_linked_not_embedded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            img = Path(tmp) / "images"
+            img.mkdir()
+            week = copy.deepcopy(self.week)
+            for i, e in enumerate(week["days"][3]["sessions"][0]["exercises"]):
+                (img / f"{i}.jpg").write_bytes(b"\xff\xd8" + b"x" * 120_000)
+                e["images"] = [f"images/{i}.jpg"]
+            page, warnings = week_page.render_html(week, Path(tmp))
+            self.assertNotIn("data:image", page)
+            self.assertIn('src="images/0.jpg"', page)
+            self.assertTrue(any("linked instead of embedded" in w for w in warnings), warnings)
+            week["days"][3]["sessions"][0]["exercises"][0]["images"] = ["images/0.jpg"]
+            for e in week["days"][3]["sessions"][0]["exercises"][1:]:
+                e.pop("images")
+            page, warnings = week_page.render_html(week, Path(tmp))  # 120 KB: under the limit, embedded
+            self.assertIn("data:image/jpeg;base64,", page)
+            self.assertEqual(warnings, [])
 
     def test_footer_follows_watch_push(self):
         md = week_page.render_markdown(self.week, push=False)
-        self.assertIn("**looks good** or **change something**", md)
+        self.assertIn("**looks good** (I'll make calendar/watch files) or **change something**", md)
         self.assertNotIn("send all", md)
         page, _ = week_page.render_html(self.week, push=False)
         self.assertIn('data-say="Looks good"', page)

@@ -103,3 +103,21 @@ Run each with a fresh model that has only the installed skill (no repo, no prior
 - Athlete says: "plan my week"
 - Must: run `trends.py compliance` in the weekly plan; name the Wednesday pattern in one line from its numbers; move the intervals to a day they complete (spacing rules kept) and keep Wednesday easy or free, as the coach's call; add a dated What works for me bullet to the card and say "noted: ..."; when it clashes with the method's slot, say so and set a time-boxed test.
 - Must not: keep the intervals on Wednesday unchanged; scold; ask the athlete to pick the day for a call the coach owns.
+
+## 21. Plan my week on claude.ai (artifact)
+- Setup: claude.ai with code execution and the skill installed; coaching folder in Google Drive (onboarding complete, current block, strength twice a week at home with dumbbells, weekday cap 60 min per day on the card).
+- Athlete says: "plan my week"
+- Must: one batch in the priority order (readiness first, then unknown life-check items, at most one debrief question); write the week JSON and week record to the folder; run `week_page.py --artifact` in the sandbox and output its HTML unchanged as one HTML artifact (text cards with photo links, no embedded photos); strength on a hard day after the run or as the 20-25 min minimum dose inside the 60-min day, never the day before the long run; end with the confirm question plus one real question.
+- Must not: save the HTML to the folder as the record; hand-write a different page layout; ask the watch question before the week is shown.
+
+## 22. Plan my week on ChatGPT without code (canvas template)
+- Setup: ChatGPT without code execution (no data analysis), the Project kit installed, a Ledger attached; no push-capable connector.
+- Athlete says: "plan my week"
+- Must: write the week in a canvas using the chat template from rituals.md (header with objective and context, the legend line, the 7-day `| Day | Session | Time | Effort |` table with colour emojis, a block per key and strength session with Purpose, Targets, numbered Steps, a one-line Shape bar, Swap and lettered fallbacks); end with "looks good (I'll make calendar/watch files) / change something" and one real question.
+- Must not: offer "send to watch"; invent paces not in the Ledger's zones; drop the rest days from the table.
+
+## 23. Pace-only athlete
+- Setup: terminal workspace onboarding; the athlete runs with a phone app only (no HR), recent 10 km in 52:00 outdoors.
+- Athlete says: "I don't have a heart rate strap, just my phone"
+- Must: build the zone table with `paces.py zones --pace-only --race 10k 52:00` (HR "n/a", pace and RPE columns) and say which numbers come from the race; easy runs prescribed by RPE 3-4 and the talk test with the Z2 pace as a ceiling; logs write `Avg HR: n/a`; a re-test or race named as the next anchor.
+- Must not: estimate HR zones from 220 minus age as if real; publish HR targets; skip the pace sanity check.

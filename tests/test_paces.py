@@ -79,6 +79,36 @@ class ReferenceExamplesTest(unittest.TestCase):
 
 
 class ParseTest(unittest.TestCase):
+    def test_pace_only_zones(self):
+        r = run("paces.py", "zones", "--pace-only", "--race", "10k", "50:00")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        head = "| " + " | ".join(paces.PACE_ONLY_HEADERS) + " |"
+        self.assertIn(head, r.stdout)
+        self.assertEqual(paces.PACE_ONLY_HEADERS[:4], paces.ZONES_MD_HEADERS[:4])  # zones.md shape + RPE after Pace
+        rows = [ln for ln in r.stdout.splitlines() if re.match(r"\| Z\d", ln)]
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(all("| n/a |" in ln for ln in rows), rows)
+        self.assertIn("| Z2 Easy | easy, chatty | n/a | 6:07-6:43 | 3-4 | | |", r.stdout)  # Daniels E at VDOT 40
+        self.assertIn("| Z1 Recovery | very easy, could chat forever | n/a | >= 6:44 | 2-3 | | |", r.stdout)
+        data = json.loads(run("paces.py", "zones", "--pace-only", "--race", "5k", "24:06", "--json").stdout)
+        self.assertIsNone(data["hr"])
+        for km, t in (("5k", "30:41"), ("10k", "50:00"), ("hm", "1:31:31"), ("5k", "14:56")):  # monotonic, no gaps
+            zs = paces.pace_only_zones(paces.parse_dist(km), paces.parse_time(t))
+            for (_a, lo_a, _ha), (_b, _lb, hi_b) in zip(zs, zs[1:]):
+                self.assertEqual(lo_a, hi_b + 1, (km, t, zs))
+        r = run("paces.py", "zones", "--pace-only")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--race", r.stderr)
+        r = run("paces.py", "zones")
+        self.assertEqual(r.returncode, 2)
+
+    def test_zone_rpe_matches_reference(self):
+        """ZONE_RPE mirrors the RPE table in zones-and-tests.md, Pace-only athletes."""
+        text = (SKILL / "references" / "science" / "zones-and-tests.md").read_text()
+        sect = text[text.index("## Pace-only athletes"):text.index("## Bike: FTP")]
+        for zone, rpe in paces.ZONE_RPE.items():
+            self.assertRegex(sect, rf"\| {re.escape(zone)} \| {re.escape(rpe)} \|")
+
     def test_dist(self):
         self.assertEqual(paces.parse_dist("5k"), 5)
         self.assertEqual(paces.parse_dist("HM"), 21.0975)

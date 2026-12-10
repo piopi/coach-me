@@ -5,6 +5,7 @@
     python3 -I scripts/season_page.py race RACE.json                # writes race-<id>.html next to it, opens it
     python3 -I scripts/season_page.py season SEASON.json --markdown # compact text for chats without rich rendering
     python3 -I scripts/season_page.py race RACE.json --check        # validate only
+    python3 -I scripts/season_page.py season SEASON.json --artifact # self-contained HTML on stdout, for a chat artifact
     python3 -I scripts/season_page.py season SEASON.json --today 2027-01-20 --out page.html --no-open
 
 season: months axis, blocks as coloured phase bands, races as flags sized by priority (A largest),
@@ -16,7 +17,9 @@ tier and HR ceilings, bail rules, the fuelling timeline, a kit checklist and the
 Input: schemas/race.schema.json.
 
 Every problem is printed as "<file>: <json path>: <what to fix>". Pages have no network
-dependencies and share the week page's look, light and dark. "Today" is the --today date, else the
+dependencies and share the week page's look, light and dark. --artifact prints the page to stdout
+for a chat artifact (claude.ai with code execution): no links to local files (the race-day plan link
+is left out), no outside resources. "Today" is the --today date, else the
 system date.
 
 Exit codes: 0 written, 1 the input file has problems, 2 bad usage or unwritable output.
@@ -281,7 +284,7 @@ def tier_cells(r):
     return f'<dl class="tiers">{"".join(cells)}</dl>' if cells else ""
 
 
-def race_item(r, today, base_dir, out_dir):
+def race_item(r, today, base_dir, out_dir, artifact=False):
     day = d(r["date"])
     left = (day - today).days
     meta = [sm.SPORT_LABEL[r["sport"]]]
@@ -320,7 +323,7 @@ def race_item(r, today, base_dir, out_dir):
         if cps:
             parts.append(f'<ul class="cps" aria-label="Checkpoints">{"".join(cps)}</ul>')
     plan = plan_path(r, base_dir)
-    if plan and plan.is_file() and not past:
+    if plan and plan.is_file() and not past and not artifact:  # an artifact has no files beside it
         href = plan.with_name(f"race-{r['id']}.html")
         try:
             rel = href.relative_to(out_dir)
@@ -363,7 +366,7 @@ def block_item(b, today, current):
             f'<div class="bb">{"".join(body)}</div></details>')
 
 
-def render_season(season, today, base_dir=Path("."), out_dir=None):
+def render_season(season, today, base_dir=Path("."), out_dir=None, artifact=False):
     out_dir = out_dir or base_dir
     title = season.get("title") or f"Season {season['year']}"
     nxt_a = sm.next_race(season, today, "A")
@@ -382,7 +385,7 @@ def render_season(season, today, base_dir=Path("."), out_dir=None):
         ctx.append(f"You are in {cur['name']}, week {(today - d(cur['start'])).days // 7 + 1} of {weeks_in(cur['start'], cur['end'])}.")
     if nxt and nxt_a and nxt["id"] != nxt_a["id"]:
         ctx.append(f"Next race first: {nxt['name']} {sm.countdown_words(sm.days_until(nxt['date'], today))}.")
-    races = "".join(race_item(r, today, base_dir, out_dir) for r in sorted(season["races"], key=lambda r: r["date"]))
+    races = "".join(race_item(r, today, base_dir, out_dir, artifact) for r in sorted(season["races"], key=lambda r: r["date"]))
     blocks = "".join(block_item(b, today, cur is not None and b["id"] == cur["id"])
                      for b in sorted(season["blocks"], key=lambda b: b["start"]))
     body = (f'<header><p class="when">{E(title)}, as of {E(short(today, True))}</p><h1>{E(h1)}</h1>'
@@ -599,6 +602,8 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="validate only")
     ap.add_argument("--today", help="date for 'you are here' and countdowns, YYYY-MM-DD (default: system date)")
     ap.add_argument("--no-open", action="store_true", help="don't open the page in a browser")
+    ap.add_argument("--artifact", action="store_true",
+                    help="print a self-contained HTML page for a chat artifact to stdout (with --out: write it there)")
     a = ap.parse_args(argv)
     try:
         today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
@@ -629,7 +634,11 @@ def main(argv=None):
     src = Path(a.file).resolve()
     default = f"season-{data['year']}.html" if a.kind == "season" else f"race-{data['race']['id']}.html"
     out = Path(a.out).resolve() if a.out else src.parent / default
-    html_text = render_season(data, today, src.parent, out.parent) if a.kind == "season" else render_race(data, today)
+    html_text = (render_season(data, today, src.parent, out.parent, a.artifact) if a.kind == "season"
+                 else render_race(data, today))
+    if a.artifact and not a.out:
+        sys.stdout.write(html_text)
+        return 0
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_text)
@@ -637,7 +646,7 @@ def main(argv=None):
         print(f"cannot write {out}: {e}", file=sys.stderr)
         return 2
     print(out)
-    if not a.no_open:
+    if not a.no_open and not a.artifact:
         webbrowser.open(out.as_uri())
     return 0
 
