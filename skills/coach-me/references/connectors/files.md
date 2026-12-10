@@ -48,7 +48,9 @@ After the athlete confirms the week (and only then):
 python3 -I <skill>/scripts/export_workouts.py data/plans/weeks/YYYY-Www.json --out <folder> [--formats fit,zwo,ics] [--only key]
 ```
 
-`--help` documents the rest (`--ftp`, `--threshold-pace` for ZWO targets, `--tz` for timed calendar events, `--sessions` to pick sessions). Sessions already marked sent are skipped unless `--include-sent`.
+`--help` documents the rest (`--ftp`, `--threshold-pace` for ZWO targets, `--tz` for timed calendar events, `--sessions` to pick sessions). It marks each exported session in `week.json` (`watch.status` `exported`, `platform` `file`, the day as `watch.date`, the file names as `watch.file`; `--no-write-back` skips this), so the week page says "Calendar/file exported", never "On your watch". Sessions already sent, or exported for the same day, are skipped unless `--include-sent`; an exported session that moved day goes out again (`week_page.py --check` warns "moved after export").
+
+**Which files: ask once, then keep it on the card.** Not every watch takes a FIT workout file. Ask in the watch question's batch, once: "How do you want this week on your wrist or phone? Calendar only (.ics) · Watch workout files too (.fit) · Not sure". "Not sure" gets the brand rule: Garmin (USB `NewFiles`) and apps that import FIT workouts take `.fit`; Apple Watch, Polar, Suunto, Fitbit and phone-only athletes take `.ics` only (`--formats ics`), and follow the session from the calendar event. Write the answer on the card's Preferences ("Week files: .ics only") so it is never asked again.
 
 | File | Gets to | Athlete steps |
 |---|---|---|
@@ -56,13 +58,21 @@ python3 -I <skill>/scripts/export_workouts.py data/plans/weeks/YYYY-Www.json --o
 | **ZWO** (bike and run steps) | Zwift, indoor-training apps, intervals.icu (which then uploads to the watch) | open or import in the app |
 | **.ics** (one calendar file for the week) | every phone and computer calendar | open the file, add to calendar; each event holds purpose, targets and steps |
 
-Then set each exported session's `watch` in `week.json` (`status` `sent`, `platform` `file`, `sent_at`) so a re-export after a change sends only what changed. A changed session goes out again under the same session id; tell the athlete to replace the old file or event, since files can't update what's already on a device.
+Without code, set each handed-over session's `watch` by hand the same way (`status` `exported`, `platform` `file`, `date`, `file`). A changed session goes out again under the same session id; tell the athlete to replace the old file or event, since files can't update what's already on a device.
 
 Strength, mobility and Pilates sessions travel best on the week page and in `.ics`, not as watch workouts.
 
 ### A hand-written .ics (no code execution)
 
-Write one text file named `week-YYYY-Www.ics` with one `VEVENT` per session, all-day events, and give it to the athlete to open. Lines end with CRLF where the surface allows it; most calendars also accept plain newlines. Keep `UID` stable (`<week>-<session id>@coach-me`) so a corrected file replaces the event instead of adding a second one; bump `SEQUENCE` on each change. In `DESCRIPTION`, write line breaks as `\n` and escape commas and semicolons with a backslash.
+**FIT needs code.** A FIT file is binary with checksums; it can't be written by hand. Without code execution, offer the calendar file only, and the week's confirm line says so: **looks good** (I'll write a calendar file) / **change something** (`../rituals.md`, the chat template).
+
+Write one text file named `week-YYYY-Www.ics`, one `VEVENT` per session (rest days get none), and give it to the athlete to open. Rules:
+
+- **UID:** `<ISO week>-<session id>@coach-me` (`2027-W03-tue-threshold@coach-me`), the same id as in `week.json`, so a corrected file replaces the event instead of adding a second one; bump `SEQUENCE` on each change.
+- **DTSTART:** all-day (`DTSTART;VALUE=DATE:20270119` with `DTEND` the day after) unless the session has a time; then timed in the athlete's local time (`DTSTART:20270119T183000`, `DTEND` = start + the session's minutes).
+- **SUMMARY:** the title and its length ("Threshold 3 x 10 min (54 min)"); key sessions start with "Key: ".
+- **DESCRIPTION:** the purpose, then targets, then each step on its own line, then the swap and the fallback tiers (lettered as on the week page). Write line breaks as `\n` and escape commas and semicolons with a backslash.
+- Lines end with CRLF where the surface allows it; most calendars also accept plain newlines. One `VCALENDAR` wraps every event.
 
 ```
 BEGIN:VCALENDAR
@@ -74,13 +84,20 @@ SEQUENCE:0
 DTSTAMP:20270110T180000Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
-SUMMARY:Threshold 3 x 10 min
-DESCRIPTION:Purpose: raise the pace you can hold for an hour.\n15 min easy\, 3 x 10 min at threshold effort with 2 min jog\, 10 min easy.\nFallback: tier B\, hold threshold HR and let pace drift.
+SUMMARY:Key: Threshold 3 x 10 min (61 min)
+DESCRIPTION:Raise the pace you can hold for an hour.\nEffort: hard but controlled\, RPE 7\n1. Easy 15 min\n2. 3 x (Threshold 10 min + Jog 2 min)\n3. Easy 10 min\nSwap: 30 min tempo on the treadmill\nTier B\, if legs are heavy: 2 x 10 min at threshold
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-W03-thu-easy@coach-me
+SEQUENCE:0
+DTSTAMP:20270110T180000Z
+DTSTART:20270121T070000
+DTEND:20270121T074000
+SUMMARY:Easy run (40 min)
+DESCRIPTION:Easy aerobic volume.\nEffort: chatty\, RPE 3-4
 END:VEVENT
 END:VCALENDAR
 ```
-
-`DTEND` is the day after `DTSTART` for an all-day event. Repeat the `VEVENT` block per session; one `VCALENDAR` wraps them all.
 
 ## 7. Failure modes
 

@@ -540,6 +540,14 @@
             "null"
           ],
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "a named variant of the method, e.g. strict-polarized"
         }
       }
     },

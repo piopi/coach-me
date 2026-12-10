@@ -7,6 +7,18 @@ from helpers import run
 
 
 class CoachInitTest(unittest.TestCase):
+    def test_chat_surfaces(self):
+        """A chat app's code sandbox records its surface; terminal surfaces stay valid; unknown ones are refused."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for surface in ("claude-ai", "chatgpt", "gemini-web", "claude-code", "codex", "gemini-cli", "cursor",
+                            "other-terminal"):
+                ws = Path(tmp) / surface
+                r = run("coach_init.py", ws, "--surface", surface)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(json.loads((ws / "coach.json").read_text())["surface"], surface)
+            r = run("coach_init.py", Path(tmp) / "x", "--surface", "myspace")
+            self.assertEqual(r.returncode, 2)
+
     def test_creates_then_refuses(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp) / "ws"

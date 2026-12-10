@@ -200,9 +200,12 @@ def make_rich_workspace(root):
     init(root, name="Alex", units="metric", timezone="Europe/Lisbon", connector="coros", method="default-pyramidal",
          modules=("road", "strength"), storage="workspace+ledger", today=dt.date(2026, 10, 1), last_step=9, complete=True)
     cfg = json.loads((root / "coach.json").read_text())
-    cfg["method"].update({"why": "no method named; mixed history", "adopted_on": "2026-10-05"})
+    cfg["method"].update({"why": "no method named; mixed history", "adopted_on": "2026-10-05", "variant": "strict-polarized"})
     cfg["connector"]["last_sync_at"] = "2027-01-20T07:10:00+00:00"
     (root / "coach.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
+    card = root / "coach-card.md"  # the card's Method line mirrors name + variant, as workspace_tool.py set writes it
+    card.write_text(card.read_text().replace("- **Method:** default-pyramidal\n",
+                                             "- **Method:** default-pyramidal (strict-polarized)\n"))
     d = root / "data"
     (d / "athlete/profile.md").write_text(fill_bullets((d / "athlete/profile.md").read_text(), PROFILE))
     (d / "athlete/status.md").write_text(STATUS)

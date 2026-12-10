@@ -3,7 +3,8 @@
 
     python3 -I scripts/season_page.py season SEASON.json            # writes season-<year>.html next to it, opens it
     python3 -I scripts/season_page.py race RACE.json                # writes race-<id>.html next to it, opens it
-    python3 -I scripts/season_page.py season SEASON.json --markdown # compact text for chats without rich rendering
+    python3 -I scripts/season_page.py season SEASON.json --markdown # the chat season template (season.md section 7)
+    python3 -I scripts/season_page.py season SEASON.json --write-md --no-open  # page + refresh season.md's table
     python3 -I scripts/season_page.py race RACE.json --check        # validate only
     python3 -I scripts/season_page.py season SEASON.json --artifact # self-contained HTML on stdout, for a chat artifact
     python3 -I scripts/season_page.py season SEASON.json --today 2027-01-20 --out page.html --no-open
@@ -19,8 +20,11 @@ Input: schemas/race.schema.json.
 Every problem is printed as "<file>: <json path>: <what to fix>". Pages have no network
 dependencies and share the week page's look, light and dark. --artifact prints the page to stdout
 for a chat artifact (claude.ai with code execution): no links to local files (the race-day plan link
-is left out), no outside resources. "Today" is the --today date, else the
-system date.
+is left out), no outside resources. "Today" is the --today date, else the date in the athlete's
+timezone of the workspace holding the file, else the system date (the same default as session_brief.py
+and week_page.py). The page opens in a browser only on an interactive terminal (or with --open);
+agents pass --no-open. --write-md (season) also refreshes season.md's block table from season.json.
+--markdown prints the chat season template of references/season.md section 7.
 
 Exit codes: 0 written, 1 the input file has problems, 2 bad usage or unwritable output.
 """
@@ -34,6 +38,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from coachlib import season_model as sm  # noqa: E402
+from coachlib import workspace as wsl  # noqa: E402
 import week_page  # noqa: E402  (shared palette, type and icons)
 
 E = html.escape
@@ -397,23 +402,40 @@ def render_season(season, today, base_dir=Path("."), out_dir=None, artifact=Fals
     return page(title, f'<meta name="season" content="{E(season["id"])}">', SEASON_CSS, body, SCROLL_JS)
 
 
+# The chat season template (references/season.md section 7 holds it verbatim; tests keep them in step).
+MD_HERE = "**You are here:**"
+MD_RACES_HEAD = "| Date | Race | Pri | Dream / Target / Floor | Status |"
+MD_BLOCKS_HEAD = "| Block | Phase | Dates | Purpose | Exit criteria |"
+
+
+def here_line(season, today):
+    """'**You are here:** 20 Jan 2027, Build block (week 4 of 8). Next race: X (A) in 8 weeks.'"""
+    cur = sm.current_block(season, today)
+    if cur:
+        where = (f"{cur['name']} block (week {(today - d(cur['start'])).days // 7 + 1} of "
+                 f"{weeks_in(cur['start'], cur['end'])})")
+    elif season["blocks"] and today.isoformat() < min(b["start"] for b in season["blocks"]):
+        where = "before the first block"
+    else:
+        where = "between blocks"
+    nxt = sm.next_race(season, today)
+    race = (f" Next race: {nxt['name']} ({nxt['priority']}) {sm.countdown_words(sm.days_until(nxt['date'], today))}."
+            if nxt else " No race ahead on the calendar.")
+    return f"{MD_HERE} {short(today, True)}, {where}.{race}"
+
+
 def season_markdown(season, today):
     title = season.get("title") or f"Season {season['year']}"
-    lines = [f"**{title}**" + (f": {season['objective']}" if season.get("objective") else ""), ""]
-    nxt = sm.next_race(season, today)
     cur = sm.current_block(season, today)
-    if nxt:
-        lines.append(f"Next race: {nxt['name']} ({nxt['priority']}) {sm.countdown_words(sm.days_until(nxt['date'], today))}.")
-    if cur:
-        lines.append(f"Now: {cur['name']}, week {(today - d(cur['start'])).days // 7 + 1} of {weeks_in(cur['start'], cur['end'])}.")
-    lines += ["", "| Date | Race | Pri | Dream / Target / Floor | Status |", "|---|---|---|---|---|"]
+    lines = [f"## {title}" + (f": {season['objective']}" if season.get("objective") else ""), here_line(season, today)]
+    lines += ["", MD_RACES_HEAD, "|---|---|---|---|---|"]
     for r in sorted(season["races"], key=lambda r: r["date"]):
         tiers = " / ".join(r.get(t) or "-" for t in sm.TIERS)
         status = r["status"]
         if status in ("done", "dnf") and r.get("result", {}).get("time"):
             status += f": {r['result']['time']}"
         lines.append(f"| {r['date']} | {r['name']} ({race_distance(r)}) | {r['priority']} | {tiers} | {status} |")
-    lines += ["", "| Block | Phase | Dates | Purpose | Exit criteria |", "|---|---|---|---|---|"]
+    lines += ["", MD_BLOCKS_HEAD, "|---|---|---|---|---|"]
     for b in sorted(season["blocks"], key=lambda b: b["start"]):
         here = " (now)" if cur and b["id"] == cur["id"] else ""
         lines.append(f"| {b['name']}{here} | {sm.PHASES[b['phase']][0]} | {span_text(b['start'], b['end'])} | "
@@ -424,6 +446,20 @@ def season_markdown(season, today):
             lines += [f"- {c['date']} {c['marker']}" + (f" = {c['value']}" if c.get("value") else "")
                       + f" ({c.get('status', 'pending')})" for c in sorted(r["checkpoints"], key=lambda c: c["date"])]
     return "\n".join(lines) + "\n"
+
+
+def write_season_md(season, season_path, md_path=None):
+    """Refresh the block table of data/plans/season.md (the human view) from season.json, keeping the
+    file's other text. Same table and cell format as ledger.py import writes. Returns the path written."""
+    from coachlib import ledger_map as lm
+    md_path = Path(md_path) if md_path else Path(season_path).resolve().parent / "season.md"
+    text = md_path.read_text() if md_path.exists() else lm.template_text("data/plans/season.md")
+    rows = [{"ID": b["id"], "Block": b["name"], "Start": b.get("start") or "", "End": b.get("end") or "",
+             "Purpose": b.get("purpose") or "", "Exit criteria": lm.join_list(b.get("exit_criteria")),
+             "Status": b.get("status") or "", "Exit result": b.get("exit_result") or ""}
+            for b in sorted(season["blocks"], key=lambda b: b["start"])]
+    md_path.write_text(lm.put_table(text, lm.SEASON_HEADERS, rows))
+    return md_path
 
 
 # ---------- race ----------
@@ -600,13 +636,20 @@ def main(argv=None):
     ap.add_argument("--out", help="output path (default: season-<year>.html or race-<id>.html next to the input)")
     ap.add_argument("--markdown", action="store_true", help="print compact markdown instead of HTML")
     ap.add_argument("--check", action="store_true", help="validate only")
-    ap.add_argument("--today", help="date for 'you are here' and countdowns, YYYY-MM-DD (default: system date)")
-    ap.add_argument("--no-open", action="store_true", help="don't open the page in a browser")
+    ap.add_argument("--today", help="date for 'you are here' and countdowns, YYYY-MM-DD (default: today in the athlete's "
+                    "timezone from the workspace's coach.json, else the system date; same as session_brief.py)")
+    ap.add_argument("--no-open", action="store_true",
+                    help="don't open the page in a browser; recommended for agents re-rendering or checking a page "
+                         "(nothing opens anyway when stdout is not a terminal, unless --open)")
+    ap.add_argument("--open", action="store_true", help="open the page even when stdout is not a terminal")
+    ap.add_argument("--write-md", nargs="?", const="", metavar="SEASON_MD",
+                    help="season only: also refresh the block table of season.md (default: next to the season file) "
+                         "from season.json, the human view the rituals keep in step")
     ap.add_argument("--artifact", action="store_true",
                     help="print a self-contained HTML page for a chat artifact to stdout (with --out: write it there)")
     a = ap.parse_args(argv)
     try:
-        today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+        today = dt.date.fromisoformat(a.today) if a.today else wsl.today_for(a.file)
     except ValueError:
         print(f"error: --today {a.today!r} is not YYYY-MM-DD", file=sys.stderr)
         return 2
@@ -623,6 +666,15 @@ def main(argv=None):
         name = f"season {data['year']}" if a.kind == "season" else data["race"]["name"]
         print(f"OK: {a.file} is a valid {a.kind} file ({name})")
         return 0
+    if a.write_md is not None:
+        if a.kind != "season":
+            print("error: --write-md is for a season file", file=sys.stderr)
+            return 2
+        try:
+            print(f"refreshed {write_season_md(data, a.file, a.write_md or None)}", file=sys.stderr)
+        except OSError as e:
+            print(f"cannot write season.md: {e}", file=sys.stderr)
+            return 2
     if a.markdown:
         md = season_markdown(data, today) if a.kind == "season" else race_markdown(data, today)
         if a.out:
@@ -646,7 +698,7 @@ def main(argv=None):
         print(f"cannot write {out}: {e}", file=sys.stderr)
         return 2
     print(out)
-    if not a.no_open and not a.artifact:
+    if week_page.should_open(a) and not a.artifact:
         webbrowser.open(out.as_uri())
     return 0
 

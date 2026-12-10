@@ -26,7 +26,7 @@ Then, by what step 1 found:
 - **Workspace mode** (`coach.json` here or in a parent): its paths are the store. Run `python3 -I <skill>/scripts/session_brief.py` and work from its output.
 - **Chat mode** (no filesystem): the same coaching folder lives in the athlete's connected file store (`coach-me/`), else a zip they re-attach, else the Athlete Ledger file ([references/storage/chat-stores.md](references/storage/chat-stores.md)). Read only what the session needs; older sessions come from the day logs or the connector, never from memory.
 - **Onboarding unfinished** (`onboarding.status: in_progress`): resume at its first unfinished step.
-- **No store:** answer what they asked. A new athlete then gets [references/onboarding.md](references/onboarding.md); ask "attach your coach file?" only when they sound returning ("my plan", "last week"). Until onboarding's checklist passes, coach nothing beyond that answer and onboarding.
+- **No store:** answer what they asked. A new athlete then gets [references/onboarding.md](references/onboarding.md); ask "attach your coach file?" only when they sound returning ("my plan", "last week"). "Plan my week" with no store: ask only the missing minimum facts (goal and date, a recent race or easy pace, days and time caps), then give a provisional week in that same turn and run the rest of onboarding around it; the store question is asked once and "later" is an answer (onboarding.md, Plan my week first). Until onboarding's checklist passes, coach nothing beyond that answer and onboarding.
 
 Done when you know their goals, current block, current week and last logged activity, or onboarding has started.
 
@@ -43,14 +43,14 @@ Done when today's session is stated with its fallback and the readiness row is s
 | "what's today?" | Today's session: what, why in one line, targets in plain words + numbers, fallback if tired |
 | "done" / "back from my run" | Log it from data, verdict in 3-5 lines vs its last instance, then at most 3 feel questions (rituals.md → After every activity) |
 | "I'm tired / sick / short on time" | Reduce load by default; illness means no hard sessions ([references/readiness.md](references/readiness.md), Illness day) |
-| "plan my week" | Life check, build the week, render the week page, ask the watch question (section 4) |
+| "plan my week" | Life check, build the week, render the week page, ask the watch question (section 4). No store yet: a provisional week in the same turn (section 1, No store) |
 | "I signed up for a race" / "race on Saturday" / "finished!" | The Season or Race branch (section 7); re-render the season page |
 
 ## 4. Pages and the watch
 
 The **season page** (every race, its blocks, "you are here") renders on the triggers in [references/rituals.md](references/rituals.md) → Season page; race week adds the **race-day plan** ([references/season.md](references/season.md) section 7). Every new week, and every material mid-week change, becomes a **week page** from `week.json` ([schemas/week.schema.json](schemas/week.schema.json)), rendered per surface: terminal `week_page.py`, claude.ai with code `week_page.py --artifact` as an HTML artifact, any chat without code the chat template (rituals.md → Week page). The store keeps the week's JSON and record, never the rendered page.
 
-Then one question: **send all to the watch / key sessions only / change something / not now**; with no push-capable connector, **looks good (I'll make calendar/watch files) / change something**. A send answer pushes by [references/connectors/index.md](references/connectors/index.md) section 4; without a push-capable connector, `export_workouts.py` makes files ([references/connectors/files.md](references/connectors/files.md)).
+Then one question: **send all to the watch / key sessions only / change something / not now**; with no push-capable connector, **looks good (I'll make calendar/watch files) / change something**; in a chat without code, **looks good (I'll write a calendar file) / change something**. A send answer pushes by [references/connectors/index.md](references/connectors/index.md) section 4; without a push-capable connector, `export_workouts.py` makes files ([references/connectors/files.md](references/connectors/files.md)).
 
 ## 5. Hard rules
 

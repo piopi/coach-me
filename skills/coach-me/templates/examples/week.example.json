@@ -6,6 +6,10 @@
   "context": "Build block, week 2 of 3. Nine weeks to the spring half marathon.",
   "status": "draft",
   "units": "metric",
+  "if_then": [
+    "If work runs late on Thursday, strength is the 25-minute version at home.",
+    "If Sunday morning is taken, the long run moves to Saturday, fuelled, and the strides drop."
+  ],
   "days": [
     {
       "date": "2027-01-18",

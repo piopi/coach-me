@@ -346,7 +346,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 2)[2],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workspace")
-    ap.add_argument("--today", help="override today's date (YYYY-MM-DD)")
+    ap.add_argument("--today", help="override today's date (YYYY-MM-DD); default: today in coach.json's athlete.timezone, "
+                                    "else the system date. week_page.py and season_page.py use the same default and flag")
     a = ap.parse_args(argv)
     try:
         ws = wsl.Workspace(wsl.find(explicit=a.workspace))

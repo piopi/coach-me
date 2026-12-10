@@ -88,13 +88,51 @@ class FitRoundTripTest(unittest.TestCase):
 
     def test_cli_key_only(self):
         with tempfile.TemporaryDirectory() as tmp:
-            r = run("export_workouts.py", EXAMPLE_WEEK, "--out", tmp, "--only", "key", "--formats", "fit,ics")
+            out = Path(tmp) / "out"
+            r = run("export_workouts.py", EXAMPLE_WEEK, "--out", out, "--only", "key", "--formats", "fit,ics",
+                    "--no-write-back")
             self.assertEqual(r.returncode, 0, r.stderr)
-            files = sorted(p.name for p in Path(tmp).iterdir())
+            files = sorted(p.name for p in out.iterdir())
             self.assertEqual(files, ["2027-W03.ics", "2027-w03-sun-long.fit", "2027-w03-tue-threshold.fit"])
-            r = run("export_workouts.py", EXAMPLE_WEEK, "--out", tmp, "--sessions", "nope")
+            r = run("export_workouts.py", EXAMPLE_WEEK, "--out", out, "--sessions", "nope")
             self.assertEqual(r.returncode, 1)
             self.assertIn("unknown session id(s): nope", r.stderr)
+
+    def test_export_marks_sessions_exported(self):
+        """Exported sessions get watch.status exported with date and file names; the page says so; a second
+        export skips them; a moved one goes out again; --no-write-back leaves the file alone."""
+        import week_page
+        with tempfile.TemporaryDirectory() as tmp:
+            wk = Path(tmp) / "2027-W03.json"
+            wk.write_text(EXAMPLE_WEEK.read_text())
+            before = wk.read_text()
+            r = run("export_workouts.py", wk, "--out", Path(tmp) / "a", "--only", "key", "--no-write-back")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(wk.read_text(), before)
+            r = run("export_workouts.py", wk, "--out", Path(tmp) / "b", "--only", "key")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("marked 2 session(s) exported", r.stderr)
+            week, warnings = wm.load(wk)
+            s = {x["id"]: x for _n, _d, x in wm.all_sessions(week)}
+            w = s["tue-threshold"]["watch"]
+            self.assertEqual((w["status"], w["platform"], w["date"]), ("exported", "file", "2027-01-19"))
+            self.assertEqual(w["file"], "2027-w03-tue-threshold.fit, 2027-W03.ics")
+            self.assertEqual(s["wed-easy"]["watch"]["status"], "not_sent")
+            page, _ = week_page.render_html(week, wk.parent)
+            self.assertIn("Calendar/file exported", page)
+            self.assertNotIn("On your watch", page)
+            r = run("export_workouts.py", wk, "--out", Path(tmp) / "c", "--only", "key")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("nothing to export", r.stderr)
+            raw = json.loads(wk.read_text())
+            tue = next(d for d in raw["days"] if any(x["id"] == "tue-threshold" for x in d["sessions"]))
+            sess = tue["sessions"].pop(next(i for i, x in enumerate(tue["sessions"]) if x["id"] == "tue-threshold"))
+            raw["days"][3]["sessions"].append(sess)  # moved to Thursday
+            wk.write_text(json.dumps(raw))
+            self.assertTrue(any("moved after export" in x for x in wm.load(wk)[1]))
+            r = run("export_workouts.py", wk, "--out", Path(tmp) / "d", "--only", "key")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("marked 1 session(s) exported", r.stderr)
 
 
 if __name__ == "__main__":

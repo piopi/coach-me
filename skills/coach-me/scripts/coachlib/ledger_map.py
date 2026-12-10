@@ -312,7 +312,8 @@ def read_coach_sections(ws):
                        "last_sync_at": con.get("last_sync_at"),
                        "store": {"tier": store.get("mode"), "location_hint": store.get("ledger_path")}},
         "method": {"_updated_at": ts, "name": none_if_empty(meth.get("name")), "chosen_by": meth.get("chosen_by") or None,
-                   "why": none_if_empty(meth.get("why")), "adopted_on": meth.get("adopted_on") or None},
+                   "why": none_if_empty(meth.get("why")), "adopted_on": meth.get("adopted_on") or None,
+                   "variant": none_if_empty(meth.get("variant"))},
     }
 
 
@@ -1230,7 +1231,8 @@ def write_workspace(ws, L, config_extra=None):
         cfg["connector"]["last_sync_at"] = con["last_sync_at"]
     m = L["method"]
     cfg["method"] = {k: v for k, v in (("name", m.get("name") or ""), ("chosen_by", m.get("chosen_by") or ""),
-                                       ("why", m.get("why")), ("adopted_on", m.get("adopted_on"))) if v is not None}
+                                       ("why", m.get("why")), ("adopted_on", m.get("adopted_on")),
+                                       ("variant", m.get("variant"))) if v is not None}
     ob = L["onboarding"]
     cfg["onboarding"] = {"status": ob["status"], "last_step": ob.get("last_step", 9), "updated_at": ob.get("updated_at")}
     if L.get("conflicts") or "conflicts" in cfg.setdefault("ledger", {}):

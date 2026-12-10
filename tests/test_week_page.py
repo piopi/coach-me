@@ -83,13 +83,53 @@ class WeekPageTest(unittest.TestCase):
         rituals = (SKILL / "references" / "rituals.md").read_text()
         tpl = rituals[rituals.index("<!-- week-template -->"):rituals.index("<!-- /week-template -->")]
         for piece in (week_page.MD_LEGEND, week_page.MD_TABLE_HEAD, *week_page.MD_FIELDS, week_page.MD_PUSH,
-                      week_page.MD_NO_PUSH):
+                      week_page.MD_NO_PUSH, week_page.MD_NO_CODE, week_page.MD_IF_THEN, week_page.MD_NOTES):
             self.assertIn(piece, tpl)
         md = week_page.render_markdown(self.week)
-        for piece in (week_page.MD_LEGEND, week_page.MD_TABLE_HEAD, *week_page.MD_FIELDS):
+        for piece in (week_page.MD_LEGEND, week_page.MD_TABLE_HEAD, *week_page.MD_FIELDS, week_page.MD_IF_THEN):
             self.assertIn(piece, md)
+        # the if-then slot sits where the template puts it: after the session blocks, before the confirm line
+        self.assertLess(tpl.index(week_page.MD_IF_THEN), tpl.index(week_page.MD_PUSH))
+        self.assertGreater(tpl.index(week_page.MD_IF_THEN), tpl.index(week_page.MD_FIELDS[5]))
+        self.assertLess(md.index(week_page.MD_IF_THEN), md.index(week_page.MD_PUSH))
         for emoji, word in re.findall(r"(\S) (easy|steady|threshold|hard|strength|rest)", week_page.MD_LEGEND):
             self.assertIn(emoji, week_page.EMOJI.values(), word)
+
+    def test_if_then_and_notes_on_every_surface(self):
+        w = copy.deepcopy(self.week)
+        w["notes"] = "Club run moved to 7 pm."
+        md = week_page.render_markdown(w)
+        self.assertIn("- If work runs late on Thursday, strength is the 25-minute version at home.", md)
+        self.assertIn("**Notes:** Club run moved to 7 pm.", md)
+        for artifact in (False, True):
+            page, _ = week_page.render_html(w, artifact=artifact)
+            self.assertIn("If-then plans", page)
+            self.assertIn("If Sunday morning is taken, the long run moves to Saturday", page)
+            self.assertIn("Club run moved to 7 pm.", page)
+        w.pop("if_then")
+        w.pop("notes")
+        self.assertNotIn("If-then plans", week_page.render_html(w)[0])
+        self.assertNotIn(week_page.MD_IF_THEN, week_page.render_markdown(w))
+
+    def test_html_fallback_tiers_are_lettered_like_markdown(self):
+        page, _ = week_page.render_html(self.week)
+        md = week_page.render_markdown(self.week)
+        tue = next(s for _n, _d, s in wm.all_sessions(self.week) if s["id"] == "tue-threshold")
+        for f in tue["fallbacks"]:
+            letter = wm.tier_letter(f["tier"])
+            self.assertIn(f'<b class="tier">{letter}</b>, if {wm.lower_first(f["when"])}', page)
+            self.assertIn(f"   - {letter}, if {wm.lower_first(f['when'])}", md)
+
+    def test_browser_opens_only_on_a_terminal(self):
+        import types
+        from unittest import mock
+        args = lambda **k: types.SimpleNamespace(**{"open": False, "no_open": False, **k})  # noqa: E731
+        with mock.patch("sys.stdout.isatty", return_value=False):
+            self.assertFalse(week_page.should_open(args()))
+            self.assertTrue(week_page.should_open(args(open=True)))
+        with mock.patch("sys.stdout.isatty", return_value=True):
+            self.assertTrue(week_page.should_open(args()))
+            self.assertFalse(week_page.should_open(args(no_open=True)))
 
     def test_artifact_is_small_and_self_contained(self):
         with tempfile.TemporaryDirectory() as tmp:  # photos on disk must not be embedded in artifact mode

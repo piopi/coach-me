@@ -38,6 +38,23 @@ class WorkspaceToolTest(unittest.TestCase):
         self.assertEqual(self.cfg()["onboarding"]["status"], "complete")
         self.assertIsNone(self.cfg()["storage"]["ledger_path"])
 
+    def test_method_variant(self):
+        """method.variant (e.g. strict-polarized) lives in coach.json and shows on the card's Method line;
+        the brief sees no mismatch; a bad slug is refused; empty clears it."""
+        r = run("workspace_tool.py", "set", "method.name=80-20", "method.variant=strict-polarized", cwd=self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.cfg()["method"]["variant"], "strict-polarized")
+        self.assertIn("- **Method:** 80-20 (strict-polarized)\n", (self.ws / "coach-card.md").read_text())
+        r = run("session_brief.py", "--today", "2027-01-20", cwd=self.ws)
+        self.assertNotIn("Setup differs", r.stdout)
+        r = run("workspace_tool.py", "set", "method.variant=Strict Polarized", cwd=self.ws)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("strict-polarized", r.stderr)
+        r = run("workspace_tool.py", "set", "method.variant=", cwd=self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIsNone(self.cfg()["method"]["variant"])
+        self.assertIn("- **Method:** 80-20\n", (self.ws / "coach-card.md").read_text())
+
     def test_set_rejects_unknown_key_and_bad_value(self):
         before = (self.ws / "coach.json").read_text()
         for arg, msg in (("onboarding.stat=complete", "unknown key"), ("onboarding.status=done", "in_progress, complete"),

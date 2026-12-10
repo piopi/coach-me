@@ -17,7 +17,11 @@ stays light; --link-images always links. --artifact is the page for a chat artif
 code execution): printed to stdout, no photos inside, each exercise a text card with its cue and a
 link to its public free-exercise-db photo when it has a `ref`; no other outside resource.
 It carries <meta name="week" content="YYYY-Www"> so session_brief.py can tell when it is stale.
-"Today" (--today, else the system date) is marked when it falls in the week.
+"Today" (--today, else the date in the athlete's timezone of the workspace holding the week file, else the
+system date) is marked when it falls in the week; session_brief.py and
+season_page.py take the same --today, so pass one date to all three. The page opens in a browser only
+on an interactive terminal (or with --open); agents pass --no-open.
+The week's if_then plans and notes render under the days on every surface (HTML, --artifact, --markdown).
 
 Checks: errors fail (exit 1); warnings print and pass. --allow-incomplete turns missing content
 (a key session's fallbacks, a strength session's exercises) into warnings, so a confirmed week can be
@@ -69,7 +73,8 @@ FAMILY_COLOUR = {"run": "var(--i-easy)", "bike": "var(--i-steady)", "swim": "var
 EMBED_LIMIT = 500_000  # bytes of photos above which the page links them instead of embedding
 PHOTO_URL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/{ref}/{n}.jpg"  # exercise_images.py DB_IMG
 RACE_NOTE = "pacing, fuelling, go / no-go and bail rules are on your race page."
-WATCH_LABEL = {"not_sent": "Not on your watch yet", "sent": "On your watch", "updated": "Updated on your watch"}
+WATCH_LABEL = {"not_sent": "Not on your watch yet", "sent": "On your watch", "updated": "Updated on your watch",
+               "exported": "Calendar/file exported"}
 
 
 def icon(sport, cls="ic"):
@@ -255,8 +260,9 @@ def session_block(s, units, base_dir, link_images, warnings, artifact=False, out
     if s["intensity"] == "race" and not s.get("fallbacks"):
         parts.append(f'<p class="alt"><b>Race day:</b> {E(RACE_NOTE)}</p>')
     if s.get("fallbacks"):
-        tiers = "".join(f'<li value="{f["tier"]}"><b>{E(f["when"])}:</b> {E(f["do"])}</li>' for f in s["fallbacks"])
-        parts.append(f'<div class="fallback"><p>If the day is off, step down in this order</p><ol type="A">{tiers}</ol></div>')
+        tiers = "".join(f'<li><b class="tier">{wm.tier_letter(f["tier"])}</b>, if {E(wm.lower_first(f["when"]))}: {E(f["do"])}</li>'
+                        for f in s["fallbacks"])
+        parts.append(f'<div class="fallback"><p>If the day is off, step down in this order</p><ul class="tiers">{tiers}</ul></div>')
     w = s.get("watch")
     if w and s["sport"] not in ("rest",):
         parts.append(f'<p class="watch {w["status"]}">{E(WATCH_LABEL[w["status"]])}</p>')
@@ -353,8 +359,11 @@ border:1.5px solid var(--c)}
 .steplist{margin:.5rem 0 0;padding-left:1.3rem;font-size:.9rem}.steplist li{margin:.1rem 0}
 .alt{font-size:.92rem;margin:.6rem 0}
 .fallback{background:color-mix(in srgb,var(--i-tempo) 14%,var(--card));border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem}
-.fallback p{margin:0 0 .25rem;font-weight:600}.fallback ol{margin:0;padding-left:1.3rem}
-.watch{font-size:.8rem;color:var(--muted);margin:.6rem 0 0}.watch.sent,.watch.updated{color:var(--accent);font-weight:600}
+.fallback p{margin:0 0 .25rem;font-weight:600}.fallback ul{margin:0;padding-left:0;list-style:none}
+.tier{display:inline-block;min-width:1.3rem;text-align:center;border-radius:6px;background:var(--card);margin-right:.1rem}
+.ifthen{margin-top:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem}
+.ifthen h2{font:650 1.05rem var(--display);margin:0 0 .4rem}.ifthen ul{margin:0;padding-left:1.2rem}.ifthen p{margin:.5rem 0 0}
+.watch{font-size:.8rem;color:var(--muted);margin:.6rem 0 0}.watch.sent,.watch.updated,.watch.exported{color:var(--accent);font-weight:600}
 table.ex{width:100%;border-collapse:collapse;font-size:.88rem;margin:.8rem 0}
 .ex th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;padding:.3rem .4rem;border-bottom:1.5px solid var(--line)}
 .ex td{padding:.45rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}.ex td.n{white-space:nowrap}
@@ -401,6 +410,9 @@ MD_TABLE_HEAD = "| Day | Session | Time | Effort |"
 MD_FIELDS = ("**Purpose:**", "**Targets:**", "**Steps:**", "**Shape:**", "**Swap:**", "**If the day is off:**")
 MD_PUSH = "**Happy with it?** Reply: **send all**, **key sessions only**, **change something** or **not now**."
 MD_NO_PUSH = "**Happy with it?** Reply: **looks good** (I'll make calendar/watch files) or **change something**."
+MD_NO_CODE = "**Happy with it?** Reply: **looks good** (I'll write a calendar file) or **change something**."
+MD_IF_THEN = "**If-then plans:**"
+MD_NOTES = "**Notes:**"
 EMOJI = {"rest": "⬜", "recovery": "🟩", "easy": "🟩", "steady": "🟨", "tempo": "🟧", "threshold": "🟧",
          "vo2": "🟥", "race": "🟥", "strength": "🟪", "mobility": "🟪"}
 BAR_WIDTH = 24
@@ -416,6 +428,16 @@ def watch_push_for(path):
         return False
 
 
+def plans_block(week):
+    """The week's if-then plans and notes (week.json if_then, notes) as one section; empty when neither is set."""
+    items = "".join(f"<li>{E(x)}</li>" for x in week.get("if_then", []))
+    plans = f'<h2>If-then plans</h2><ul>{items}</ul>' if items else ""
+    notes = f'<p><b>Notes:</b> {E(week["notes"])}</p>' if week.get("notes") else ""
+    if not (plans or notes):
+        return ""
+    return f'<section class="ifthen" aria-label="If-then plans">{plans}{notes}</section>'
+
+
 def render_html(week, base_dir=Path("."), link_images=False, today=None, push=True, artifact=False, out_dir=None):
     """Return (html, warnings). today: the date to mark (None: no mark). push: the athlete's connector can
     send workouts to the watch (coach.json connector.watch_push); the confirm footer asks accordingly.
@@ -428,6 +450,7 @@ def render_html(week, base_dir=Path("."), link_images=False, today=None, push=Tr
         warnings.append(f"exercise photos total {photo_bytes(week, base_dir) // 1000} KB (over {EMBED_LIMIT // 1000} KB): "
                         "linked instead of embedded; keep the page next to its images folder")
     title = week.get("title") or f"Week of {date_range(week)}"
+    ifthen = plans_block(week)
     days = "".join(day_block(n, d, day, units, base_dir, link_images, warnings, today, artifact, out_dir)
                    for n, d, day in wm.days_with_dates(week))
     ctx = f'<p class="ctx">{E(week["context"])}</p>' if week.get("context") else ""
@@ -446,7 +469,7 @@ def render_html(week, base_dir=Path("."), link_images=False, today=None, push=Tr
 {skyline(week, today)}{legend(week)}
 {totals_bar(week)}
 <section class="days" aria-label="Each day"><h2>Each day and what it does</h2>{days}</section>
-{confirm}
+{ifthen}{confirm}
 </main>{f"<script>{JS}</script>" if confirm else ""}</body></html>
 """
     return page, warnings
@@ -469,7 +492,7 @@ def effort_cell(s):
 
 def render_markdown(week, push=True):
     """The chat template of references/rituals.md (Week page): header, legend, 7-day table, then one
-    block per key, strength or race session, then the confirm line."""
+    block per key, strength or race session, then the if-then plans and notes, then the confirm line."""
     units = week["units"]
     lines = [f"## {week.get('title') or 'Week of ' + date_range(week)}: {week['objective']}"]
     if week.get("context"):
@@ -520,9 +543,20 @@ def render_markdown(week, push=True):
         if s.get("fallbacks"):
             lines.append(f"- {MD_FIELDS[5]}")
             lines += [f"   - {wm.tier_letter(f['tier'])}, if {wm.lower_first(f['when'])}: {f['do']}" for f in s["fallbacks"]]
+    if week.get("if_then"):
+        lines += ["", MD_IF_THEN] + [f"- {x}" for x in week["if_then"]]
+    if week.get("notes"):
+        lines += ["", f"{MD_NOTES} {week['notes']}"]
     if week.get("status") not in ("confirmed", "done"):
         lines += ["", MD_PUSH if push else MD_NO_PUSH]
     return "\n".join(lines) + "\n"
+
+
+def should_open(a):
+    """Open the written page in a browser: --open always; --no-open never; else only on an interactive terminal."""
+    if a.open:
+        return True
+    return not a.no_open and sys.stdout.isatty()
 
 
 def main(argv=None):
@@ -538,8 +572,12 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="validate only")
     ap.add_argument("--allow-incomplete", action="store_true",
                     help="missing fallbacks or exercises are warnings, not errors (mid-week edits)")
-    ap.add_argument("--today", help="date to mark as today, YYYY-MM-DD (default: system date)")
-    ap.add_argument("--no-open", action="store_true", help="don't open the page in a browser")
+    ap.add_argument("--today", help="date to mark as today, YYYY-MM-DD (default: today in the athlete's timezone from "
+                                    "the workspace's coach.json, else the system date; same as session_brief.py)")
+    ap.add_argument("--no-open", action="store_true",
+                    help="don't open the page in a browser; recommended for agents re-rendering or checking a page "
+                         "(nothing opens anyway when stdout is not a terminal, unless --open)")
+    ap.add_argument("--open", action="store_true", help="open the page even when stdout is not a terminal")
     ap.add_argument("--watch-push", choices=["yes", "no"],
                     help="confirm footer: offer sending to the watch (yes) or just looks good / change something (no); "
                          "default: coach.json connector.watch_push of the workspace holding the week file, else no")
@@ -547,7 +585,7 @@ def main(argv=None):
                     help="reference exercise photos by path instead of embedding them (automatic above 500 KB of photos)")
     a = ap.parse_args(argv)
     try:
-        today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+        today = dt.date.fromisoformat(a.today) if a.today else wsl.today_for(a.week)
     except ValueError:
         print(f"error: --today {a.today!r} is not YYYY-MM-DD", file=sys.stderr)
         return 2
@@ -586,7 +624,7 @@ def main(argv=None):
         print(f"cannot write {out}: {e}", file=sys.stderr)
         return 2
     print(out)
-    if not a.no_open and not a.artifact:
+    if should_open(a) and not a.artifact:
         webbrowser.open(out.resolve().as_uri())
     return 0
 

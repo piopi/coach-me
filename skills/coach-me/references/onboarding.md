@@ -4,7 +4,7 @@ Read when: no store was found and the athlete is new ("I'm new"), an onboarding 
 
 Onboarding turns a stranger into an athlete you can coach tomorrow morning. The athlete may be a sub-3 marathoner or someone who has never heard the word "threshold"; the flow is the same, only the depth of each answer changes. Run the ten steps in order. Each ends on a **done when** line; the step is finished only when that line is true. First-timers and athletes with no watch data take the **short path** (below): the same steps in at most four rounds.
 
-**The first message.** Never open with a storage question. If their first message asks something direct ("can I run today?"), answer it in a line, then start step 1. Where the coach file lives is settled at step 8, after they've seen what the coach does.
+**The first message.** Never open with a storage question. If their first message asks something direct ("can I run today?"), answer it in a line, then start step 1. "Plan my week" gets a week in the first answer (Plan my week first, below). Where the coach file lives is settled at step 8, after they've seen what the coach does.
 
 **Who decides.** The athlete owns their schedule, goals and medical facts: ask. You own the method when they don't name one, the block, the week and every target: decide and say why in a sentence (`character.md`, Decision rights).
 
@@ -38,9 +38,18 @@ Use it when they have no watch data, or are just starting (under a year of regul
 | 3 | Event or goal (with its date) · which days · time per week · long-session day | the method question (the coach picks, step 6), round 6 (strength: the rule below), the gap question |
 | 4 | The watch question on week 1 (step 9), or "looks good / change something" with no watch | |
 
-**Strength on the short path:** a beginner whose time per week is the limit starts strength after week 1. Week 1 holds only the run (or walk-run) sessions, so the habit lands first; strength (home bodyweight, `methods/default-pyramidal.md`) enters in week 2 after the round-6 question, asked in the week-1 review.
+**Strength on the short path:** week 1 includes strength only when they said they already do it (round 1's sports answer "Strength or gym"), placed by `sports/strength.md`, Placement. Otherwise week 1 holds only the run (or walk-run) sessions, so the habit lands first, and strength (home bodyweight, `methods/default-pyramidal.md`) enters in week 2 after the round-6 question, asked in the week-1 review.
 
 Chat mode adds the store setup at step 8 as one line inside round 4's reply, not a round of its own.
+
+### Plan my week first (no store yet)
+
+When a new athlete's first ask is "plan my week", the week is the first answer; onboarding runs around it.
+
+1. **Minimum facts:** the goal (race and date, or "no race, fitter"), one fitness anchor (a recent race time, their easy pace, or for feel-only athletes how much they run now), and their days and time caps. Ask only the missing ones, in one batch (first-timers: round 1's "can you run 10 minutes without stopping?" stands in for the anchor).
+2. **Same turn, a provisional week:** the week by Which week to plan (step 9), sized by `planning.md` section 6 (Week 1 with a new athlete), every pace through the sanity check and every target from those facts; what isn't known yet is written as effort in words. Render it for the surface (`rituals.md`, Week page) as a `draft`, say in one line that it is provisional until the rest of setup, and show the season page with it when a race is known (step 9 shows both together).
+3. **Then the rest, around the week:** the remaining rounds (connector and history, interview, method, schedule) fill in over the next replies; each answer that changes the week changes it in the same reply. The week is confirmed and goes to the watch only after the steps' done-when lines hold, or on their explicit yes with what's known.
+4. **The store question is asked once.** Put it in one line beside the week ("Where should I keep your plan? Google Drive / a file you re-attach / later"). "Later" is a full answer: keep the working copy, never ask again this session, and at session end save by the fallback for the surface (`storage/index.md`, When to save) without a second question.
 
 A connector that needs account setup (an intervals.icu account, a COROS sign-in) can blow the budget: offer "connect later" and carry on in feel-only mode (below).
 
@@ -213,15 +222,17 @@ Done when the store holds the working copy and a read-back confirmed it (workspa
 ## Step 9. First block, week 1, the watch question
 
 1. **Season and first block.** Build the whole season from the calendar (`season.md` section 6): every race, a build to each A race, recovery and transitions between peaks, the off-season after the last one. Write the first block in full: purpose in one line, start and end dates, weekly template, 2-3 anchor sessions with their progression rule, exit criteria, and the test that opens or closes it. A first-timer's first block is the foundation block in `methods/default-pyramidal.md`, First-timers.
-2. **Season page, before week 1.** Write the season file (`data/plans/season.json` in workspace mode) and render it (`season.md` section 7). Walk the athlete through it in three or four lines: where today sits, the block they're starting and its purpose, each race with its tier and first checkpoint. Their corrections to dates or priorities are theirs to make; fix the season before week 1 is built on it.
-3. **Week 1.** Start from the baseline: at or below their last 4 weeks' volume, every run inside the spike guard, the life-load variant from round 3 (`planning.md` section 9). This rule beats a named plan's week 1: when the book's first week is bigger, run the athlete's level and close the gap through the block (`methods/index.md`, Named plans). Put the first test or checkpoint on the calendar (usually the block's opening test) and the progress board's first markers with their next test date.
-   - **Onboarding Monday to Wednesday:** week 1 is the current week, from tomorrow; the days already gone are marked rest.
-   - **Thursday or later:** the rest of this week is an easy **bridge**, written as its own week record and `week.json` like any week (so session start sees a plan), and week 1 starts Monday.
+2. **Season page, with week 1.** Write the season file (`data/plans/season.json` in workspace mode) and render it (`season.md` section 7). Showing the season and week 1 together in one turn is fine at onboarding: the season first, then the week. Walk the athlete through the season in three or four lines: where today sits, the block they're starting and its purpose, each race with its tier and first checkpoint. Their corrections to dates or priorities are theirs to make, and a correction applies to both: fix the season, then rebuild the week on it in the same reply.
+3. **Week 1.** Sized by `planning.md` section 6 (Week 1 with a new athlete: at or below the last-4-weeks volume, or the plan's progression when they are mid-plan), every run inside the spike guard, the life-load variant from round 3 (`planning.md` section 9). When a named book's first week is bigger, run the athlete's level and close the gap through the block (`methods/index.md`, Named plans). Put the first test or checkpoint on the calendar (usually the block's opening test) and the progress board's first markers with their next test date.
+
+   **Which week to plan** (the one rule; today is the session brief's Today line, which `week_page.py` and `season_page.py` share through `--today`):
+   - **Today is Monday to Wednesday:** plan the current ISO week. It is week 1 (or, already in a plan, the plan's week N); the days already gone are marked rest, or carry what they really did.
+   - **Thursday to Sunday:** the rest of this week is a **bridge**: easy running for a new athlete, the rest of the plan's week N as written (after the checks) for one already in a plan. Write it as its own week record and `week.json` (status `confirmed`, objective starting "Bridge:"), so session start sees a plan and never flags NO PLAN. Week 1 (or the plan's week N+1) starts Monday.
 4. **Week page.** Write `week.json` and render it for the surface (`rituals.md`, Week page). Explain it through the one weekly shape ("Tue easy with strides, Thu steady, Sat long run, everything else easy; strength Mon and Wed").
-5. **Watch question**, one round: send all to the watch / key sessions only / change something / not now. Only on a send answer, push by `connectors/index.md` section 4. No push-capable connector: "looks good (I'll make calendar/watch files) / change something", and "looks good" gets the export files (`connectors/files.md`); no watch at all: "looks good / change something".
+5. **Watch question**, one round: send all to the watch / key sessions only / change something / not now. Only on a send answer, push by `connectors/index.md` section 4. No push-capable connector: "looks good (I'll make calendar/watch files) / change something", and "looks good" gets the export files (`connectors/files.md`); a chat without code: "looks good (I'll write a calendar file) / change something"; no watch at all: "looks good / change something".
 6. **Write**: season plan and race records, block, week record (`draft`, then `confirmed` on their yes), zones, progress board, and decisions (method, first block, zone derivation, week 1 volume) with their data and revisit dates. Save and read back.
 
-Done when the season page was shown before week 1, the week record is `confirmed` (or `draft` with "not now"), any push is recorded with its watch IDs, and the save read back.
+Done when the season page was shown with or before week 1, the week record is `confirmed` (or `draft` with "not now"), any push is recorded with its watch IDs, and the save read back.
 
 ## Step 10. Closing message
 
@@ -254,9 +265,9 @@ They bring a plan they're following (a book plan, an app, a coach's PDF). Adopt 
 
 1. **Ask for the plan** in the goals round: its name or a paste, photo or file of the remaining weeks, and which week they're in. A named book plan maps to its method file (`methods/index.md`, Named plans).
 2. **Import what's left, not what's gone.** Write the remaining weeks as the season and current block (the plan's phases become blocks, its race the A race), each marked `assumed` in the decisions log: "imported from <plan>, week N of M; not yet checked against their data". The weeks already done are not invented as logs: the history sync (step 3) and the connector are their record; with no data, the week record says "before onboarding: followed <plan>, not logged".
-3. **This week is the plan's week N**, written as `week.json` from the plan's sessions, passed through the spike guard, the pace sanity check and their zones; anything that fails is changed and said in one line.
+3. **This week is the plan's week N, or a bridge** by Which week to plan (step 9), written as `week.json` from the plan's sessions, passed through the spike guard, the pace sanity check and their zones; anything that fails is changed and said in one line. Volume continues their progression (`planning.md` section 6, Week 1 with a new athlete), not the 4-week mean.
 4. **The first weekly review checks reality against the plan**: what they really ran in the last weeks (from the sync) against what the plan asked, the gap named in two lines, and the next block keeps the plan, adjusts it, or replaces it, as a coach decision with its why.
-5. Render the season page (`rituals.md`, Season page) so they see the rest of the plan as blocks before week N's page.
+5. Render the season page (`rituals.md`, Season page) so they see the rest of the plan as blocks, together with week N's page.
 
 ### They connect later
 
@@ -286,7 +297,7 @@ Coaching starts only when every line is true in the store. A line can be satisfi
 - [ ] **Goals**: every race this season with sport, date and priority (A/B/C); each A and B goal with Dream, Target, Floor, at least one dated checkpoint and odds label
 - [ ] **Method**: name, chosen by athlete or coach, why, date
 - [ ] **Schedule**: available days, long day, hours per week, max weekday session, time of day, strength preference, fixed sessions, life load
-- [ ] **Season and block**: season plan covering every race on the calendar, rendered as the season page before week 1; current block with purpose, dates, template, anchors, exit criteria
+- [ ] **Season and block**: season plan covering every race on the calendar, rendered as the season page with or before week 1; current block with purpose, dates, template, anchors, exit criteria
 - [ ] **Week 1**: `week.json` rendered as a week page; week record `confirmed`, or `draft` after "not now"; watch IDs if pushed
 - [ ] **Progress board**: first markers with baseline (or "pending test") and next test date
 - [ ] **Decisions log**: method, first block, zone derivation, week 1 volume, each with data and revisit date

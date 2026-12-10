@@ -38,8 +38,9 @@ One rule, in this order:
 1. **On a hard day**, after the run (same session) or at least 3 h later. Easy days stay easy and the next quality session is protected; with 3+ h between them, concurrent training showed no significant blunting (Schumann 2022).
 2. **Never the day before the long run or a key session.**
 3. **Capped weekdays** (the card's weekday cap, counted per day unless the athlete said per session, `../planning.md` section 3): when the hard day's run plus a full session won't fit, strength is the 20-25 min minimum dose (below) after that run; when even that won't fit, the minimum dose stands alone on an easy day that isn't the day before the long run or a key session.
-4. **Equipment** (the card's strength preference: gym, dumbbells or kettlebells at home, bodyweight only) picks the version: gym, barbell or trap bar; dumbbells, the dumbbells-only rule (Programming); bodyweight only, unilateral lifts with slow eccentrics, pauses and plyometrics, which keeps the habit but sits below the effective dose: say so once and suggest one heavy item (a pair of adjustable dumbbells, a gym day).
-5. Tie it to a fixed weekly cue (after a set run or ride) so it becomes habit; one missed day does not derail a habit (Lally 2010).
+4. **Capped training days** (they train at most N days a week, e.g. 5): strength shares a run day, after that day's hard run (rule 1, or the minimum dose by rule 3), and never takes one of their rest days.
+5. **Equipment** (the card's strength preference: gym, dumbbells or kettlebells at home, bodyweight only) picks the version: gym, barbell or trap bar; dumbbells, the dumbbells-only rule (Programming); bodyweight only, unilateral lifts with slow eccentrics, pauses and plyometrics, which keeps the habit but sits below the effective dose: say so once and suggest one heavy item (a pair of adjustable dumbbells, a gym day).
+6. Tie it to a fixed weekly cue (after a set run or ride) so it becomes habit; one missed day does not derail a habit (Lally 2010).
 
 - **Recovery weeks:** cut sets, keep the load. Bodyweight-only sessions are below the effective dose.
 - **Taper:** cut volume across the last 2-3 weeks; no heavy legs in the last 7-10 days before an A-race.

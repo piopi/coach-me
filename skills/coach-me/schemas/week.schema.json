@@ -21,7 +21,13 @@
     "status": {"type": "string", "enum": ["draft", "confirmed", "done"]},
     "units": {"type": "string", "enum": ["metric", "imperial"]},
     "days": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/day"}},
-    "notes": {"type": "string"}
+    "notes": {"type": "string", "description": "Free notes for the athlete, shown under the week (page, artifact, markdown)"},
+    "if_then": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {"type": "string", "minLength": 1, "maxLength": 200},
+      "description": "This week's 2-3 if-then plans for the likely obstacles (references/planning.md section 9), e.g. 'If work runs late Thursday, strength is the 25-min home version'"
+    }
   },
   "$defs": {
     "day": {
@@ -184,7 +190,11 @@
       "required": ["status"],
       "additionalProperties": false,
       "properties": {
-        "status": {"type": "string", "enum": ["not_sent", "sent", "updated"]},
+        "status": {
+          "type": "string",
+          "enum": ["not_sent", "sent", "updated", "exported"],
+          "description": "sent / updated: pushed to the watch by a connector; exported: written to an import file by export_workouts.py (the athlete imports it)"
+        },
         "platform": {"type": "string"},
         "external_id": {
           "type": ["string", "null"],
@@ -194,8 +204,9 @@
         "date": {
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "The day it was pushed for; week_page.py --check warns when the session has moved off it"
-        }
+          "description": "The day it was pushed or exported for; week_page.py --check warns when the session has moved off it"
+        },
+        "file": {"type": "string", "description": "Export file names (exported status), comma-separated, e.g. '2027-w03-tue-threshold.fit, 2027-W03.ics'"}
       }
     }
   }

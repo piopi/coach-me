@@ -114,6 +114,9 @@ def check(week, allow_incomplete=False):
             if w.get("status") in ("sent", "updated") and w.get("date") and w["date"] != day["date"]:
                 warnings.append(f"{p}: '{s['id']}' moved after push (on the watch for {w['date']}, now {day['date']}): "
                                 "update or delete on the watch")
+            elif w.get("status") == "exported" and w.get("date") and w["date"] != day["date"]:
+                warnings.append(f"{p}: '{s['id']}' moved after export (file made for {w['date']}, now {day['date']}): "
+                                "re-export it and tell the athlete to replace the old file or calendar event")
             tiers = [f["tier"] for f in s.get("fallbacks", [])]
             if tiers != sorted(set(tiers)):
                 errors.append(f"{p}.fallbacks: tiers must be unique and ascending, got {tiers}")

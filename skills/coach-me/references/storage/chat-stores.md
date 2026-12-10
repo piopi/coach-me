@@ -29,8 +29,17 @@ The same folder serves claude.ai and ChatGPT when both can write to the store, s
 
 1. **Detect** the store tools loaded in this chat by their names (Drive, OneDrive or Microsoft 365, Dropbox, Box, Notion, GitHub, anything with read, write and list). None: offer the one most likely to work on this surface from the table, as a one-line how-to ("+ menu → Connectors → Google Drive"), and offer the zip or Ledger fallback in the same line.
 2. **Propose** where to keep the folder in one line ("I'll keep your coaching folder in Google Drive → coach-me, so any chat can pick it up."). The athlete owns this choice.
-3. **Create** `coach-me/`, then write `coach-card.md`, `coach.json` and the files onboarding filled (`index.md`, Record map). Skip empty templates: a missing file reads as empty. Every path is the terminal path.
-4. **Test write and read back**: read `coach-card.md` back and check its Setup. A failed create or read-back falls to the next store, then to the zip or Ledger, said in one line.
+3. **Create** `coach-me/`, then write exactly these files, each with what onboarding filled (shapes: `index.md`, Record map; every path is the terminal path):
+
+   | When | Files |
+   |---|---|
+   | Setup (step 8) | `coach-card.md`, `coach.json`, `data/athlete/profile.md`, `data/athlete/status.md`, `data/athlete/goals.md`, `data/athlete/portrait.md`, `data/plans/zones.md` |
+   | Season and week 1 (step 9) | `data/plans/season.json`, `data/plans/season.md`, `data/plans/block-current.md`, `data/plans/weeks/YYYY-Www.json` and `.md` (and the bridge week's pair when there is one), `data/progress-board.md`, `data/races/<slug>.json` for a race with a plan |
+   | The first decision (usually the method, step 6) | `data/decisions-log.md`; after that, decisions go into the day's log file (`workspace.md`, Day rows) |
+   | Their first use | `data/training-log/YYYY/MM/YYYY-MM-DD.md` (first activity or check-in), `data/readiness-log.md` (first fold), `data/strength/` (first strength program) |
+
+   Skipped as empty templates: the READMEs, `data/plans/workout-bank.md`, `data/plans/blocks/`, `data/races/_race-plan.template.json`, the strength files until strength is programmed. A missing file reads as empty.
+4. **Test write and read back**: read back the first line of each file you created and check it is what you wrote (`# Coach card: <name>`, `{` for JSON, the file's `#` title), then check `coach-card.md`'s Setup. A failed create or read-back falls to the next store, then to the zip or Ledger, said in one line.
 5. **Write the card's Setup**: watch connector, storage location (`google-drive:coach-me/`, `onedrive:coach-me/`, `dropbox:coach-me/`, `box:coach-me/`, `notion:coach-me`, `github:<repo>/coach-me/`), Sheet log or `none`, units, timezone, method; the same values in `coach.json` (`storage.location`, `storage.sheet`).
 6. **Tell them** in two lines where their folder lives, and that they can paste the card into this app's standing instructions (Claude Project instructions; ChatGPT custom instructions or a Project's instructions) so every new chat knows them and where to look (`index.md`, Coach card).
 

@@ -18,6 +18,9 @@ set          writes known coach.json keys (dotted), all or nothing; prints old -
                storage.ledger_path      where the chat copy of the Ledger lives (a file, or a folder of
                                         athlete-ledger-*.json, e.g. a synced Drive folder); null clears it
                method.name              a file name in references/methods/ (without .md)
+               method.variant           a named variant of the method, e.g. strict-polarized (80-20.md,
+                                        Intensity distribution); empty clears it. Shown on the card's
+                                        Method line: "80-20 (strict-polarized)"
                method.chosen_by         athlete | coach
                method.why               one line: why this method for this athlete
                method.adopted_on        YYYY-MM-DD
@@ -29,7 +32,7 @@ set          writes known coach.json keys (dotted), all or nothing; prints old -
                                         session start pulls only newer activities
              Setting any onboarding.* key also stamps onboarding.updated_at. coach.json is the home of the
              setup facts; setting connector.primary, storage.location, storage.sheet, athlete.units,
-             athlete.timezone or method.name also rewrites that line of coach-card.md's Setup section.
+             athlete.timezone, method.name or method.variant also rewrites that line of coach-card.md's Setup section.
 card-sync    makes coach-card.md agree with coach.json: creates it from the template when missing (Bio,
              Preferences, Personal rules and What works for me left for the coach to fill), adds any
              template section an older card lacks, then rewrites its Setup lines from coach.json. Prints
@@ -139,6 +142,13 @@ def _method(v):
     return v
 
 
+def _variant(v):
+    v = v.strip()
+    if v and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v):
+        raise ValueError("is a short slug like strict-polarized (empty clears it)")
+    return v or None
+
+
 KEYS = {
     "onboarding.status": _choice("in_progress", "complete"),
     "onboarding.last_step": _step,
@@ -147,6 +157,7 @@ KEYS = {
     "storage.sheet": _sheet,
     "storage.ledger_path": _nullable_text,
     "method.name": _method,
+    "method.variant": _variant,
     "method.chosen_by": _choice("athlete", "coach"),
     "method.why": _text,
     "method.adopted_on": _date,
@@ -207,7 +218,7 @@ def cmd_set(ws, pairs):
     if any(k.startswith("onboarding.") for k, _ in changes):
         cfg.setdefault("onboarding", {})["updated_at"] = now_iso()
     write_config(ws, cfg)
-    mirrored = {key for _label, key in wsl.CARD_SETUP}
+    mirrored = {key for _label, key in wsl.CARD_SETUP} | wsl.CARD_SETUP_ALSO
     if any(k in mirrored for k, _ in changes):
         card = ws.path("card")
         if card.exists():

@@ -109,5 +109,25 @@ class MinimalLedgerExample(unittest.TestCase):
             self.assertEqual((cfg["rev"], cfg["parent_rev"]), (L["rev"], L["parent_rev"]))
 
 
+    def test_minimal_save_validates(self):
+        """'Minimal save': the minimal valid Ledger with the doc's week_current snippet, rev bumped, validates."""
+        text = DOC.read_text()
+        base = json.loads(re.search(r"^## Minimal valid Ledger\n.*?```json\n(.*?)```", text, re.M | re.S).group(1))
+        m = re.search(r"^## Minimal save \(chat without code\)\n.*?```json\n(.*?)```", text, re.M | re.S)
+        self.assertIsNotNone(m, "ledger.md has no '## Minimal save' json block")
+        snippet = json.loads(m.group(1))
+        self.assertEqual(set(snippet), {"week_current"})
+        base.update(snippet)
+        base["parent_rev"], base["rev"] = base["rev"], base["rev"] + 1
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "athlete-ledger.json"
+            f.write_text(json.dumps(base))
+            r = run("ledger.py", "validate", f)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            base["week_current"]["week"]["days"].pop()  # a broken week fails: the check is real
+            f.write_text(json.dumps(base))
+            self.assertNotEqual(run("ledger.py", "validate", f).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

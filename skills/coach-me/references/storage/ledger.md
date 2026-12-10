@@ -34,7 +34,7 @@ Field names are exact (the schema rejects any other key). Every section also car
 | `health` | `conditions[]` {`id`, `status` (`active` / `history` / `prevention`), `note`, `since`, `updated_at`}, `medications_affecting_training[]` {`name_or_class`, `effect`, `since`} (optional, athlete-owned), `illness_now` {`value`, `date`}, `injury_flags` | |
 | `schedule` | `available_days`, `blocked_days`, `long_day`, `quality_days`, `hours_per_week`, `max_session_min`, `max_weekday_minutes`, `time_of_day`, `strength_pref`, `fixed_sessions[]` {`day`, `time`, `what`}, `life_load` {`value` 1-5, `date`} | |
 | `connectors` | `primary`, `watch_push`, `last_sync_at`, `store` {`tier`, `location_hint`} | |
-| `method` | `name`, `chosen_by` (`athlete` / `coach`), `why`, `adopted_on` | |
+| `method` | `name`, `chosen_by` (`athlete` / `coach`), `why`, `adopted_on`, `variant` (e.g. `strict-polarized`) | |
 | `goals[]` | `id`, `type` (`race` / `non_race`), `priority` (A/B/C), `name`, `date`, `sport`, `distance_m`, `dream` / `target` / `floor` {`time_s`, `text`}, `odds_label`, `checkpoints[]` {`date`, `marker`, `value`, `status`}, `updated_at` | |
 | `zones` | `anchor` {`type`, `value`, `source`, `tested_on`}, `hr[]` {`zone`, `words`, `low`, `high`, `hr_na`, `rpe`}, `pace[]` {`zone`, `low_s_per_km`, `high_s_per_km`}, `power[]` {`zone`, `low`, `high`}, `swim[]` {`zone`, `low_s_per_100m`, `high_s_per_100m`}, `reanchor_history[]` {`date`, `old`, `new`, `reason`} | history: last 5 |
 | `season` | `id`, `year`, `objective`, `calendar[]` (goal ids of the season's races, in date order), `blocks[]` {`id`, `name`, `purpose`, `start`, `end`, `exit_criteria`, `status` (`planned` / `active` / `done` / `extended` / `cut`), `exit_result`, `phase` (`base` / `build` / `peak` / `taper` / `recovery` / `bridge` / `transition`), `emphasis` (`run` / `trail` / `bike` / `swim` / `triathlon` / `strength` / `mixed`)} | blocks: current, next, one past in full; older reduced |
@@ -64,7 +64,7 @@ Types and values the schema accepts, for a surface writing the JSON itself (anyt
 - `profile`: `units` `metric` / `imperial` (required); `experience_level` `new` / `returning` / `regular` / `experienced` / `competitive` / null; `birth_year`, `max_hr`, `resting_hr_baseline` integers; `languages`, `sports`, `modules_on` arrays of strings.
 - `schedule`: day lists are arrays of day names (`["Tue", "Thu"]`); `fixed_sessions[]` {`day`, `time` (`"18:30"` or null), `what`}; free text that isn't a session, such as "none", is one item with `day` `""` and the text in `what`; `life_load.value` an integer 1-5.
 - `connectors`: `primary` the connector (`strava`, `garmin`, `coros`, `polar`, `suunto`, `wahoo`, `apple-health`, `intervals-icu`, `files`, `manual`, `none`); `watch_push` true only when that connector can put workouts on the watch; `store.tier` where this copy lives: `workspace` / `workspace+ledger` when it was exported from a coaching folder (local, cloud store or zip), `download` on the Ledger fallback, `drive` / `notion` for a Ledger file kept in a store (setups from before the folder); `store.location_hint` a file name, a page title or a storage location like `google-drive:coach-me/`.
-- `method.chosen_by`: `athlete` / `coach` / null.
+- `method.chosen_by`: `athlete` / `coach` / null; `method.variant` a slug such as `strict-polarized`, or null.
 - `goals[]`: `type` `race` / `non_race`; `priority` `A` / `B` / `C` / null; `distance_m` metres; `dream`, `target`, `floor` each {`time_s` seconds or null, `text` as the athlete says it}; `odds_label` `stretch bet` / `on the edge` / `on track` / `in the bag` / null; checkpoint `status` `pending` / `met` / `partial` / `missed`.
 - `zones`: bpm, s/km, watts, s/100m. An open-ended zone leaves one end null: Z1 {`low`: null, `high`: 131} is the workspace cell `<= 131`, Z5 {`low`: 173, `high`: null} is `>= 173`. A pace-only athlete's zone (no HR) carries `hr_na`: true for the cell `n/a` and `rpe` for the RPE column (`../science/zones-and-tests.md`, Pace-only athletes); both are omitted otherwise.
 - `season`: the race calendar is `calendar` (goal ids in date order), never `races`; the races themselves are the top-level `races[]`. `blocks[].exit_criteria` is an array of strings, one per criterion; `phase` and `emphasis` take the values in the Sections table; `status` `planned` / `active` / `done` / `extended` / `cut`; `exit_result` `hit`, `partial`, `missed` or `cut`, optionally followed by `: ` and a note.
@@ -110,6 +110,31 @@ A new athlete in chat, before anything is known beyond a first name and a goal. 
  "summaries": {},
  "conflicts": []
 }
+```
+
+## Minimal save (chat without code)
+
+Writing every section in full by hand is slow and error-prone. Without code, save the **minimal save** instead:
+
+- **Envelope** bumped per the save sequence (`rev`, `parent_rev`, `updated_at`, `updated_by`).
+- **Sections changed this session**, written in full, with their `_updated_at`.
+- **Every other section** copied unchanged from the Ledger you loaded; on a first save, its empty form from the minimal valid Ledger above (`{}`, `[]`, `null`).
+- **`week_current`** always holds this week's `week.json` (the week the athlete is training from), as in the snippet below, even when nothing else changed.
+
+Skip compaction unless the size check fails. The result validates like any Ledger: the minimal valid Ledger above with this `week_current` passes `ledger.py validate` (`tests/test_ledger_doc.py` checks).
+
+```json
+{"week_current": {"id": "wk_2027-W03", "status": "confirmed", "week": {
+  "schema_version": "1.0", "week": "2027-W03", "start_date": "2027-01-18", "units": "metric", "status": "confirmed",
+  "objective": "Three easy runs to start the habit.",
+  "if_then": ["If Thursday is taken, the run moves to Friday."],
+  "days": [
+    {"date": "2027-01-18", "sessions": []}, {"date": "2027-01-19", "sessions": []}, {"date": "2027-01-20", "sessions": []},
+    {"date": "2027-01-21", "sessions": [{"id": "thu-easy", "sport": "run", "title": "Easy run", "purpose": "Start the habit at a chatty pace", "intensity": "easy", "duration_min": 25}]},
+    {"date": "2027-01-22", "sessions": []},
+    {"date": "2027-01-23", "sessions": [{"id": "sat-easy", "sport": "run", "title": "Easy run", "purpose": "Easy aerobic time", "intensity": "easy", "duration_min": 25}]},
+    {"date": "2027-01-24", "sessions": [{"id": "sun-long", "sport": "run", "title": "Longer easy run", "purpose": "A little more time on feet", "intensity": "easy", "duration_min": 35}]}
+  ]}}}
 ```
 
 ## Size budget

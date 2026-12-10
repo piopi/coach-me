@@ -100,8 +100,28 @@ The season page is the one picture of the year: the athlete sees where today sit
 
 **Field caps and allowed values** live in the schemas' field descriptions (`schemas/season.schema.json`, `schemas/race.schema.json`); the scripts refuse a longer value or an unknown word, so write short and use the exact words: block phase `bridge` for a sport change and `transition` for the off-season, block status `cut` for a block ended early, `exit_result` as `hit`, `partial`, `missed` or `cut`, optionally followed by `: ` and a note.
 
-- **Workspace:** `python3 -I <skill>/scripts/season_page.py season data/plans/season.json` writes a self-contained HTML page and opens it; publish it as an artifact too when the agent has that tool, reusing the same link each time.
-- **claude.ai:** an HTML artifact; **ChatGPT:** canvas; **Gemini:** canvas / immersive; **anything else:** a compact markdown table (month, block, purpose, races).
+- **Workspace:** `python3 -I <skill>/scripts/season_page.py season data/plans/season.json --write-md` writes a self-contained HTML page, refreshes `data/plans/season.md`'s block table from `data/plans/season.json`, and opens the page on a terminal (agents add `--no-open`); publish it as an artifact too when the agent has that tool, reusing the same link each time.
+- **claude.ai with code:** `--artifact`, output as an HTML artifact. **ChatGPT, Gemini, claude.ai without code, any other chat:** the chat season template below, in a canvas where there is one, else in the reply; with code, `season_page.py season <season.json> --markdown` prints it filled in.
+
+**The chat season template.** Every race in date order with its priority and tiers ("-" for a tier not set), every block in order with phase, dates and purpose, and the "you are here" line under the title. Checkpoints follow for each planned race that has them.
+
+<!-- season-template -->
+```markdown
+## Season 2027: <the season's objective in one line>
+**You are here:** 20 Jan 2027, Build block (week 4 of 8). Next race: <name> (<priority>) in <countdown>.
+
+| Date | Race | Pri | Dream / Target / Floor | Status |
+|---|---|---|---|---|
+| 2027-03-21 | <race name> (<distance>) | A | <dream> / <target> / <floor> | planned |
+
+| Block | Phase | Dates | Purpose | Exit criteria |
+|---|---|---|---|---|
+| Build (now) | Build | 28 Dec 2026 - 21 Feb 2027 | <purpose in one line> | <criterion>; <criterion> |
+
+Checkpoints for <race name>:
+- 2027-02-14 <marker> = <value> (pending)
+```
+<!-- /season-template -->
 - **Content**, very few sentences: a month timeline with blocks coloured by phase; race markers by priority (A / B / C) with sport; a today marker; per race its Dream / Target / Floor, odds label and next checkpoint; transitions and the off-season shown as their own bands.
 
 **Re-render it** whenever the season changes: a race added, moved, dropped or re-prioritised; a block review that moves dates; a goal tier or odds label re-rated at a checkpoint; the season review. Say what changed in one line.

@@ -49,6 +49,28 @@ def find(start=None, explicit=None):
     raise WorkspaceError(f"no {CONFIG} found in {here} or its parents; pass --workspace DIR or run coach_init.py")
 
 
+def today_for(path):
+    """The one "today" every script uses: the date in the athlete's timezone (coach.json athlete.timezone)
+    of the workspace holding path, else the system date. session_brief.py, week_page.py and season_page.py
+    all default to it, and all take --today to override it."""
+    try:
+        return Workspace(find(start=Path(path).resolve().parent)).today()
+    except (WorkspaceError, OSError, ValueError):
+        return dt.date.today()
+
+
+def same_location(a, b):
+    """Two storage locations (<place>:<path>) name the same place. local: paths compare after
+    os.path.realpath, so /tmp/x and /private/tmp/x (macOS) or a symlinked folder are one place."""
+    a, b = str(a).strip(), str(b).strip()
+    if a == b:
+        return True
+    if a.startswith("local:") and b.startswith("local:"):
+        norm = [os.path.realpath(os.path.expanduser(x[len("local:"):].rstrip("/") or "/")) for x in (a, b)]
+        return norm[0] == norm[1]
+    return a.rstrip("/") == b.rstrip("/")
+
+
 class Workspace:
     def __init__(self, root):
         self.root = Path(root)
@@ -250,6 +272,7 @@ CARD_SETUP = [  # (card label, coach.json dotted key)
     ("Timezone", "athlete.timezone"),
     ("Method", "method.name"),
 ]
+CARD_SETUP_ALSO = {"method.variant"}  # coach.json keys shown inside another Setup line (Method)
 CARD_MAX_LINES = 60
 CARD_SECTIONS = ("Bio", "Preferences", "Setup", "Personal rules", "What works for me")
 
@@ -261,6 +284,17 @@ def config_value(cfg, dotted):
             return None
         node = node[part]
     return node
+
+
+def setup_value(cfg, key):
+    """The card's Setup value for a coach.json key: as config_value, except Method also carries the
+    variant ("80-20 (strict-polarized)") when method.variant is set."""
+    v = config_value(cfg, key)
+    if key == "method.name" and v:
+        variant = config_value(cfg, "method.variant")
+        if variant:
+            v = f"{v} ({variant})"
+    return v
 
 
 def card_section(text, title):
@@ -295,10 +329,12 @@ def sync_card_setup(text, cfg):
     have = card_setup(text)
     changes = []
     for label, key in CARD_SETUP:
-        v = config_value(cfg, key)
+        v = setup_value(cfg, key)
         if v is None:
             continue
         v = str(v)
+        if key == "storage.location" and have.get(label) and same_location(have[label], v):
+            continue
         if have.get(label) != v:
             changes.append((label, have.get(label), v))
             text = set_card_setup(text, label, v)
@@ -322,8 +358,11 @@ def card_report(text, cfg):
     empty = [label for label, _k in CARD_SETUP if not (have.get(label) or "").strip()]
     mismatch = []
     for label, key in CARD_SETUP:
-        v = config_value(cfg, key)
-        if v is not None and (have.get(label) or "").strip() and have[label].strip() != str(v):
+        v = setup_value(cfg, key)
+        if v is None or not (have.get(label) or "").strip():
+            continue
+        same = same_location(have[label], v) if key == "storage.location" else have[label].strip() == str(v)
+        if not same:
             mismatch.append((label, have[label].strip(), str(v)))
     return empty, mismatch, len(text.splitlines())
 

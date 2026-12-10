@@ -154,6 +154,48 @@ class SessionBriefTest(unittest.TestCase):
             self.assertIn(f"LEDGER: newer ledger at {share / 'athlete-ledger-2027-01-22-r2.json'} (rev 2) -> ledger.py import",
                           r.stdout)
 
+    def test_bridge_week_counts_as_a_plan(self):
+        """Onboarding Thursday or later: the rest of the week is a bridge written as its own week file, so the
+        brief does not flag NO PLAN for it (onboarding.md, Which week to plan)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = make_workspace(Path(tmp) / "ws")
+            r = run("session_brief.py", "--today", "2027-01-28", cwd=ws)
+            self.assertIn("This week (2027-W04): NO PLAN", r.stdout)
+            from helpers import EXAMPLE_WEEK
+            wk = json.loads(EXAMPLE_WEEK.read_text())
+            wk.update({"week": "2027-W04", "start_date": "2027-01-25", "status": "confirmed",
+                       "objective": "Bridge: easy running until week 1 starts Monday."})
+            for i, day in enumerate(wk["days"]):
+                day["date"] = f"2027-01-{25 + i}"
+            (ws / "data/plans/weeks/2027-W04.json").write_text(json.dumps(wk))
+            r = run("session_brief.py", "--today", "2027-01-28", cwd=ws)
+            self.assertNotIn("NO PLAN ->", r.stdout)
+
+    def test_memory_compares_real_paths(self):
+        """/tmp and /private/tmp (or any symlink) are one place: no false 'Setup differs' alarm."""
+        import os
+        from coachlib import workspace as wsl
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = make_workspace(Path(tmp) / "ws")
+            link = Path(tmp) / "link"
+            link.symlink_to(ws)
+            cfg = json.loads((ws / "coach.json").read_text())
+            cfg["storage"]["location"] = f"local:{link}/"
+            (ws / "coach.json").write_text(json.dumps(cfg, indent=2))
+            card = ws / "coach-card.md"
+            text = card.read_text()
+            start = text.index("- **Storage:**")
+            end = text.index("\n", start)
+            card.write_text(text[:start] + f"- **Storage:** local:{os.path.realpath(ws)}" + text[end:])
+            r = run("session_brief.py", "--today", "2027-01-23", cwd=ws)
+            self.assertNotIn("Setup differs", r.stdout)
+            self.assertTrue(wsl.same_location("local:/tmp/coach-me/", f"local:{os.path.realpath('/tmp')}/coach-me"))
+            self.assertFalse(wsl.same_location("local:/tmp/a/", "local:/tmp/b/"))
+            self.assertFalse(wsl.same_location("local:/tmp/a/", "google-drive:a/"))
+            card.write_text(text[:start] + "- **Storage:** local:/somewhere/else/" + text[end:])
+            r = run("session_brief.py", "--today", "2027-01-23", cwd=ws)
+            self.assertIn("Setup differs", r.stdout)
+
     def test_no_workspace_points_to_onboarding(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = run("session_brief.py", cwd=tmp)

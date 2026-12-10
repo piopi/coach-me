@@ -172,6 +172,45 @@ class SeasonPageTest(unittest.TestCase):
         self.assertIn("- [ ] Bib and four safety pins", md)
         self.assertIn("- If dizzy, chest pain", md)
 
+    def test_markdown_matches_the_season_template(self):
+        """season.md section 7 holds the chat season template; --markdown must use its 'you are here' line and
+        table heads, in the same order (title, here line, races, blocks)."""
+        doc = (SKILL / "references" / "season.md").read_text()
+        tpl = doc[doc.index("<!-- season-template -->"):doc.index("<!-- /season-template -->")]
+        md = season_page.season_markdown(self.season, TODAY)
+        for text in (tpl, md):
+            order = [text.index(p) for p in ("## Season 2027", season_page.MD_HERE, season_page.MD_RACES_HEAD,
+                                             season_page.MD_BLOCKS_HEAD, "Checkpoints for ")]
+            self.assertEqual(order, sorted(order))
+        self.assertIn("**You are here:** 20 Jan 2027, Build block (week 4 of 8). Next race: Riverside 10k (C)", md)
+        self.assertIn("**You are here:** 20 Jan 2027, Build block (week 4 of 8). Next race:", tpl)
+        early = season_page.season_markdown(self.season, dt.date(2026, 10, 1))
+        self.assertIn("**You are here:** 1 Oct 2026, before the first block.", early)
+
+    def test_write_md_refreshes_the_season_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = make_workspace(Path(tmp) / "ws")
+            sj = ws / "data/plans/season.json"
+            season = json.loads(sj.read_text())
+            season["blocks"][2]["status"] = "active"
+            season["blocks"][1].update({"status": "done", "exit_result": "hit: 3 x 10 min held"})
+            sj.write_text(json.dumps(season, indent=2))
+            md = ws / "data/plans/season.md"
+            intro = md.read_text().split("| ID |")[0]
+            r = run("season_page.py", "season", sj, "--today", TODAY, "--write-md", "--no-open")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            text = md.read_text()
+            self.assertTrue(text.startswith(intro))  # the file's own text stays
+            self.assertIn("| b2 | Build | 2026-12-28 | 2027-02-21 | Threshold and long run | 3 x 10 min at threshold | done | "
+                          "hit: 3 x 10 min held |", text)
+            self.assertIn("| b3 | Peak | 2027-02-22 | 2027-03-14 | Race-specific work | 2 x 5 km at race pace | active | |", text)
+            md.unlink()  # missing: written from the template
+            r = run("season_page.py", "season", sj, "--today", TODAY, "--write-md", "--markdown")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("| b1 | Base |", md.read_text())
+            r = run("season_page.py", "race", ws / "data/plans/season.json", "--write-md")
+            self.assertNotEqual(r.returncode, 0)
+
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

@@ -113,6 +113,12 @@ So:
 - Check every planned run against **110% of the longest run in the last 30 days**. Over it: flag once with the athlete's numbers and offer the safer variant (shorter, or split). Then it's their call.
 - Weekly volume can climb faster when readiness is GREEN and the athlete's history shows they absorb it. Base the ramp on their history, not a textbook percentage.
 - Coming back from a break, injury or illness: rebuild by the spike guard and readiness; the first week back is below the pre-break level.
+
+**Week 1 with a new athlete.** Two cases, by where they are when they start with you:
+- **New to this coach and not in a plan:** week 1 sits at or below their **last-4-weeks volume**, per sport: the total of the 28 days ending yesterday divided by 4, the mean `history_baseline.py --as-of <yesterday>` prints as "4 weeks" (with less history, it divides by the weeks there are and flags the window as short). Feel-only athletes: the sessions and longest run they told you (`onboarding.md`, Feel-only mode). This beats a named plan's bigger week 1 (`methods/index.md`, Named plans).
+- **Already mid-plan** (`onboarding.md`, Already in a plan): continue their progression from their latest completed week, the plan's next step or that week's volume, not the 4-week mean, which would cut a build they are absorbing. The spike guard still checks every run, and a week that fails it changes and is said in one line.
+
+Both cases keep the long-run share guideline below.
 - Planning convention: the long run is usually no more than about 30-40% of weekly running volume; multi-sport athletes are the exception, where total hours count.
 
 ## 7. Deloads
@@ -178,7 +184,7 @@ Build each week from the athlete's real week (calendar, life load, energy outloo
 2. Place anchors on the days that fit, not the template's days (section 3 order).
 3. Place the strength minimum in a slot that really exists, tied to a weekly cue.
 4. Write each day's downgrade (busy and crashed versions) on the week page.
-5. Write 2-3 **if-then plans** for this week's likely obstacles. Implementation intentions improve follow-through (d = 0.65 across goals, Gollwitzer & Sheeran 2006; smaller for physical activity, larger when the plan names the barrier, Bélanger-Gravel 2013). Examples:
+5. Write 2-3 **if-then plans** for this week's likely obstacles, into `week.json` `if_then` so the week page shows them. Implementation intentions improve follow-through (d = 0.65 across goals, Gollwitzer & Sheeran 2006; smaller for physical activity, larger when the plan names the barrier, Bélanger-Gravel 2013). Examples:
    - If work runs late on strength day, strength is the 25-min version at home.
    - If Saturday morning is taken, the long run moves to Sunday, fueled, and the bike drops.
    - If I feel great and want to go hard, I do the next planned quality session today, or one tier up; not an extra one.

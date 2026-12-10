@@ -12,14 +12,20 @@ Formats (default fit,ics):
        ride segments with the target as on-screen text; nothing is invented.
   ics  one calendar file for the week (each session as an event with purpose, targets, steps)
 
---only key exports key sessions only; --sessions id1,id2 picks sessions by id. Rest days and
-sessions already on the watch (watch.status sent/updated) are skipped unless --include-sent.
+--only key exports key sessions only; --sessions id1,id2 picks sessions by id. Rest days,
+sessions already on the watch (watch.status sent/updated) and sessions already exported for the
+same day (watch.status exported, watch.date unchanged) are skipped unless --include-sent; an exported
+session that moved day goes out again.
+Each exported session is marked in the week file: watch = {status: exported, platform: file, date,
+sent_at, file: its file names}, so the week page says "Calendar/file exported" (never "On your
+watch") and the next export sends only what is new or moved. --no-write-back leaves the file alone.
 Remember the hard rule: export only after the athlete confirmed the week.
 
 Exit codes: 0 files written, 1 the week file has problems or nothing to export, 2 bad usage.
 """
 import argparse
 import datetime as dt
+import json
 import re
 import sys
 from pathlib import Path
@@ -252,7 +258,9 @@ def pick_sessions(week, only, ids, include_sent):
             continue
         if only == "key" and not s.get("key"):
             continue
-        if not include_sent and (s.get("watch") or {}).get("status") in ("sent", "updated"):
+        w = s.get("watch") or {}
+        if not include_sent and (w.get("status") in ("sent", "updated")
+                                 or (w.get("status") == "exported" and w.get("date") == date.isoformat())):
             continue
         picked.append((date, s))
     return picked
@@ -266,6 +274,7 @@ def export(week, out_dir, formats, only="all", ids=None, include_sent=False, ftp
     if not picked:
         raise ExportError("nothing to export (all sessions are rest, already sent, or filtered out)")
     written, skipped = [], []
+    files = {s["id"]: [] for _d, s in picked}
     created = dt.datetime.combine(dt.date.fromisoformat(week["start_date"]), dt.time()).replace(tzinfo=dt.timezone.utc).timestamp()
     for date, s in picked:
         base = f"{week['week'].lower()}-{slug(s['id'])}"
@@ -273,18 +282,42 @@ def export(week, out_dir, formats, only="all", ids=None, include_sent=False, ftp
             p = out_dir / f"{base}.fit"
             p.write_bytes(to_fit(s, date, created))
             written.append(p)
+            files[s["id"]].append(p.name)
         if "zwo" in formats and wm.SPORT_FAMILY[s["sport"]] in ("bike", "run"):
             try:
                 p = out_dir / f"{base}.zwo"
                 p.write_text(to_zwo(s, ftp, threshold_pace))
                 written.append(p)
+                files[s["id"]].append(p.name)
             except ExportError as e:
                 skipped.append(f"zwo skipped: {e}")
     if "ics" in formats:
         p = out_dir / f"{week['week']}.ics"
         p.write_text(to_ics(week, picked, tz), newline="")
         written.append(p)
-    return written, skipped
+        for names in files.values():
+            names.append(p.name)
+    exported = [(date, s["id"], files[s["id"]]) for date, s in picked if files[s["id"]]]
+    return written, skipped, exported
+
+
+def mark_exported(week_path, exported, now=None):
+    """Write watch = exported (date, file names, time) into the week file for each exported session.
+    Edits the raw JSON so nothing else in the file changes. Returns the number of sessions marked."""
+    path = Path(week_path)
+    raw = json.loads(path.read_text())
+    stamp = (now or dt.datetime.now(dt.timezone.utc)).isoformat(timespec="seconds")
+    by_id = {sid: (date, names) for date, sid, names in exported}
+    n = 0
+    for day in raw.get("days", []):
+        for s in day.get("sessions", []):
+            if s.get("id") in by_id:
+                date, names = by_id[s["id"]]
+                s["watch"] = {"status": "exported", "platform": "file", "date": date.isoformat(),
+                              "sent_at": stamp, "file": ", ".join(names)}
+                n += 1
+    path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n")
+    return n
 
 
 def main(argv=None):
@@ -296,7 +329,10 @@ def main(argv=None):
     ap.add_argument("--formats", default="fit,ics", help="comma list of fit, zwo, ics (default fit,ics)")
     ap.add_argument("--only", choices=["all", "key"], default="all")
     ap.add_argument("--sessions", help="comma list of session ids")
-    ap.add_argument("--include-sent", action="store_true", help="also export sessions already on the watch")
+    ap.add_argument("--include-sent", action="store_true",
+                    help="also export sessions already on the watch or already exported for their day")
+    ap.add_argument("--no-write-back", action="store_true",
+                    help="don't mark the exported sessions (watch.status exported) in the week file")
     ap.add_argument("--ftp", type=float, help="FTP in watts, for ZWO power steps given in watts")
     ap.add_argument("--threshold-pace", type=parse_pace, help="threshold pace min:sec per km, for ZWO run steps")
     ap.add_argument("--tz", help="IANA timezone for timed calendar events (default: floating local time)")
@@ -315,7 +351,8 @@ def main(argv=None):
     if week.get("status") == "draft":
         print("warning: this week is still a draft; export after the athlete confirms it", file=sys.stderr)
     try:
-        written, skipped = export(week, a.out, formats, a.only, a.sessions, a.include_sent, a.ftp, a.threshold_pace, a.tz)
+        written, skipped, exported = export(week, a.out, formats, a.only, a.sessions, a.include_sent, a.ftp,
+                                            a.threshold_pace, a.tz)
     except ExportError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -323,6 +360,13 @@ def main(argv=None):
         print(p)
     for msg in skipped:
         print(msg, file=sys.stderr)
+    if not a.no_write_back:
+        try:
+            n = mark_exported(a.week, exported)
+        except (OSError, ValueError) as e:
+            print(f"warning: could not mark the exported sessions in {a.week}: {e}", file=sys.stderr)
+        else:
+            print(f"marked {n} session(s) exported in {a.week}", file=sys.stderr)
     return 0
 
 

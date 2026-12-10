@@ -65,10 +65,10 @@ When the athlete sets or raises a goal:
    |---|---|---|
    | stretch bet | bigger than the realistic gain before race day (step 3) | or the last one missed |
    | on the edge | about the size of the realistic gain | the next one has to go well; or the last one partial |
-   | on track | inside the realistic gain | met so far |
+   | on track | inside the realistic gain; or the projection already beats the goal at a first-time distance (step 3, the long-run checkpoint still to pass) | met so far |
    | in the bag | none: a test or key session already shows goal level | met |
 
-   Read the row from the gap first, then let the checkpoint column move it one row down when it is worse. No percentages.
+   Read the row from the gap first, then let the checkpoint column move it one row down when it is worse. A projection that beats the goal earns "in the bag" only at a distance they have raced; at a first-time distance it is "on track" until the long-run checkpoint passes. No percentages.
 3. **Dream / Target / Floor.**
    - **Dream**: the stretch. Build every lever at Dream size (volume, durability, fueling).
    - **Target**: the pace key for pace-keyed sessions until a checkpoint earns a faster key. Overpacing against preparation is what cramps and fades races. At the start of a build, the Target is a **projection**, not today's PR: current fitness converted to the race distance (`python3 -I <skill>/scripts/paces.py riegel` or `vdot`; by hand: `science/zones-and-tests.md`, Running paces) plus the gain the block can realistically add. Size that gain from the athlete's own history (what past builds moved their markers) or a cited source; otherwise label it a coach estimate. Say which in the store.

@@ -30,7 +30,9 @@ sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from coachlib import TEMPLATES  # noqa: E402
 
-SURFACES = ["claude-code", "codex", "gemini-cli", "cursor", "other-terminal"]
+# Where the coach runs: terminal agents, and the chat apps whose code sandbox can run this script
+# (claude.ai, ChatGPT, Gemini on the web), so a zip built there records its surface too.
+SURFACES = ["claude-code", "codex", "gemini-cli", "cursor", "other-terminal", "claude-ai", "chatgpt", "gemini-web"]
 CONNECTORS = ["strava", "garmin", "coros", "polar", "suunto", "wahoo", "apple-health", "intervals-icu", "files", "manual", "none"]
 PUSH_CAPABLE = {"garmin", "coros", "intervals-icu"}
 MODULES = ["road", "trail", "triathlon", "bike", "swim", "strength"]
@@ -105,7 +107,8 @@ def main(argv=None):
     ap.add_argument("--name", default="", help="athlete's first name")
     ap.add_argument("--units", choices=["metric", "imperial"], default="metric")
     ap.add_argument("--tz", "--timezone", dest="timezone", default="UTC", help="IANA timezone, e.g. Europe/Lisbon")
-    ap.add_argument("--surface", choices=SURFACES, default="claude-code")
+    ap.add_argument("--surface", choices=SURFACES, default="claude-code",
+                    help="where the coach runs: a terminal agent, or a chat app's code sandbox (claude-ai, chatgpt, gemini-web)")
     ap.add_argument("--connector", choices=CONNECTORS, default="none", help="none = feel-only or not chosen yet")
     ap.add_argument("--method", default="", help="method file name in references/methods/ (empty until step 6)")
     ap.add_argument("--method-chosen-by", choices=["athlete", "coach"], default="coach")
